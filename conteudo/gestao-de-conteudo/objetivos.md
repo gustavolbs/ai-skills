@@ -2,7 +2,7 @@
 
 O formato diz **como** contar. O objetivo diz **para quê**, e define com quem fala, onde o produto entra e como termina. Escolha um só por vídeo.
 
-**Primeira versão.** Já têm roteiro aprovado: engajamento, divulgação do app, [captação](exemplos/urbanify-saco-do-pao.md), [anúncio](exemplos/urbanify-arvore-do-carlos.md), [informativo](exemplos/urbanify-seu-jorge.md) e explicativo ([O risco no asfalto](exemplos/urbanify-risco-no-asfalto.md)). Ajuste conforme os próximos forem aprovados.
+**Primeira versão.** Já têm roteiro aprovado: engajamento, divulgação do app, [captação](exemplos/urbanify-saco-do-pao.md), [anúncio](exemplos/urbanify-arvore-do-carlos.md), [informativo](exemplos/urbanify-seu-jorge.md), [notícia](exemplos/urbanify-carta-do-carteiro.md) e explicativo ([O risco no asfalto](exemplos/urbanify-risco-no-asfalto.md)). Ajuste conforme os próximos forem aprovados.
 
 | Objetivo | O que a pessoa leva | Onde entra o produto | Como termina | Formatos que combinam |
 |---|---|---|---|---|
