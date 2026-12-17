@@ -11,9 +11,12 @@
 
 ## Fazer
 ### 1. Conteúdo
-- [ ] Skill `conteudo/gestao-de-conteudo`, um formato por vez: animação narrada (aprovada), tela dividida (aprovada), demonstração do app (aprovada), motion de texto (aprovado), antes e depois (aprovado), rosto em tela cheia
+- [x] Skill `conteudo/gestao-de-conteudo`, um formato por vez: animação narrada (aprovada), tela dividida (aprovada), demonstração do app (aprovada), motion de texto (aprovado), antes e depois (aprovado), editorial, antes "rosto em tela cheia" (aprovado)
 - [x] Ficha do projeto de teste
 - [ ] Testar com roteiros de modelos diferentes e refinar
+
+- Ideia guardada, ainda sem aprovação: "Pergunta quem" (poste apagado que todos acham que alguém já avisou), como animação narrada
+- O layout Estúdio ainda não tem roteiro próprio
 
 ### 2. Base comum de vídeo
 - [ ] Legenda refeita pelas referências

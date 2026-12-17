@@ -5,14 +5,14 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 
 # Gestão de conteúdo
 
-**Em construção.** Aprovados: animação narrada, tela dividida, demonstração do app, motion de texto e antes e depois. Para os outros, escreva, peça crítica e registre aqui o que for aprovado.
+**Os seis formatos têm um roteiro aprovado,** todos no Urbanify. Falta testar em outro projeto. Registre aqui o que for aprovado ou reprovado.
 
 **Formato** é como o vídeo é contado, e muda o roteiro. **Layout** é só a aparência (ver `referencias/modelos-de-video.md`).
 
 | Formato | Duração | Regra | Estado |
 |---|---|---|---|
 | [Tela dividida](formatos/tela-dividida.md) | 40 a 60 s | uma história real, uma prova por frase | aprovado |
-| Rosto em tela cheia | 30 a 45 s | uma opinião ou um caso só | a fazer |
+| [Editorial](formatos/editorial.md) | 50 a 65 s | um caso real, contado como matéria de revista | aprovado |
 | [Animação narrada](formatos/animacao-narrada.md) | 60 a 90 s | cada cena causa a próxima | aprovado |
 | [Demonstração do app](formatos/demonstracao-do-app.md) | 35 a 55 s | motion mostra problema e resultado, app mostra o caminho | aprovado |
 | [Motion de texto](formatos/motion-de-texto.md) | 15 a 20 s | o texto faz o que diz | aprovado |
@@ -29,6 +29,7 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 
 - **O produto não precisa aparecer.** Se citá-lo quebra a história, deixe só no @ e no texto do post.
 - **Escreva a fala inteira primeiro,** como quem conta para um amigo. Só depois divida em cenas. Uma frase por imagem vira um monte de frase solta.
+- **Nos formatos com fala, use parágrafos com conectivos** e português bem escrito. Encurtar nunca é motivo para cortar a ligação entre as frases.
 - **Cada frase acontece por causa da anterior.** Se dá para embaralhar as linhas, refaça.
 - Uma história só. Duas ideias são dois vídeos.
 - A pessoa leva algo mesmo que nunca use o produto.
@@ -42,4 +43,4 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 
 ## Entrega
 
-Formato, layout, duração e com quem fala; tabela **Fala | Cena**; nos formatos de motion, um rascunho simples das cenas em ordem, porque só a tabela é difícil de visualizar; fontes; o que falta confirmar. Só texto: nada é gerado antes do OK.
+Formato, layout, duração e com quem fala; a fala em texto corrido e depois as cenas (ou tabela **Fala | Cena**); nos formatos de motion, um rascunho simples das cenas em ordem, porque só a tabela é difícil de visualizar; fontes; o que falta confirmar. Só texto: nada é gerado antes do OK.
