@@ -11,7 +11,7 @@
 
 ## Fazer
 ### 1. Conteúdo
-- [ ] Skill: com quem fala, pauta, roteiro por modelo, texto do post, aprovação por etapa
+- [ ] Skill `conteudo/gestao-de-conteudo`, um formato por vez: animação narrada (aprovada), tela dividida, rosto em tela cheia, demonstração do app, motion de texto, antes e depois
 - [ ] Ficha do projeto de teste
 - [ ] Testar com roteiros de modelos diferentes e refinar
 
