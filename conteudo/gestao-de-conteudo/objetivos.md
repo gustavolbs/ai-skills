@@ -35,9 +35,20 @@ Não repita o molde: a Dona Lúcia perdeu um papel e o Carlos tem um caderno. O 
 
 Retrato de alguém, sem nada acontecendo, não basta. Tom tranquilo, de conversa: requisito, prazo e regra ficam na página.
 
-## Informar sem virar aula
+## História + informação
 
-A informação é descoberta **dentro da história**, por alguém, na hora em que faz falta. História que envolve ganha de explicação direta. Mas mantenha um fio só: uma pessoa, um objeto, uma descoberta. O final devolve a informação para quem assiste.
+Vale para informativo, notícia e anúncio. Estrutura aprovada em 17/12/2026:
+
+1. **A tensão,** na primeira frase.
+2. **A história,** com um fio só: uma pessoa, um objeto, uma espera.
+3. **A informação,** no meio, na hora em que muda o que está em jogo.
+4. **A frustração.** Não dá tempo, não chega, não resolve. Salvar por sorte alivia e tira a força do produto. Ninguém se machuca.
+5. **Com o produto, daria.** Volte ao começo e mostre o que seria diferente, só com função que existe.
+6. **O convite,** com as palavras da história.
+
+**Teste da história:** alguém contaria isso no jantar, sem falar do produto? Se for só uma situação comum, ela é fraca, mesmo com a estrutura certa. Procure uma ironia ou coincidência, ou use um caso real que já surpreende.
+
+A informação é descoberta dentro da história. Explicação direta envolve menos e perdeu na comparação.
 
 ## Cuidados
 
