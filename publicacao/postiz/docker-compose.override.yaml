@@ -20,13 +20,14 @@ services:
     profiles: [debug]
   temporal-admin-tools:
     profiles: [debug]
-  # endereco publico https; liga quando houver TUNNEL_TOKEN: docker compose --profile publico up -d
+  # endereco publico https, configurado pelo publicar.sh: docker compose --profile publico up -d
   tunel:
     profiles: [publico]
     image: cloudflare/cloudflared:latest
     container_name: postiz-tunel
     restart: always
-    command: tunnel --no-autoupdate run
-    environment:
-      TUNNEL_TOKEN: '${TUNNEL_TOKEN:-}'
+    user: '${MEU_UID:-1000}'
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./tunel:/etc/cloudflared:ro
     networks: [postiz-network]
