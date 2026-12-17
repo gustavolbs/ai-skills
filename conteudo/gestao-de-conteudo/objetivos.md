@@ -2,7 +2,7 @@
 
 O formato diz **como** contar. O objetivo diz **para quê**, e define com quem fala, onde o produto entra e como termina. Escolha um só por vídeo.
 
-Novidade ([A primeira página](exemplos/civitasly-primeira-pagina.md)), tutorial ([A fila da padaria](exemplos/civitasly-fila-da-padaria.md)) e prova ([Enquanto o café passa](exemplos/civitasly-enquanto-o-cafe-passa.md)) têm roteiro no Civitasly, ainda sem a nota do Gustavo. Já têm roteiro aprovado: engajamento, divulgação do app, [captação](exemplos/urbanify-saco-do-pao.md), [anúncio](exemplos/urbanify-arvore-do-carlos.md), [informativo](exemplos/urbanify-seu-jorge.md), [notícia](exemplos/urbanify-carta-do-carteiro.md), [posicionamento](exemplos/urbanify-chata-da-rua.md) e explicativo ([O risco no asfalto](exemplos/urbanify-risco-no-asfalto.md)). Ajuste conforme os próximos forem aprovados.
+Novidade ([A quinta vez](exemplos/civitasly-quinta-vez.md)), tutorial ([A fila da padaria](exemplos/civitasly-fila-da-padaria.md)) e prova ([Enquanto o café passa](exemplos/civitasly-enquanto-o-cafe-passa.md)) têm roteiro no Civitasly. Já têm roteiro aprovado: engajamento, divulgação do app, [captação](exemplos/urbanify-saco-do-pao.md), [anúncio](exemplos/urbanify-arvore-do-carlos.md), [informativo](exemplos/urbanify-seu-jorge.md), [notícia](exemplos/urbanify-carta-do-carteiro.md), [posicionamento](exemplos/urbanify-chata-da-rua.md) e explicativo ([O risco no asfalto](exemplos/urbanify-risco-no-asfalto.md)). Ajuste conforme os próximos forem aprovados.
 
 | Objetivo | O que a pessoa leva | Onde entra o produto | Como termina | Formatos que combinam |
 |---|---|---|---|---|
@@ -38,6 +38,8 @@ Retrato de alguém, sem nada acontecendo, não basta. Tom tranquilo, de conversa
 ## Posicionamento
 
 A história defende a opinião, mas o final ainda precisa dizer duas coisas: o que a marca tem a ver com aquela pessoa, e como quem assiste pode fazer o mesmo.
+
+**A ponte:** a passagem da história para o produto nasce da própria história. Se precisar de "pois agora" para emendar, refaça. E nada de criança, doença ou família sofrendo para comover.
 
 ## História + informação
 
