@@ -8,7 +8,7 @@ export const FPS = 30;
 const AZ = "#034EFF", BR = "#FFFFFF", NV = "#000E2E", CL = "#F6F8FC", AS = "#39435C";
 const CX = 540, CY = 900, R = 165;
 // Inicio de cada cena, em quadros.
-export const C = { um: 0, dois: 96, tres: 192, quatro: 288, cinco: 388, seis: 496, fim: 620 };
+export const C = { um: 0, dois: 84, tres: 184, quatro: 262, cinco: 352, seis: 444, fim: 592 };
 
 type L = { c: string; x: number; y: number; s: number; r?: number; k?: number; o?: number };
 const G = formas.g as Record<string, { d: string; w: number }>;
@@ -88,7 +88,9 @@ function Lascas({ f, ini, cor }: { f: number; ini: number; cor: string }) {
 }
 
 // 1. O buraco engole a palavra "buraco".
-const QUEDA = 20;
+const QUEDA = 17;
+// Quadro em que cada letra entra: [quantas letras, quadro da palavra na fala].
+const fala = (...p: [number, number][]) => p.flatMap(([n, q]) => Array.from({ length: n }, (_, i) => q + i * 0.6));
 function Um({ f }: { f: number }) {
   const ls = [...linha("Tem um", CX, 565, 236), ...linha("no meio", CX, 1238, 206), ...linha("desta frase.", CX, 1446, 172)];
   const pal = linha("buraco", CX, CY, 250).map((l, i) => {
@@ -103,22 +105,23 @@ function Um({ f }: { f: number }) {
 }
 
 // 2. As letras passam por cima, tropecam, e o "p" cai.
+const Q2 = fala([3, 88], [8, 97], [5, 112], [3, 128]);
 function Dois({ f }: { f: number }) {
   const i0 = C.dois;
   const topo = [...linha("Na primeira", CX, 340, 172), ...linha("vez, ele", CX, 545, 172)].map((l, i) => {
-    const t = sai(t01(f, i0 + 5 + i * 0.9, 11));
+    const t = sai(t01(f, Q2[i], 9));
     return { ...l, y: l.y + (1 - t) * 70, o: t };
   });
   const alvo: [string, number, number, number][] = [["a", 82, 900, 0], ["t", 166, 902, 3], ["r", 243, 908, 8], ["a", 327, 926, 20], ["p", 548, 925, 38], ["a", 752, 924, -17], ["l", 833, 906, -7], ["h", 912, 900, -2], ["a", 1008, 900, 0]];
   const baixo = alvo.map(([c, x, y, r], i) => {
     const ordem = alvo.length - 1 - i; // a ultima letra entra primeiro
-    const ini = i0 + 21 + ordem * 2.6;
-    const t = t01(f, ini, 26), u = sai(t);
+    const ini = i0 + 43 + ordem * 1.6;
+    const t = t01(f, ini, 20), u = sai(t);
     let px = mix(-160, x, u), py = mix(900, y, t01(t, 0.6, 0.4)), pr = r * t01(t, 0.6, 0.4), k = 1, o = t > 0 ? 1 : 0;
     const perto = Math.exp(-Math.pow((px - CX) / 120, 2));
     if (c !== "p" && x > CX) { py += perto * 62; pr += Math.sin(((px - CX) / 120) * 1.6) * 34 * perto; } // afunda e sai
     if (c === "p") {
-      const q = entra(t01(f, ini + 15, 16)), b = t01(f, ini + 31, 14);
+      const q = entra(t01(f, ini + 11, 11)), b = t01(f, ini + 22, 12);
       k = 1 - 0.38 * q; pr = mix(0, 38, q) + Math.sin(b * 9) * 9 * (1 - b); py = mix(900, 925, q) + Math.abs(Math.sin(b * 6)) * -10 * (1 - b);
     }
     return { c, x: px, y: py, s: 196, r: pr, k, o } as L;
@@ -127,22 +130,23 @@ function Dois({ f }: { f: number }) {
 }
 
 // 3. A frase ja sabe pular.
+const Q3 = fala([3, 186], [8, 193]);
 function Tres({ f }: { f: number }) {
   const i0 = C.tres;
-  const topo = linha("Na segunda,", CX, 412, 172).map((l, i) => { const t = sai(t01(f, i0 + 5 + i * 0.8, 11)); return { ...l, y: l.y - (1 - t) * 70, o: t }; });
+  const topo = linha("Na segunda,", CX, 412, 172).map((l, i) => { const t = sai(t01(f, Q3[i], 9)); return { ...l, y: l.y - (1 - t) * 70, o: t }; });
   // Pulo em arco por cima do buraco: cada letra percorre o mesmo arco e para no seu lugar.
   const RA = 335, tx = "você já lê", s = 172, W = larg(tx, s, 0.015);
   let p = -W / 2;
-  const arco = [...tx].map((c, i, v) => {
+  const arco = [...tx].map((c, i) => {
     const w = G[c].w * s, fimA = (p + w / 2) / RA; p += w + 0.015 * s;
-    const ordem = v.length - 1 - i, t = meio(t01(f, i0 + 17 + ordem * 1.9, 24));
-    const a = mix(-2.5, fimA, t), alt = RA + Math.sin(t * Math.PI) * 46;
+    const t = meio(t01(f, 198 + i * 1.9, 18));
+    const a = mix(2.5, fimA, t), alt = RA + Math.sin(t * Math.PI) * 46;
     return { c, x: CX + Math.sin(a) * alt, y: CY + 24 - Math.cos(a) * alt, s, r: (a * 180) / Math.PI, o: t > 0.02 ? t01(t, 0.02, 0.12) : 0 } as L;
   });
   const pul = linha("pulando.", CX, 1300, 206, 0).map((l, i) => {
-    const t = t01(f, i0 + 38 + i * 2.2, 12);
-    const fase = ((f - i0 - 52 - i * 2.2) / 22) % 1;
-    const salto = f > i0 + 52 + i * 2.2 ? Math.max(0, Math.sin(lim(fase / 0.6) * Math.PI)) * 46 : 0;
+    const t = t01(f, 226 + i * 1.5, 9);
+    const fase = ((f - 236 - i * 1.5) / 22) % 1;
+    const salto = f > 236 + i * 1.5 ? Math.max(0, Math.sin(lim(fase / 0.6) * Math.PI)) * 46 : 0;
     return { ...l, y: l.y + (1 - sai(t)) * 190 - salto, r: salto ? (i - 3.5) * 1.6 * (salto / 46) : 0, o: t01(t, 0, 0.3) };
   });
   return <Letras ls={engole([...topo, ...arco, ...pul], f, C.quatro)} cor={BR} />;
@@ -162,7 +166,7 @@ function Quatro({ f }: { f: number }) {
   const i0 = C.quatro, cr = sai(t01(f, i0 + 2, 26)), some = 1 - t01(f, C.cinco - 14, 10);
   const linhas = Array.from({ length: 9 }, (_, i) => i);
   const desl = (a: number) => { const t = t01(f, i0 + a, 34); return -1250 * Math.pow(1 - t, 4) + Math.max(0, f - i0 - a - 20) * 0.35; };
-  const ls = [...naOnda("Na terceira,", 520, -86, 172, desl(4), -0.02), ...naOnda("nem repara", 800, -190, 172, desl(13), 0.01), ...naOnda("mais.", 1070, 190, 200, desl(24), 0.06)];
+  const ls = [...naOnda("Na terceira,", 520, -86, 172, desl(2), -0.02), ...naOnda("nem repara", 800, -190, 172, desl(24), 0.01), ...naOnda("mais.", 1070, 190, 200, desl(48), 0.06)];
   return <>
     <g opacity={some}>{linhas.map((i) => { const o = (0.34 - 0.028 * i) * t01(f, i0 + 2 + i * 1.5, 10), a = Math.max(0, 175 - i * 26) * cr; return <g key={i} opacity={o}><path d={fluxo(CY - 60 - i * 105, -a)} fill="none" stroke={AZ} strokeWidth={3} /><path d={fluxo(CY + 60 + i * 105, a)} fill="none" stroke={AZ} strokeWidth={3} /></g>; })}</g>
     <Letras ls={engole(ls, f, C.cinco)} cor={NV} />
@@ -184,7 +188,7 @@ function Carro({ y, cor }: { y: number; cor: string }) {
     <rect x={-58} y={110} width={26} height={11} rx={5} fill="#E5484D" /><rect x={32} y={110} width={26} height={11} rx={5} fill="#E5484D" />
   </g>;
 }
-export const CARROS = [{ c: "#FFD23F", a: 4 }, { c: BR, a: 25 }, { c: AZ, a: 46 }, { c: "#FF7A59", a: 67 }];
+export const CARROS = [{ c: "#FFD23F", a: 4 }, { c: BR, a: 21 }, { c: AZ, a: 38 }, { c: "#FF7A59", a: 55 }];
 const trilha = "M" + Array.from({ length: 98 }, (_, i) => `${faixa(-10 + i * 20).toFixed(1)} ${-10 + i * 20}`).join(" L");
 function Cinco({ f }: { f: number }) {
   const i0 = C.cinco, r = abre(f, i0);
@@ -192,7 +196,7 @@ function Cinco({ f }: { f: number }) {
   const pinta = (ls: L[], a: number) => ls.map((l, i) => { const t = sai(t01(f, i0 + a + i * 1.3, 10)); return { ...l, k: 1.25 - 0.25 * t, o: t }; });
   // Pintado no asfalto, dos dois lados da faixa, para os carros nao cobrirem.
   const s = 136;
-  const ls = engole([...pinta(linha("Na sua", 258, 300, s * 0.9), 10), ...pinta(linha("rua", 820, 300, s * 0.9), 19), ...pinta(linha("foi", 258, 1530, s), 32), ...pinta(linha("igual.", 820, 1530, s), 38)], f, C.seis);
+  const ls = engole([...pinta(linha("Na sua", 258, 300, s * 0.9), 6), ...pinta(linha("rua", 820, 300, s * 0.9), 21), ...pinta(linha("foi", 258, 1530, s), 31), ...pinta(linha("igual.", 820, 1530, s), 38)], f, C.seis);
   return <>
     {Array.from({ length: 420 }, (_, i) => { const x = rnd(i) * 1080, y = rnd(i + 500) * 1920; return dentro(x, y) ? <circle key={i} cx={x.toFixed(0)} cy={y.toFixed(0)} r={(1.4 + rnd(i + 90) * 2.4).toFixed(1)} fill={i % 2 ? "#55607E" : "#1C2438"} opacity={0.6} /> : null; })}
     <g opacity={t01(f, i0 + 6, 8)}><rect x={44} y={0} width={16} height={1920} fill={CL} opacity={0.9} /><rect x={1020} y={0} width={16} height={1920} fill={CL} opacity={0.9} /><path d={trilha} fill="none" stroke="#232B40" strokeWidth={150} opacity={0.55} strokeLinejoin="round" /></g>
@@ -206,10 +210,10 @@ function Carros({ f }: { f: number }) {
 
 // 6. O buraco vira pino.
 const RUAS: [string, number][] = [["M-40 1010 L1120 800", 64], ["M250 -40 L420 1960", 50], ["M860 -40 L760 1960", 64], ["M-40 560 L1120 400", 34], ["M-40 1420 L1120 1260", 44], ["M-40 1700 L1120 1640", 30], ["M560 -40 L610 760", 26]];
-const PINO = C.seis + 40;
+const PINO = 520;
 function Seis({ f }: { f: number }) {
   const i0 = C.seis, o = t01(f, i0 + 6, 12);
-  const ls = ["Há quanto tempo", "você desvia do", "mesmo buraco?"].flatMap((tx, i) => linha(tx, CX, 272 + i * 122, 112).map((l, j) => { const t = sai(t01(f, i0 + 8 + i * 8 + j * 0.6, 11)); return { ...l, y: l.y + (1 - t) * 50, o: t }; }));
+  const ls = ["Há quanto tempo", "você desvia do", "mesmo buraco?"].flatMap((tx, i) => linha(tx, CX, 272 + i * 122, 112).map((l, j) => { const t = sai(t01(f, [449, 475, 506][i] + j * 0.8, 10)); return { ...l, y: l.y + (1 - t) * 50, o: t }; }));
   const t = mola(t01(f, PINO, 26)), lg = mola(t01(f, PINO + 22, 22));
   const a = t * 190, ponta = CY + mix(112, 332, t);
   const pulso = t01(f, PINO + 6, 26);

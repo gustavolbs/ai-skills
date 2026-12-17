@@ -8,7 +8,9 @@ Minhas skills para agentes de IA. Cada skill é uma pasta com `SKILL.md`, separa
 | [`video/low-poly`](video/low-poly/SKILL.md) | Vídeos verticais em 3D low-poly, com personagens, narração e legenda |
 | [`video/legenda`](video/legenda/SKILL.md) | Legenda palavra por palavra em qualquer vídeo com fala |
 
-**Em construção:** [`video/tipografico`](video/tipografico/README.md), com as telas paradas aprovadas.
+**Comece por aqui:** [`CONTINUAR.md`](CONTINUAR.md), com o estado de tudo e o próximo passo.
+
+**Em construção:** [`video/tipografico`](video/tipografico/README.md), com as telas paradas aprovadas, e [`video/som`](video/som/README.md), com as ferramentas e o passo a passo de som.
 
 **Ferramentas:** [`publicacao/postiz`](publicacao/postiz/README.md), para agendar e publicar, inclusive Reels de teste.
 

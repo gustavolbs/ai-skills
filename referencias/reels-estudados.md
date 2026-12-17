@@ -10,7 +10,7 @@ Três ferramentas do GitHub para sonorizar vídeo com o Claude:
 2. **Earshot** (`Leonxlnx/earshot`): roda no computador, ouve cada som e ordena pelo que combina com a descrição. Também cria um som novo.
 3. **Real SFX** (`Clipwing/skills`): coloca o efeito no quadro exato e abaixa o volume quando há voz.
 
-**Para nós:** é a base de música e efeitos que falta. Conferir as licenças e testar.
+**Para nós:** é o caminho obrigatório de som. Links, comandos e ordem de uso em [`video/som`](../video/som/README.md).
 **Forma:** rosto embaixo, uma ferramenta por vez em cima, cor própria para cada uma, e o problema de cada etapa ("12 quadros atrasado") abre a próxima.
 
 ## Roteiro: many.talks.biz (Dgh0T2_KxNa, 1 min 55)
@@ -29,5 +29,25 @@ O "loop" em quatro passos:
 
 Cinco projetos para montar cenas 3D no Blender com o Claude: **MapAnything** (Meta; fotos viram cena), **Blender MCP**, **Hunyuan3D-2** (Tencent; foto vira modelo), **UniRig** (esqueleto automático) e **Poly Haven** (texturas, modelos e luz, CC0).
 
-**Para nós:** Poly Haven e UniRig servem para o low-poly, a Maquete e o Isométrico. Conferir a licença de uso comercial de MapAnything, Hunyuan3D-2 e UniRig antes de usar.
+**Para nós:** Poly Haven e UniRig servem para o low-poly, a Maquete e o Isométrico. Boneco 3D **sempre** passa pelo UniRig, para o esqueleto vir encaixado em vez de suposto (pedido do Gustavo).
+
+| Ferramenta | Link | Licença | Placa (a dele é uma RTX 3060 de 12 GB) |
+|---|---|---|---|
+| Blender MCP | https://github.com/ahujasid/blender-mcp | a conferir | não exige |
+| UniRig | https://github.com/VAST-AI-Research/UniRig | MIT | 8 GB, serve |
+| SkinTokens (sucessor do UniRig) | https://github.com/VAST-AI-Research/SkinTokens | MIT | 14 GB, não cabe |
+| Hunyuan3D-2 | https://github.com/Tencent-Hunyuan/Hunyuan3D-2 | própria da Tencent; não vale na União Europeia, no Reino Unido e na Coreia do Sul. Ler antes de usar | 6 GB só a forma; 16 GB com textura |
+| MapAnything | https://github.com/facebookresearch/map-anything | código Apache 2.0; use o modelo `facebook/map-anything-apache` | a conferir |
+| Poly Haven | https://polyhaven.com | CC0 | não exige |
 **Forma:** personagem desenhado embaixo, com poucas poses que trocam na palavra certa. Alternativa barata ao avatar.
+
+## Animação: página da BrandsDecoded
+
+https://combo.brandsdecoded.com.br/combo-claude-ads, indicada pelo Gustavo como referência de qualidade de animação. Vistos quadro a quadro em 17/12/2026, sem som: `tipografico`, `chapado`, `morph` e `colagem` (pasta `assets/combo/motion2/` do site).
+
+- **Tipográfico:** corte seco, uma palavra enorme por tela, que já entra pronta e quase não se mexe. O movimento fica para a primeira e a última tela: texto que sobe de trás de uma linha, risco que se desenha, sublinhado que cresce.
+- **Chapado:** a câmera entra pela janela de um prédio e sai na cena seguinte.
+- **Morph:** um objeto vira o próximo (imagem, cavalo de xadrez, chama, número).
+- **Colagem:** palavra por palavra no ritmo da fala, carimbo por cima, cena que sai de lado.
+
+**Cuidado:** a v2 do buraco tentou aplicar isso de uma vez e foi reprovada. Copie um movimento por vez e mostre.

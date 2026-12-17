@@ -1,20 +1,40 @@
 # Tem um buraco nesta frase: vídeo
 
-Primeira versão em movimento, 17/12/2026. **Ainda sem a aprovação do Gustavo.** 20,7 s, 1080 x 1920, 30 quadros por segundo.
+19,7 s, 1080 x 1920, 30 quadros por segundo. **Nenhuma versão foi aprovada.** As seis telas paradas, sim (`../exemplo/telas.png`).
 
-- `buraco.tsx`: a composição, escrita para o **Raea** (React e TypeScript).
-- `formas.json`: letras e buraco como formas SVG, gerados por `formas.py`. Por isso o vídeo não depende de fonte instalada.
-- `som.py`: todo o som, sintetizado. Nenhum arquivo de terceiros.
+| Versão | O que era | O que o Gustavo disse |
+|---|---|---|
+| v1 | letras, buraco e carros chapados, som sintetizado, sem voz | "O som do vídeo ficou uma bosta. A animação tá claramente com cara de IA." |
+| teste com asfalto realista | rua em 3D, tinta gasta | "Não coloca textura. É um vídeo de tipografia. A gente tira o ai-slop melhorando a qualidade da animação." |
+| v2 | corte seco, buraco fixo, carros viraram palavras, efeitos sonoros prontos | "Péssimo. Conseguiu ficar pior que a anterior." Os sons "também ficaram péssimos". |
+| **v3 (esta)** | animação da v1 no ritmo da narração, só voz | sem avaliação ainda |
+
+A v1 e o som dela estão no commit `fe10a61`.
+
+## Arquivos
+
+- `previa-v3.mp4`: como está hoje.
+- `buraco.tsx`: a composição, escrita para o **Raea** (React e TypeScript). Os tempos das cenas ficam em `C`, e o de cada palavra em `fala(...)`.
+- `voz.wav`: narração já com as pausas. Voz-guia gratuita (Supertonic, voz 6, velocidade 1,05, feita com `video/low-poly/scripts/voz.py`). **A voz preferida é a Will, do ElevenLabs.** Trocou a voz, os tempos mudam: ache o novo tempo de cada palavra com a função `ouve` do mesmo `voz.py` e ajuste o código.
+- `formas.json`, `formas.py`: letras e buraco como formas SVG. `logo.ts`: logo do Urbanify.
 
 ## Renderizar no Windows, com o Raea
 
-O destino final é o PC do Gustavo (RTX 3060). Instalação no PowerShell: `irm https://raea.io/install.ps1 | iex`.
-
 ```
-raea render buraco.tsx --at 0,30,150,260,360,450,590 -o quadros/
+irm https://raea.io/install.ps1 | iex
+raea render buraco.tsx --at 0,30,150,210,320,400,530 -o quadros/
 raea render buraco.tsx -o mudo.mp4
-python som.py
-ffmpeg -i mudo.mp4 -i som.wav -af loudnorm=I=-14:TP=-1.2:LRA=7 -c:v copy -c:a aac -b:a 256k final.mp4
+ffmpeg -i mudo.mp4 -i voz.wav -af "highpass=f=70,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000" -c:v copy -c:a aac -b:a 192k -shortest final.mp4
 ```
 
-**Ainda não foi renderizado no Raea.** A prévia saiu pelo navegador, com `raea-previa/`, que imita só o necessário (`bun install`, `bash raea-previa/junta.sh`, `python raea-previa/render.py video`). Na primeira vez, compare os quadros do Raea com a prévia.
+**Nunca rodou no Raea.** A prévia saiu pelo navegador, com `raea-previa/` (`bun install`, `bash raea-previa/junta.sh`, `python raea-previa/render.py video`; o caminho do Chrome está fixo para Linux). Na primeira vez, compare os quadros do Raea com a prévia.
+
+## Por que ainda tem cara de IA (diagnóstico do Claude, a confirmar com o Gustavo)
+
+- Letras que aparecem uma a uma, subindo e clareando.
+- Mola que passa do ponto e volta.
+- Redemoinho que suga o texto no fim de toda cena.
+- Círculo que abre para trocar a cor em toda cena.
+- Tudo na mesma velocidade, sem pausa nem contraste.
+
+A v2 tirou tudo isso de uma vez e piorou. **Mude uma coisa por vez**, em trecho curto, e mostre antes de seguir.

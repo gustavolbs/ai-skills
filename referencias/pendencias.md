@@ -24,12 +24,12 @@
 
 ### 2. Base comum de vídeo
 - [ ] Legenda refeita pelas referências
-- [ ] Voz, música e efeitos com licença (testar Openverse, Earshot e Real SFX, ver `reels-estudados.md`)
+- [ ] Voz, música e efeitos com licença (instalar e usar Openverse, Earshot e Real SFX, passo a passo em `video/som/README.md`)
 - [ ] Raea instalado no Windows
 
 ### 3. Modelos (roteiro > cenas paradas > trecho de 10 s > ajuste > skill)
 - [x] Low-poly
-- [ ] Tipografia e recorte: Tipográfico (movimento em primeira versão; falta aprovar e renderizar no Raea), Colagem simples, Colagem animada
+- [ ] Tipografia e recorte: Tipográfico (movimento na terceira versão; falta aprovar movimento e som e renderizar no Raea), Colagem simples, Colagem animada
 - [ ] 3D: Maquete, Isométrico, Render 3D
 - [ ] Com rosto: Tela dividida, Explicador, Estúdio, Documentário, Editorial
 - [ ] Ilustração plana: Viagem, Chapado
