@@ -25,7 +25,7 @@
 
 ### 3. Modelos (roteiro > cenas paradas > trecho de 10 s > ajuste > skill)
 - [x] Low-poly
-- [ ] Tipografia e recorte: Tipográfico, Colagem simples, Colagem animada
+- [ ] Tipografia e recorte: Tipográfico (telas paradas aprovadas; falta movimento), Colagem simples, Colagem animada
 - [ ] 3D: Maquete, Isométrico, Render 3D
 - [ ] Com rosto: Tela dividida, Explicador, Estúdio, Documentário, Editorial
 - [ ] Ilustração plana: Viagem, Chapado
