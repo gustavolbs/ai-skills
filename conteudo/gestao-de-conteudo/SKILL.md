@@ -5,7 +5,7 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 
 # Gestão de conteúdo
 
-**Em construção.** Aprovados: animação narrada, tela dividida, demonstração do app e motion de texto. Para os outros, escreva, peça crítica e registre aqui o que for aprovado.
+**Em construção.** Aprovados: animação narrada, tela dividida, demonstração do app, motion de texto e antes e depois. Para os outros, escreva, peça crítica e registre aqui o que for aprovado.
 
 **Formato** é como o vídeo é contado, e muda o roteiro. **Layout** é só a aparência (ver `referencias/modelos-de-video.md`).
 
@@ -16,7 +16,7 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 | [Animação narrada](formatos/animacao-narrada.md) | 60 a 90 s | cada cena causa a próxima | aprovado |
 | [Demonstração do app](formatos/demonstracao-do-app.md) | 35 a 55 s | motion mostra problema e resultado, app mostra o caminho | aprovado |
 | [Motion de texto](formatos/motion-de-texto.md) | 15 a 20 s | o texto faz o que diz | aprovado |
-| Antes e depois | 20 a 30 s | cada etapa tem nome e até 5 palavras | a fazer |
+| [Antes e depois](formatos/antes-e-depois.md) | 25 a 35 s | cada etapa causa a próxima | aprovado |
 
 ## Antes de escrever
 
@@ -42,4 +42,4 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 
 ## Entrega
 
-Formato, layout, duração e com quem fala; tabela **Fala | Cena**; fontes; o que falta confirmar. Só texto: nada é gerado antes do OK.
+Formato, layout, duração e com quem fala; tabela **Fala | Cena**; nos formatos de motion, um rascunho simples das cenas em ordem, porque só a tabela é difícil de visualizar; fontes; o que falta confirmar. Só texto: nada é gerado antes do OK.

@@ -11,7 +11,7 @@
 
 ## Fazer
 ### 1. Conteúdo
-- [ ] Skill `conteudo/gestao-de-conteudo`, um formato por vez: animação narrada (aprovada), tela dividida (aprovada), demonstração do app (aprovada), motion de texto (aprovado), rosto em tela cheia, antes e depois
+- [ ] Skill `conteudo/gestao-de-conteudo`, um formato por vez: animação narrada (aprovada), tela dividida (aprovada), demonstração do app (aprovada), motion de texto (aprovado), antes e depois (aprovado), rosto em tela cheia
 - [x] Ficha do projeto de teste
 - [ ] Testar com roteiros de modelos diferentes e refinar
 
