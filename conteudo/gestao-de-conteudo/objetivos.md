@@ -2,7 +2,7 @@
 
 O formato diz **como** contar. O objetivo diz **para quê**, e define com quem fala, onde o produto entra e como termina. Escolha um só por vídeo.
 
-**Faltam só novidade, tutorial e prova,** que dependem de o produto estar no ar ou de ter cliente. Já têm roteiro aprovado: engajamento, divulgação do app, [captação](exemplos/urbanify-saco-do-pao.md), [anúncio](exemplos/urbanify-arvore-do-carlos.md), [informativo](exemplos/urbanify-seu-jorge.md), [notícia](exemplos/urbanify-carta-do-carteiro.md), [posicionamento](exemplos/urbanify-chata-da-rua.md) e explicativo ([O risco no asfalto](exemplos/urbanify-risco-no-asfalto.md)). Ajuste conforme os próximos forem aprovados.
+Novidade ([A primeira página](exemplos/civitasly-primeira-pagina.md)), tutorial ([A fila da padaria](exemplos/civitasly-fila-da-padaria.md)) e prova ([Enquanto o café passa](exemplos/civitasly-enquanto-o-cafe-passa.md)) têm roteiro no Civitasly, ainda sem a nota do Gustavo. Já têm roteiro aprovado: engajamento, divulgação do app, [captação](exemplos/urbanify-saco-do-pao.md), [anúncio](exemplos/urbanify-arvore-do-carlos.md), [informativo](exemplos/urbanify-seu-jorge.md), [notícia](exemplos/urbanify-carta-do-carteiro.md), [posicionamento](exemplos/urbanify-chata-da-rua.md) e explicativo ([O risco no asfalto](exemplos/urbanify-risco-no-asfalto.md)). Ajuste conforme os próximos forem aprovados.
 
 | Objetivo | O que a pessoa leva | Onde entra o produto | Como termina | Formatos que combinam |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ A informação é descoberta dentro da história. Explicação direta envolve me
 - **Notícia:** confira em pelo menos duas fontes, uma delas oficial, e mostre a data. Ela envelhece: publique logo ou não publique.
 - **Informativo:** regra ou lei com fonte. O assunto abre pela situação da pessoa, nunca pela lei.
 - **Captação e anúncio:** nada que a página de destino não confirme. Sem prazo falso nem promessa de ganho.
-- **Prova:** só cliente real, com autorização. Sem cliente, este objetivo fica indisponível.
+- **Prova:** cliente real, com autorização, ou um **teste feito na frente da câmera**, sem corte e com o resultado que der. Sem um dos dois, não há prova.
 - **Tutorial e novidade:** só função que já está no ar.
 
 ## O mesmo tema, com objetivos diferentes

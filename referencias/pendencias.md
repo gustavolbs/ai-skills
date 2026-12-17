@@ -13,8 +13,8 @@
 ### 1. Conteúdo
 - [x] Skill `conteudo/gestao-de-conteudo`, um formato por vez: animação narrada (aprovada), tela dividida (aprovada), demonstração do app (aprovada), motion de texto (aprovado), antes e depois (aprovado), editorial, antes "rosto em tela cheia" (aprovado)
 - [x] Ficha do projeto de teste
-- [x] Objetivos do vídeo (8 com roteiro; novidade, tutorial e prova esperam o produto no ar ou um cliente)
-- [ ] Testar com roteiros de modelos diferentes e refinar
+- [x] Objetivos do vídeo (os 11 têm roteiro; novidade, tutorial e prova, no Civitasly, esperam a nota do Gustavo)
+- [x] Testar em outro projeto: Civitasly (3 roteiros)
 
 - Ideia guardada, ainda sem aprovação: "Pergunta quem" (poste apagado que todos acham que alguém já avisou), como animação narrada
 - O layout Estúdio ainda não tem roteiro próprio
