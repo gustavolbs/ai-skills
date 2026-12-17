@@ -3,7 +3,7 @@
 **Pronto quando:** um vídeo e um carrossel feitos só com as skills, aprovados pelo Gustavo, saírem pelo Postiz.
 
 ## Decidir
-- [ ] Projeto de teste (sugestão: Urbanify)
+- [x] Projeto de teste: Urbanify
 - [x] Quem aparece: avatar (tendência; o Gustavo não quer gravar). Falta escolher o avatar e o custo
 - [ ] Voz: Will em todos? Áudio exportado à mão ou ElevenLabs conectado
 - [ ] Gasto: só código e telas reais, ou um limite por vídeo para imagem de IA
@@ -11,7 +11,7 @@
 
 ## Fazer
 ### 1. Conteúdo
-- [ ] Skill `conteudo/gestao-de-conteudo`, um formato por vez: animação narrada (aprovada), tela dividida (aprovada), rosto em tela cheia, demonstração do app, motion de texto, antes e depois
+- [ ] Skill `conteudo/gestao-de-conteudo`, um formato por vez: animação narrada (aprovada), tela dividida (aprovada), demonstração do app (aprovada), motion de texto, rosto em tela cheia, antes e depois
 - [ ] Ficha do projeto de teste
 - [ ] Testar com roteiros de modelos diferentes e refinar
 
