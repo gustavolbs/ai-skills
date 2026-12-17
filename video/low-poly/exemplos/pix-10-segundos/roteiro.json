@@ -1,0 +1,81 @@
+{
+ "voz": 6,
+ "vel": 1.1,
+ "pronuncia": {
+  "Pix": "Pícs"
+ },
+ "blocos": [
+  {
+   "fala": "Você tem dez segundos pra entregar cinquenta reais em Manaus.",
+   "pausa": 0.12
+  },
+  {
+   "fala": "E você tá em Porto Alegre.",
+   "pausa": 0.22
+  },
+  {
+   "fala": "De avião, são mais de quatro horas.",
+   "pausa": 0.2
+  },
+  {
+   "fala": "Então você nem sai do sofá: pede pro seu banco mandar.",
+   "pausa": 0.22
+  },
+  {
+   "fala": "Só que a Ana usa outro banco. E um banco não mexe na conta do outro.",
+   "pausa": 0.22
+  },
+  {
+   "fala": "Dava pra ir de carro-forte. Mas ninguém aluga um carro-forte por cinquenta reais.",
+   "pausa": 0.24
+  },
+  {
+   "fala": "Então todo banco deixa uma pilha de dinheiro guardada no mesmo lugar: o Banco Central.",
+   "pausa": 0.26
+  },
+  {
+   "fala": "Só que falta descobrir quem é a Ana. Você só tem o telefone dela.",
+   "pausa": 0.2
+  },
+  {
+   "fala": "Então existe uma lista, no Banco Central, que liga cada chave a uma conta.",
+   "pausa": 0.16
+  },
+  {
+   "fala": "Achou: banco azul, conta da Ana.",
+   "pausa": 0.3
+  },
+  {
+   "fala": "E agora vem o truque.",
+   "pausa": 0.3
+  },
+  {
+   "fala": "O Banco Central tira cinquenta da pilha do seu banco, e põe na pilha do banco dela. As duas estão na mesma sala.",
+   "pausa": 0.25
+  },
+  {
+   "fala": "O seu banco desconta de você. O dela soma pra Ana.",
+   "pausa": 0.2
+  },
+  {
+   "fala": "E ninguém viajou.",
+   "pausa": 0.35
+  },
+  {
+   "fala": "Foram três mil quilômetros, em poucos segundos.",
+   "pausa": 0.25
+  },
+  {
+   "fala": "E isso não fecha: nem de madrugada, nem no domingo.",
+   "pausa": 0.22
+  },
+  {
+   "fala": "No dia quatro de dezembro, aconteceu trezentos e trinta milhões de vezes. Num dia só.",
+   "pausa": 0.4
+  },
+  {
+   "fala": "O seu último Pix foi de que cidade, pra que cidade?",
+   "pausa": 1.2
+  }
+ ]
+}

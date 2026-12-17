@@ -1,0 +1,2 @@
+import {alugueis} from './dados';
+export const mobileRentalsClient=()=>({list:async()=>({rentals:alugueis}),statement:async()=>({rows:[]}),get:async(id:string)=>{const r:any=alugueis.find(x=>x.id===id);return{rental:r,payments:r.paymentCalendar,recipients:[],transfers:[],permissions:undefined}},pixCode:async()=>({payload:'00020126DEMO',encodedImage:null}),createProviderCharge:async()=>new Promise(()=>{})});

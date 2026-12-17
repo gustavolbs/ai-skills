@@ -1,0 +1,10 @@
+import React from 'react';
+const g:any=globalThis as any;
+export const router={back(){},push(){},replace(){},navigate(){}};
+export const useRouter=()=>router;
+export const usePathname=()=>g.__tela==='cobranca'?'/rentals/x/payments/y':'/rentals';
+export const useLocalSearchParams=()=>({id:g.__r||'r1',paymentId:g.__p||'p1'});
+export const useFocusEffect=(e:any)=>React.useEffect(e,[e]);
+export const useNavigation=()=>({addListener:()=>()=>{},setOptions(){}});
+export const useSegments=()=>[];export const useIsFocused=()=>true;
+export const Link=({children}:any)=>children;export const Stack:any=()=>null;Stack.Screen=()=>null;

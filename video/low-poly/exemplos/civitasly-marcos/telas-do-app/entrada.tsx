@@ -1,0 +1,23 @@
+import '../global.css';
+import {registerRootComponent} from 'expo';
+import {useFonts} from '@expo-google-fonts/dm-sans/useFonts';
+import {DMSans_400Regular} from '@expo-google-fonts/dm-sans/400Regular';
+import {DMSans_500Medium} from '@expo-google-fonts/dm-sans/500Medium';
+import {DMSans_600SemiBold} from '@expo-google-fonts/dm-sans/600SemiBold';
+import {DMSans_700Bold} from '@expo-google-fonts/dm-sans/700Bold';
+import {DMSerifDisplay_400Regular} from '@expo-google-fonts/dm-serif-display/400Regular';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {View} from 'react-native';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
+import {THEME} from '@/lib/theme';
+import {modo} from './dados';
+import {FloatingTabBar} from '@/components/ui/floating-tab-bar';
+import {ToastProvider} from '@/components/ui/toast';
+const q=new URLSearchParams(location.search);
+const g:any=globalThis;g.__tela=q.get('t')||'lista';g.__r=q.get('r')||'r1';g.__p='p'+g.__r.slice(1);
+const Lista=require('@/app/rentals').default;
+const Cobranca=require('@/app/rentals/[id]/payments/[paymentId]').default;
+function App(){const [ok]=useFonts({DMSans_400Regular,DMSans_500Medium,DMSans_600SemiBold,DMSans_700Bold,DMSerifDisplay_400Regular});
+ if(!ok)return null;const lista=g.__tela==='lista';
+ return <GestureHandlerRootView style={{flex:1}}><SafeAreaProvider initialMetrics={{frame:{x:0,y:0,width:402,height:874},insets:{top:59,bottom:34,left:0,right:0}}}><ToastProvider><View style={{flex:1,paddingTop:59,backgroundColor:THEME[modo].background}}>{lista?<Lista/>:<Cobranca/>}{lista?<FloatingTabBar width={402}/>:null}</View></ToastProvider></SafeAreaProvider></GestureHandlerRootView>}
+registerRootComponent(App);
