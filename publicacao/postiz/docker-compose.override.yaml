@@ -1,0 +1,32 @@
+# Soma-se ao docker-compose.yaml oficial do Postiz. Valores vem do .env (gerado pelo instalar.sh).
+services:
+  postiz:
+    environment:
+      MAIN_URL: '${POSTIZ_URL}'
+      FRONTEND_URL: '${POSTIZ_URL}'
+      NEXT_PUBLIC_BACKEND_URL: '${POSTIZ_URL}/api'
+      JWT_SECRET: '${JWT_SECRET}'
+      DATABASE_URL: 'postgresql://postiz-user:${DB_PASSWORD}@postiz-postgres:5432/postiz-db-local'
+      DISABLE_REGISTRATION: '${DISABLE_REGISTRATION:-false}'
+      INSTAGRAM_APP_ID: '${INSTAGRAM_APP_ID:-}'
+      INSTAGRAM_APP_SECRET: '${INSTAGRAM_APP_SECRET:-}'
+    ports: !override
+      - "127.0.0.1:4007:5000"
+  postiz-postgres:
+    environment:
+      POSTGRES_PASSWORD: '${DB_PASSWORD}'
+  # so para depuracao: docker compose --profile debug up -d
+  temporal-ui:
+    profiles: [debug]
+  temporal-admin-tools:
+    profiles: [debug]
+  # endereco publico https; liga quando houver TUNNEL_TOKEN: docker compose --profile publico up -d
+  tunel:
+    profiles: [publico]
+    image: cloudflare/cloudflared:latest
+    container_name: postiz-tunel
+    restart: always
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: '${TUNNEL_TOKEN:-}'
+    networks: [postiz-network]
