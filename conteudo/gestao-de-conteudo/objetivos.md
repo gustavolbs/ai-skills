@@ -2,7 +2,7 @@
 
 O formato diz **como** contar. O objetivo diz **para quê**, e define com quem fala, onde o produto entra e como termina. Escolha um só por vídeo.
 
-**Primeira versão.** Já têm roteiro aprovado: engajamento, divulgação do app, [captação](exemplos/urbanify-saco-do-pao.md) e [anúncio](exemplos/urbanify-arvore-do-carlos.md). Ajuste conforme os próximos forem aprovados.
+**Primeira versão.** Já têm roteiro aprovado: engajamento, divulgação do app, [captação](exemplos/urbanify-saco-do-pao.md), [anúncio](exemplos/urbanify-arvore-do-carlos.md), [informativo](exemplos/urbanify-seu-jorge.md) e explicativo ([O risco no asfalto](exemplos/urbanify-risco-no-asfalto.md)). Ajuste conforme os próximos forem aprovados.
 
 | Objetivo | O que a pessoa leva | Onde entra o produto | Como termina | Formatos que combinam |
 |---|---|---|---|---|
@@ -34,6 +34,10 @@ Quem assiste precisa gostar de alguém ali. Problema de processo, sem afeto, nã
 Não repita o molde: a Dona Lúcia perdeu um papel e o Carlos tem um caderno. O próximo precisa de outro tipo de perda.
 
 Retrato de alguém, sem nada acontecendo, não basta. Tom tranquilo, de conversa: requisito, prazo e regra ficam na página.
+
+## Informar sem virar aula
+
+A informação é descoberta **dentro da história**, por alguém, na hora em que faz falta. História que envolve ganha de explicação direta. Mas mantenha um fio só: uma pessoa, um objeto, uma descoberta. O final devolve a informação para quem assiste.
 
 ## Cuidados
 
