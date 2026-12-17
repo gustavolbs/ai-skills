@@ -20,9 +20,12 @@ Cada cidade escolhe quais tipos libera.
 
 ## Não dizer
 
+Antes de citar uma função, confira em `docs/claims/claims.seed.json`, no repositório do Urbanify: ele diz o que já existe e o que falta.
+
 - Que já funciona em todo lugar. Hoje só Aracaju, como demonstração. Diga "se a sua cidade usa".
 - App de celular, painel de resultados e vitrine: o site marca "em breve".
 - Prazo ou garantia de conserto. Os termos dizem que isso é da prefeitura.
+- Que o sistema avisa do prazo de 45 dias da poda. Ele acompanha o prazo geral de resposta, de 30 dias.
 - Nome de prefeitura cliente ou número de resultado.
 
 Nas imagens, sem rosto ou placa legível em foto de chamado: é a regra dos termos de uso.

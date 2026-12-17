@@ -22,10 +22,11 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 
 1. **Qual é o objetivo?** Escolha um em [objetivos.md](objetivos.md). Se o pedido não disser e o contexto não deixar claro, pergunte.
 2. **Com quem o vídeo fala?** Um público só. Ele precisa poder fazer o que o final pede. Um produto pode ter vários (morador, prefeitura, revendedor), e cada um pede outro vídeo.
-3. **Qual formato?** O que combina com o objetivo e com o assunto.
-4. **O que já se sabe do projeto?** Leia a ficha em `fichas/`, o site e o que houver dele. Só pergunte o que não achar.
-5. **O que não pode ser dito?** Função "em breve", cliente que não existe, requisito escondido, valor de ganho. Confira no site.
-6. **Qual coisa do dia a dia abre o vídeo?** Algo que a pessoa vê e em que nunca pensou. Em anúncio, tutorial, notícia e novidade, abra pela situação que o vídeo resolve ou muda.
+3. **Depois do vídeo, a pessoa ficou mais perto de nós em quê?** Lembrar da marca, seguir, testar, chamar para conversar. Sem resposta, o assunto não serve, por mais interessante que seja. Às vezes basta mudar o público. Nunca ensine um caminho que dispensa o produto ou quem o contrata.
+4. **Qual formato?** O que combina com o objetivo e com o assunto.
+5. **O que já se sabe do projeto?** Leia a ficha em `fichas/`, o site e o que houver dele. Só pergunte o que não achar.
+6. **O que não pode ser dito?** Função "em breve", cliente que não existe, requisito escondido, valor de ganho. Confira no site.
+7. **Qual coisa do dia a dia abre o vídeo?** Algo que a pessoa vê e em que nunca pensou. Em anúncio, tutorial, notícia e novidade, abra pela situação que o vídeo resolve ou muda.
 
 ## Para todos os formatos
 
