@@ -5,13 +5,13 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 
 # Gestão de conteúdo
 
-**Em construção.** Só o formato "animação narrada" foi aprovado. Para os outros, escreva, peça crítica e registre aqui o que for aprovado.
+**Em construção.** Aprovados: animação narrada e tela dividida. Para os outros, escreva, peça crítica e registre aqui o que for aprovado.
 
 **Formato** é como o vídeo é contado, e muda o roteiro. **Layout** é só a aparência (ver `referencias/modelos-de-video.md`).
 
 | Formato | Duração | Regra | Estado |
 |---|---|---|---|
-| Tela dividida | 45 a 60 s | toda frase cita algo que dá para mostrar | em teste |
+| [Tela dividida](formatos/tela-dividida.md) | 40 a 60 s | uma história real, uma prova por frase | aprovado |
 | Rosto em tela cheia | 30 a 45 s | uma opinião ou um caso só | a fazer |
 | [Animação narrada](formatos/animacao-narrada.md) | 60 a 90 s | cada cena causa a próxima | aprovado |
 | Demonstração do app | 15 a 30 s | uma função por vídeo | a fazer |
@@ -27,6 +27,7 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 
 ## Para todos os formatos
 
+- **O produto não precisa aparecer.** Se citá-lo quebra a história, deixe só no @ e no texto do post.
 - Uma história só. Duas ideias são dois vídeos.
 - A pessoa leva algo mesmo que nunca use o produto.
 - Escreva como se fala. Leia em voz alta: cada frase cabe num fôlego.
