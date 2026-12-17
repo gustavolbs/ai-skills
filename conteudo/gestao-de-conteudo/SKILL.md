@@ -5,7 +5,7 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 
 # Gestão de conteúdo
 
-**Em construção.** Aprovados: animação narrada, tela dividida e demonstração do app. Para os outros, escreva, peça crítica e registre aqui o que for aprovado.
+**Em construção.** Aprovados: animação narrada, tela dividida, demonstração do app e motion de texto. Para os outros, escreva, peça crítica e registre aqui o que for aprovado.
 
 **Formato** é como o vídeo é contado, e muda o roteiro. **Layout** é só a aparência (ver `referencias/modelos-de-video.md`).
 
@@ -15,13 +15,13 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 | Rosto em tela cheia | 30 a 45 s | uma opinião ou um caso só | a fazer |
 | [Animação narrada](formatos/animacao-narrada.md) | 60 a 90 s | cada cena causa a próxima | aprovado |
 | [Demonstração do app](formatos/demonstracao-do-app.md) | 35 a 55 s | motion mostra problema e resultado, app mostra o caminho | aprovado |
-| Motion de texto | 10 a 20 s | funciona sem som | a fazer |
+| [Motion de texto](formatos/motion-de-texto.md) | 15 a 20 s | o texto faz o que diz | aprovado |
 | Antes e depois | 20 a 30 s | cada etapa tem nome e até 5 palavras | a fazer |
 
 ## Antes de escrever
 
 1. **Com quem o vídeo fala?** Um público só. Um produto pode ter vários (morador, prefeitura, revendedor), e cada um pede outro vídeo.
-2. **O que já se sabe do projeto?** Leia o site e o que houver dele. Só pergunte o que não achar.
+2. **O que já se sabe do projeto?** Leia a ficha em `fichas/`, o site e o que houver dele. Só pergunte o que não achar.
 3. **O que não pode ser dito?** Função "em breve", cliente que não existe, requisito escondido, valor de ganho. Confira no site.
 4. **Qual coisa do dia a dia abre o vídeo?** Algo que a pessoa vê e em que nunca pensou. O assunto é essa coisa, não o produto.
 
@@ -37,6 +37,7 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 - Corte a frase que não faz falta.
 - Fato técnico tem fonte. Número, cliente e resultado nunca são inventados.
 - Fora: "não é sobre X, é sobre Y", listas de três palavras, "a verdade é que", "e o melhor", pergunta de dor na abertura, moral no fim.
+- **Varie o assunto.** Não repita em vídeos seguidos o mesmo exemplo do mesmo projeto.
 - Tom institucional: sem piada, sem personagem bobo.
 
 ## Entrega
