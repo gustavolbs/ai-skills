@@ -34,6 +34,8 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 - **Escreva a fala inteira primeiro,** como quem conta para um amigo. Só depois divida em cenas. Uma frase por imagem vira um monte de frase solta.
 - **Nos formatos com fala, use parágrafos com conectivos** e português bem escrito. Encurtar nunca é motivo para cortar a ligação entre as frases.
 - **Cada frase acontece por causa da anterior.** Se dá para embaralhar as linhas, refaça.
+- **Contexto antes de tudo.** Nas duas primeiras frases, diga quem é a pessoa e o que aconteceu. Curiosidade não é esconder o básico.
+- **Só escreva o que dá para produzir com IA,** código e gravação de tela. Se o roteiro pede alguém filmando, mude a produção e mantenha a ideia.
 - **Imperativo de "você":** abra, entre, confira, envie. Não misture com "abre, entra, confere", a não ser na fala de um personagem.
 - Uma história só. Duas ideias são dois vídeos.
 - A pessoa leva algo mesmo que nunca use o produto.
