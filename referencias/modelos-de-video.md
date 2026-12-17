@@ -22,10 +22,12 @@ Os números são os do catálogo numerado dos 56 modelos do site.
 | Colagem ilustrada | 23 **Colagem** | explicar por que algo é como é | mg-styles-15 collage (MIT), vox-explainer (Apache 2.0) |
 | Ilustração plana | 24 **Viagem**, 25 **Chapado** | jornada, app na mão de alguém | mg-styles-15 flat-vector (MIT) |
 | Linha | 26 **Linha**, 30 **Metrô** | processo do início ao fim | mg-styles-15 line-art (MIT) |
-| 3D | 21 **Render 3D**, 22 **Isométrico**, **low-poly (pronto)** | como um sistema funciona, impacto visual | mg-styles-15 3d-render e isometric (MIT), motor low-poly |
+| 3D | 21 **Render 3D**, 22 **Isométrico**, 45 **Maquete**, **low-poly (pronto)** | como um sistema funciona, impacto visual | mg-styles-15 3d-render e isometric (MIT), motor low-poly |
 | Etapas | **Antes e depois** (Reel Dghw8jDp18B) | da bagunça à tela pronta, sem voz | próprio |
 
-**Fora:** Vidro (44, achou feio), Maquete colorida (45), Cards soltos (37), Cards caderno (5, trocado pelo Editorial).
+**Fora:** Vidro (44, achou feio), Cards soltos (37), Cards caderno (5, trocado pelo Editorial).
+
+**Por projeto:** Maquete (45) para o Urbanify.
 
 ## Ferramentas que entram
 
