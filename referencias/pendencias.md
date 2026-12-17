@@ -14,11 +14,13 @@
 - [x] Skill `conteudo/gestao-de-conteudo`, um formato por vez: animação narrada (aprovada), tela dividida (aprovada), demonstração do app (aprovada), motion de texto (aprovado), antes e depois (aprovado), editorial, antes "rosto em tela cheia" (aprovado)
 - [x] Ficha do projeto de teste
 - [x] Objetivos do vídeo (os 11 têm roteiro aprovado, entre Urbanify e Civitasly)
-- [ ] Pauta sem tema e revisor interno: criados em 17/12/2026. Pronto quando uma semana inteira sair com a maioria aprovada de primeira
+- [ ] Pauta sem tema e revisor interno: criados em 17/12/2026. O Gustavo vai testar no Claude Code (passos no README). Pronto quando uma semana inteira sair com a maioria aprovada de primeira
 - [x] Testar em outro projeto: Civitasly (3 roteiros)
 
 - Ideia guardada, ainda sem aprovação: "Pergunta quem" (poste apagado que todos acham que alguém já avisou), como animação narrada
 - O layout Estúdio ainda não tem roteiro próprio
+- "A chata da rua": o final novo ainda não foi visto pelo Gustavo
+- "A carta do carteiro": publicar até 31/12/2026 ou trocar "dezembro do ano passado"
 
 ### 2. Base comum de vídeo
 - [ ] Legenda refeita pelas referências

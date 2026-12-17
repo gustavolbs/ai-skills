@@ -7,7 +7,7 @@ description: Escolhe o tema sozinha e escreve roteiro de vídeo curto para qualq
 
 **Os seis formatos têm um roteiro aprovado,** e os 11 objetivos também, entre Urbanify e Civitasly. Registre aqui o que for aprovado ou reprovado.
 
-**Objetivo** é para que o vídeo existe ([objetivos.md](objetivos.md)). **Formato** é como o vídeo é contado, e muda o roteiro. **Layout** é só a aparência (ver `referencias/modelos-de-video.md`).
+**Objetivo** é para que o vídeo existe ([objetivos.md](objetivos.md)). **Formato** é como o vídeo é contado, e muda o roteiro. **Layout** é só a aparência (ver `referencias/modelos-de-video.md`, na raiz do repositório ai-skills).
 
 | Formato | Duração | Regra | Estado |
 |---|---|---|---|

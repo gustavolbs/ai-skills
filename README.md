@@ -4,9 +4,32 @@ Minhas skills para agentes de IA. Cada skill é uma pasta com `SKILL.md`, separa
 
 | Skill | O que faz |
 |---|---|
+| [`conteudo/gestao-de-conteudo`](conteudo/gestao-de-conteudo/SKILL.md) | Escolhe o tema, escreve e revisa roteiros de vídeo para qualquer projeto. 11 objetivos, 6 formatos e 14 exemplos |
 | [`video/low-poly`](video/low-poly/SKILL.md) | Vídeos verticais em 3D low-poly, com personagens, narração e legenda |
 | [`video/legenda`](video/legenda/SKILL.md) | Legenda palavra por palavra em qualquer vídeo com fala |
 
+**Em construção:** [`video/tipografico`](video/tipografico/README.md), com as telas paradas aprovadas.
+
 **Ferramentas:** [`publicacao/postiz`](publicacao/postiz/README.md), para agendar e publicar, inclusive Reels de teste.
 
-Para usar no Claude Code, copie a pasta da skill para `~/.claude/skills/`.
+**Planejamento:** [modelos de vídeo escolhidos](referencias/modelos-de-video.md) e [o que falta](referencias/pendencias.md).
+
+## Usar no Claude Code
+
+Aponte as skills para este repositório, em vez de copiar. Assim, um `git pull` atualiza tudo, e a skill de conteúdo consegue guardar aqui as pautas e os roteiros aprovados.
+
+```bash
+git clone git@github.com:gustavolbs/ai-skills.git ~/ai-skills
+mkdir -p ~/.claude/skills
+ln -s ~/ai-skills/conteudo/gestao-de-conteudo ~/.claude/skills/gestao-de-conteudo
+ln -s ~/ai-skills/video/low-poly ~/.claude/skills/low-poly
+ln -s ~/ai-skills/video/legenda ~/.claude/skills/legenda
+```
+
+### Testar a skill de conteúdo
+
+Em uma conversa nova, sem dar tema:
+
+> Use a skill gestao-de-conteudo e gere os roteiros da semana do Urbanify.
+
+Passou se ela não perguntar o tema, mostrar as notas do revisor e a maioria dos roteiros agradar de primeira. O que for reprovado, e o motivo, entra no `revisor.md`.
