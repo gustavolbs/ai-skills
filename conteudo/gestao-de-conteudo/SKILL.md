@@ -1,6 +1,6 @@
 ---
 name: gestao-de-conteudo
-description: Escreve roteiro de vídeo curto para qualquer projeto, no formato certo. Use quando pedirem ideia, pauta ou roteiro de Reel, ou disserem que um roteiro ficou com cara de IA. Só escreve; quem produz o vídeo é a skill do formato.
+description: Escolhe o tema sozinha e escreve roteiro de vídeo curto para qualquer projeto. Use quando pedirem ideia, pauta, posts da semana ou roteiro de Reel, com ou sem tema, ou disserem que um roteiro ficou com cara de IA. Só escreve; quem produz o vídeo é a skill do formato.
 ---
 
 # Gestão de conteúdo
@@ -17,6 +17,8 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 | [Demonstração do app](formatos/demonstracao-do-app.md) | 35 a 55 s | motion mostra problema e resultado, app mostra o caminho | aprovado |
 | [Motion de texto](formatos/motion-de-texto.md) | 15 a 20 s | o texto faz o que diz | aprovado |
 | [Antes e depois](formatos/antes-e-depois.md) | 25 a 35 s | cada etapa causa a próxima | aprovado |
+
+**Sem tema no pedido?** Siga [pauta.md](pauta.md): ela procura e escolhe. **Antes de entregar qualquer roteiro,** passe pelo [revisor.md](revisor.md).
 
 ## Antes de escrever
 
