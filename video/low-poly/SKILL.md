@@ -54,4 +54,4 @@ O roteiro não é assunto desta skill. Receba-o pronto ou escreva-o com a skill 
 
 ## Motor
 
-Hoje é Three.js no Chromium, e está testado. O **Raea** (Rust, GPU) é a troca planejada para renderizar no Mac, mas ainda não foi testado. Não o anuncie como pronto.
+Hoje é Three.js no Chromium, e está testado. O **Raea** (Rust, GPU) é a troca planejada, para renderizar no PC com Windows, mas ainda não foi testado. Não o anuncie como pronto.

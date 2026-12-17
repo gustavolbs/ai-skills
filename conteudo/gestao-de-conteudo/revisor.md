@@ -9,6 +9,7 @@ Leia o roteiro como se fosse de outra pessoa, e a sua função fosse reprová-lo
 - [ ] **Dá para embaralhar as frases** sem estragar a história.
 - [ ] **A ligação com o produto** precisa de "pois agora", ou aparece do nada.
 - [ ] **Não há nada em jogo,** ou a sorte resolve no fim.
+- [ ] **O meio esfria:** uma pergunta se resolve e nenhuma outra se abre. Em vídeo de mais de 30 segundos, quem responde uma dúvida já levanta a próxima ("mas e se").
 - [ ] **Comove com criança, doença ou acidente.**
 - [ ] **Tem mais de um fio:** vários personagens, duas ideias, explicação repetida.
 - [ ] **Só interessa a quem já segue.**
