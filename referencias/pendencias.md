@@ -2,30 +2,39 @@
 
 **Pronto quando:** um vídeo e um carrossel feitos só com as skills, aprovados pelo Gustavo, saírem pelo Postiz.
 
-## Conteúdo
-- [ ] Skill de conteúdo: pauta, roteiro por modelo, etapas com aprovação
-- [ ] Roteiro de teste aprovado (tela dividida)
-- [ ] Ficha de projeto: público, voz, o que não pode prometer
-- [ ] Texto do post
+## Decidir
+- [ ] Projeto de teste (sugestão: Urbanify)
+- [ ] Quem aparece nos 5 modelos com rosto: Gustavo, avatar ou outra pessoa
+- [ ] Voz: Will em todos? Áudio exportado à mão ou ElevenLabs conectado
+- [ ] Gasto: só código e telas reais, ou um limite por vídeo para imagem de IA
+- [ ] Referências de carrossel: 2 ou 3 inteiros
 
-## Vídeo
+## Fazer
+### 1. Conteúdo
+- [ ] Skill: com quem fala, pauta, roteiro por modelo, texto do post, aprovação por etapa
+- [ ] Ficha do projeto de teste
+- [ ] Testar com roteiros de modelos diferentes e refinar
+
+### 2. Base comum de vídeo
+- [ ] Legenda refeita pelas referências
+- [ ] Voz, música e efeitos com licença
+
+### 3. Modelos (roteiro > cenas paradas > trecho de 10 s > ajuste > skill)
 - [x] Low-poly
+- [ ] Tipografia e recorte: Tipográfico, Colagem simples, Colagem animada
+- [ ] 3D: Maquete, Isométrico, Render 3D
 - [ ] Com rosto: Tela dividida, Explicador, Estúdio, Documentário, Editorial
-- [ ] Motion: tipografia e recorte, colagem ilustrada, ilustração plana, linha, 3D, etapas (ver modelos-de-video.md)
-- [ ] Legenda: refazer o visual a partir das referências
-- [ ] Voz Will (ElevenLabs)
-- [ ] Música e efeitos com licença
-- [ ] Decidir quem aparece nos modelos com rosto
+- [ ] Ilustração plana: Viagem, Chapado
+- [ ] Linha: Linha, Metrô
+- [ ] Colagem ilustrada
+- [ ] Antes e depois por etapas
 
-## Carrossel
-- [ ] Referências: só capas foram vistas até agora
-- [ ] Dois ou três modelos
-- [ ] Capa de Reel
+### 4. Carrossel
+- [ ] 2 ou 3 modelos e capa de Reel
 
-## Publicação
-- [ ] Postiz instalado no WSL
-- [ ] App da Meta e conta conectada
-- [ ] Um Reel de teste de ponta a ponta
+### 5. Publicação
+- [ ] Postiz no WSL, app da Meta, conta conectada
+- [ ] Um Reel de teste e um carrossel de ponta a ponta
 
 ## Depois
 Medição, anúncios e ajuste por projeto.
