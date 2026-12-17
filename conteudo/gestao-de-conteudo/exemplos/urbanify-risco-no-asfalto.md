@@ -12,10 +12,10 @@ Projeto: Urbanify. Formato: animação narrada. Layout: Maquete. ~65 s. Fala com
 | No dia seguinte, os carros já desviam. Na outra semana, desviar virou parte do caminho. | Dia e noite passam, todos fazem a mesma curva |
 | Só que tem alguém que ainda não sabe desse buraco: quem conserta. | A câmera sobe até a prefeitura, longe dali |
 | A prefeitura não consegue passar em todas as ruas todo dia. Mas na sua, você passa. | Uma pessoa para na calçada |
-| Na Urbanify, você tira uma foto e marca o lugar no mapa. Alguém vai lá e confere. | Nasce um pino, chega outra pessoa |
+| Em cidade que usa a Urbanify, quem passa tira uma foto e marca o lugar no mapa. Alguém vai lá e confere. | Nasce um pino, chega outra pessoa |
 | A prefeitura conserta, e quem avisou diz se resolveu. | O asfalto fecha, o pino fica verde |
 | Nesse dia, o carro passa reto. | O carro do começo, sem desviar |
 | Amanhã, no seu caminho, olha para o chão. Deve ter um risco desses, e ainda dá tempo. | Volta à rachadura do primeiro quadro |
 
 **Fontes:** giroengenharia.com.br (água entra pelas rachaduras); zonacuriosa.com (o tráfego quebra o asfalto sem apoio).
-**Confirmar:** se dá para reportar em cidade onde a prefeitura ainda não usa. Se não der, trocar o final.
+**Ajuste:** o site diz que hoje só Aracaju está disponível, como demonstração. Por isso a fala diz "em cidade que usa", e não "você".
