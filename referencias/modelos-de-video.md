@@ -4,29 +4,28 @@ Escolhidos em 17/12/2026 a partir dos 58 vídeos de amostra de combo.brandsdecod
 
 ## Com rosto
 
-| # | Modelo | Como é | Bom para | Amostra | Base livre |
-|---|---|---|---|---|---|
-| 1 | **Tela dividida** | rosto embaixo, provas em cima; alterna com tela cheia a cada ~5 s; cada objeto entra na palavra que o nomeia | explicar um problema com provas | `ed-dividida`, `ed-podcast`, Reel DggMDF1KAsF | motion-broll (MIT) |
-| 2 | **Explicador** | passo a passo em cima, dentro de uma tela; rosto recortado embaixo | ensinar a fazer algo | `template-explicador` | motion-broll, object-separation (MIT) |
-| 3 | **Cards** | começa no rosto cheio; o rosto vira uma janela e os cards se preenchem; volta ao rosto no pedido. Três peles: claro, escuro, caderno | erros, comparações, listas curtas | `ed-cards`, `cards-escuro`, `cards-caderno` | motion-broll (MIT) |
-| 4 | **Palavra gigante** | pessoa recortada em fundo claro, a palavra forte enorme atrás | opinião, número, abertura forte | `template-estudio` | object-separation (MIT) |
-| 5 | **Rosto com imagens** | rosto cheio, cortado por imagens e telas que cobrem a fala | história, caso | `organico-brands`, `organico-revista`, `tela-cheia` | ffmpeg |
+Os números são os do catálogo numerado dos 56 modelos do site.
 
-## Sem rosto
+| Nº | Modelo | Como é | Bom para |
+|---|---|---|---|
+| 1 | **Tela dividida** | rosto embaixo, provas em cima; cada coisa entra na palavra que a nomeia | problema com provas |
+| 2 | **Explicador** | passo a passo em cima, dentro de uma tela; rosto recortado embaixo | ensinar, listas |
+| 8 | **Estúdio** | pessoa recortada em fundo claro, palavra forte enorme | opinião, número |
+| 13 | **Documentário** | imagens e provas presas num mural, no ritmo da fala | contar um caso |
+| 14 | **Editorial** | rosto cheio, tipografia de revista, cortes para imagem | história, lições |
 
-| # | Modelo | Como é | Bom para | Amostra | Base livre |
-|---|---|---|---|---|---|
-| 6 | **Interface em movimento** | a tela do produto redesenhada, filmada de perto enquanto é usada | mostrar uma função | `cards`, `vidro`, `chapado` | explainer-default (MIT) |
-| 7 | **Lista só com voz** | uma tela só, itens entram e são riscados no ritmo da narração | erros, checklists; é o mais barato | `template-lista-audio` | próprio |
-| 8 | **Antes e depois por etapas** | os dois lados no primeiro quadro; depois 5 a 8 etapas de ~2 s no mesmo enquadramento, com progresso; volta ao início | transformação: da bagunça à tela pronta. Funciona sem voz | Reel Dghw8jDp18B | próprio |
-| 9 | **Colagem explicativa** | recortes de papel, foto em preto e branco, marca-texto | "por que isso é assim", história de um assunto | `colagem-mg`, `colagem` | vox-explainer (Apache 2.0) |
-| 10 | **Maquete 3D** | um mundo pequeno visto de cima que cresce e muda | como um sistema funciona | `bf-isometrico`, `iso-mg` | mg-styles-15 e papercraft (MIT), low-poly nosso |
-| 11 | **Caminho** | uma linha percorre as etapas sem corte | processo, jornada | `metro`, `linha` | explainer-engaging (MIT) |
+## Motion, sem rosto
 
-**Reserva:** tipográfico, morph, adesivos, recibo, painel de aeroporto, planta técnica.
-**Fora, pelo tom das páginas:** pixel, synthwave, retrô, desenho animado, boneco, FUI.
+| Família | Modelos | Bom para | Ponto de partida livre |
+|---|---|---|---|
+| Tipografia e recorte | 27 **Tipográfico**, 31 **Colagem simples**, 32 **Colagem animada** | anúncio, frase forte, número | motion-design (MIT) |
+| Colagem ilustrada | 23 **Colagem** | explicar por que algo é como é | mg-styles-15 collage (MIT), vox-explainer (Apache 2.0) |
+| Ilustração plana | 24 **Viagem**, 25 **Chapado** | jornada, app na mão de alguém | mg-styles-15 flat-vector (MIT) |
+| Linha | 26 **Linha**, 30 **Metrô** | processo do início ao fim | mg-styles-15 line-art (MIT) |
+| 3D | 21 **Render 3D**, 22 **Isométrico**, **low-poly (pronto)** | como um sistema funciona, impacto visual | mg-styles-15 3d-render e isometric (MIT), motor low-poly |
+| Etapas | **Antes e depois** (Reel Dghw8jDp18B) | da bagunça à tela pronta, sem voz | próprio |
 
-**Ordem:** 1, 3, 6, 8, 9. Depois 7, 2, 4, 5, 10, 11.
+**Fora:** Vidro (44, achou feio), Maquete colorida (45), Cards soltos (37), Cards caderno (5, trocado pelo Editorial).
 
 ## Ferramentas que entram
 

@@ -10,8 +10,8 @@
 
 ## Vídeo
 - [x] Low-poly
-- [ ] Modelos 1, 3, 6, 8 e 9 (ver modelos-de-video.md)
-- [ ] Demais modelos: 7, 2, 4, 5, 10 e 11
+- [ ] Com rosto: Tela dividida, Explicador, Estúdio, Documentário, Editorial
+- [ ] Motion: tipografia e recorte, colagem ilustrada, ilustração plana, linha, 3D, etapas (ver modelos-de-video.md)
 - [ ] Legenda: refazer o visual a partir das referências
 - [ ] Voz Will (ElevenLabs)
 - [ ] Música e efeitos com licença
