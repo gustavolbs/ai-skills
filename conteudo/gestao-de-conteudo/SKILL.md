@@ -5,7 +5,7 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 
 # Gestão de conteúdo
 
-**Os seis formatos têm um roteiro aprovado,** todos no Urbanify. Falta testar em outro projeto. Registre aqui o que for aprovado ou reprovado.
+**Os seis formatos têm um roteiro aprovado,** e os 11 objetivos também, entre Urbanify e Civitasly. Registre aqui o que for aprovado ou reprovado.
 
 **Objetivo** é para que o vídeo existe ([objetivos.md](objetivos.md)). **Formato** é como o vídeo é contado, e muda o roteiro. **Layout** é só a aparência (ver `referencias/modelos-de-video.md`).
 

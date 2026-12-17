@@ -1,6 +1,6 @@
 # Trinta segundos
 
-Projeto: Civitasly. Objetivo: prova. Formato: demonstração do app, tela dividida. ~55 s. Fala com: corretor. Escrito em 17/12/2026, **ainda sem a nota do Gustavo**. Passou no verificador de afirmações do Civitasly (canal Reel). A ideia do teste com o café foi aprovada ("excelente"); esta versão existe para não depender de filmagem.
+Projeto: Civitasly. Objetivo: prova. Formato: demonstração do app, tela dividida. ~55 s. Fala com: corretor. Escrito em 17/12/2026, **aprovado pelo Gustavo ("perfeito")**. Passou no verificador de afirmações do Civitasly (canal Reel). A ideia do teste com o café foi aprovada ("excelente"); esta versão existe para não depender de filmagem.
 
 > Um café expresso leva cerca de trinta segundos para ficar pronto. É pouco tempo, mas foi o que demos ao Civitasly para montar o cadastro de um apartamento.
 >

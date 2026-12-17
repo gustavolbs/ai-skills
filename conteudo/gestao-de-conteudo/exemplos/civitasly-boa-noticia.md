@@ -1,6 +1,6 @@
 # A boa notícia da Patrícia
 
-Projeto: Civitasly. Objetivo: novidade do produto. Formato: demonstração do app. ~1 min 10. Fala com: corretor. Escrito em 17/12/2026, **ainda sem a nota do Gustavo**. Passou no verificador de afirmações do Civitasly (canal Reel).
+Projeto: Civitasly. Objetivo: novidade do produto. Formato: demonstração do app. ~1 min 10. Fala com: corretor. Escrito em 17/12/2026, **aprovado pelo Gustavo ("perfeito")**. Passou no verificador de afirmações do Civitasly (canal Reel).
 
 > A Patrícia, que é corretora, finalmente alugou um apartamento que estava vazio havia três meses. E, como a notícia era boa, ela passou o resto da tarde contando para todo mundo.
 >

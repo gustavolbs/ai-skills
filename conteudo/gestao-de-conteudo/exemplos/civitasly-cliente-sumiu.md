@@ -1,6 +1,6 @@
 # O cliente que sumiu
 
-Projeto: Civitasly. Objetivo: tutorial. Formato: demonstração do app. ~1 min 10. Fala com: corretor que ainda não conhece o app. Escrito em 17/12/2026, **ainda sem a nota do Gustavo**. Passou no verificador de afirmações do Civitasly (canal Reel).
+Projeto: Civitasly. Objetivo: tutorial. Formato: demonstração do app. ~1 min 10. Fala com: corretor que ainda não conhece o app. Escrito em 17/12/2026, **aprovado pelo Gustavo ("acho que está bom")**. Passou no verificador de afirmações do Civitasly (canal Reel).
 
 > O cliente adorou o apartamento, prometeu dar uma resposta na segunda-feira e desapareceu. Se você é corretor, provavelmente já pensou em um nome.
 >

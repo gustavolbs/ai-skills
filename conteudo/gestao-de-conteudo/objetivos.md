@@ -2,7 +2,7 @@
 
 O formato diz **como** contar. O objetivo diz **para quê**, e define com quem fala, onde o produto entra e como termina. Escolha um só por vídeo.
 
-Novidade ([A boa notícia da Patrícia](exemplos/civitasly-boa-noticia.md)), tutorial ([O cliente que sumiu](exemplos/civitasly-cliente-sumiu.md)) e prova ([Trinta segundos](exemplos/civitasly-trinta-segundos.md)) têm roteiro no Civitasly. Já têm roteiro aprovado: engajamento, divulgação do app, [captação](exemplos/urbanify-saco-do-pao.md), [anúncio](exemplos/urbanify-arvore-do-carlos.md), [informativo](exemplos/urbanify-seu-jorge.md), [notícia](exemplos/urbanify-carta-do-carteiro.md), [posicionamento](exemplos/urbanify-chata-da-rua.md) e explicativo ([O risco no asfalto](exemplos/urbanify-risco-no-asfalto.md)). Ajuste conforme os próximos forem aprovados.
+Novidade ([A boa notícia da Patrícia](exemplos/civitasly-boa-noticia.md)), tutorial ([O cliente que sumiu](exemplos/civitasly-cliente-sumiu.md)) e prova ([Trinta segundos](exemplos/civitasly-trinta-segundos.md)) têm roteiro aprovado no Civitasly. **Os 11 objetivos estão cobertos.** Já têm roteiro aprovado: engajamento, divulgação do app, [captação](exemplos/urbanify-saco-do-pao.md), [anúncio](exemplos/urbanify-arvore-do-carlos.md), [informativo](exemplos/urbanify-seu-jorge.md), [notícia](exemplos/urbanify-carta-do-carteiro.md), [posicionamento](exemplos/urbanify-chata-da-rua.md) e explicativo ([O risco no asfalto](exemplos/urbanify-risco-no-asfalto.md)). Ajuste conforme os próximos forem aprovados.
 
 | Objetivo | O que a pessoa leva | Onde entra o produto | Como termina | Formatos que combinam |
 |---|---|---|---|---|
