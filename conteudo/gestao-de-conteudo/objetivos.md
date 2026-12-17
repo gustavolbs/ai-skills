@@ -2,7 +2,7 @@
 
 O formato diz **como** contar. O objetivo diz **para quê**, e define com quem fala, onde o produto entra e como termina. Escolha um só por vídeo.
 
-**Primeira versão.** Só engajamento e divulgação do app já têm roteiro aprovado. Ajuste conforme os próximos forem aprovados.
+**Primeira versão.** Já têm roteiro aprovado: engajamento, divulgação do app e [captação](exemplos/urbanify-saco-do-pao.md). Ajuste conforme os próximos forem aprovados.
 
 | Objetivo | O que a pessoa leva | Onde entra o produto | Como termina | Formatos que combinam |
 |---|---|---|---|---|
@@ -14,9 +14,20 @@ O formato diz **como** contar. O objetivo diz **para quê**, e define com quem f
 | **Novidade do produto** | o que dá para fazer agora e não dava | desde o começo | como usar a novidade | demonstração do app, antes e depois |
 | **Tutorial** | consegue fazer uma tarefa sozinha | é o assunto | a tarefa pronta na tela | demonstração do app |
 | **Captação** | um motivo para dar o próximo passo | na virada, como saída | um passo só: comentar uma palavra, mandar mensagem ou abrir o link | demonstração do app, animação narrada, editorial |
-| **Anúncio** | entende a oferta sem conhecer a marca | claro nos primeiros segundos | oferta e botão, iguais aos da página de destino | demonstração do app, motion de texto, antes e depois |
+| **Anúncio** | entende a oferta sem conhecer a marca | depois da cena de abertura, até a metade | oferta e botão, iguais aos da página de destino | demonstração do app, motion de texto, antes e depois |
 | **Prova** | vê um resultado real | dentro do caso | o resultado, com o nome de quem autorizou | tela dividida, editorial |
 | **Posicionamento** | o que a marca pensa sobre um assunto | no @ | a opinião em uma frase | editorial, motion de texto |
+
+## Primeiro envolver, depois vender
+
+Vale para captação, anúncio e divulgação. A primeira frase nunca é a venda.
+
+1. **Uma pessoa, um momento e um objeto,** com alguma coisa dando errado. "Dona Lúcia saiu para comprar pão e voltou com quatro problemas."
+2. **Uma perda pequena,** que qualquer um entende.
+3. **O produto,** que faz falta por causa dessa perda.
+4. **O convite** usa as palavras da história, para não parecer que começou outro vídeo.
+
+Retrato de alguém, sem nada acontecendo, não basta. Tom tranquilo, de conversa: requisito, prazo e regra ficam na página.
 
 ## Cuidados
 
