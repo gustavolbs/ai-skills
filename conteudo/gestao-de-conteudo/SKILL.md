@@ -7,7 +7,7 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 
 **Os seis formatos têm um roteiro aprovado,** todos no Urbanify. Falta testar em outro projeto. Registre aqui o que for aprovado ou reprovado.
 
-**Formato** é como o vídeo é contado, e muda o roteiro. **Layout** é só a aparência (ver `referencias/modelos-de-video.md`).
+**Objetivo** é para que o vídeo existe ([objetivos.md](objetivos.md)). **Formato** é como o vídeo é contado, e muda o roteiro. **Layout** é só a aparência (ver `referencias/modelos-de-video.md`).
 
 | Formato | Duração | Regra | Estado |
 |---|---|---|---|
@@ -20,14 +20,16 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 
 ## Antes de escrever
 
-1. **Com quem o vídeo fala?** Um público só. Um produto pode ter vários (morador, prefeitura, revendedor), e cada um pede outro vídeo.
-2. **O que já se sabe do projeto?** Leia a ficha em `fichas/`, o site e o que houver dele. Só pergunte o que não achar.
-3. **O que não pode ser dito?** Função "em breve", cliente que não existe, requisito escondido, valor de ganho. Confira no site.
-4. **Qual coisa do dia a dia abre o vídeo?** Algo que a pessoa vê e em que nunca pensou. O assunto é essa coisa, não o produto.
+1. **Qual é o objetivo?** Escolha um em [objetivos.md](objetivos.md). Se o pedido não disser e o contexto não deixar claro, pergunte.
+2. **Com quem o vídeo fala?** Um público só. Ele precisa poder fazer o que o final pede. Um produto pode ter vários (morador, prefeitura, revendedor), e cada um pede outro vídeo.
+3. **Qual formato?** O que combina com o objetivo e com o assunto.
+4. **O que já se sabe do projeto?** Leia a ficha em `fichas/`, o site e o que houver dele. Só pergunte o que não achar.
+5. **O que não pode ser dito?** Função "em breve", cliente que não existe, requisito escondido, valor de ganho. Confira no site.
+6. **Qual coisa do dia a dia abre o vídeo?** Algo que a pessoa vê e em que nunca pensou. Em anúncio, tutorial, notícia e novidade, abra pela situação que o vídeo resolve ou muda.
 
 ## Para todos os formatos
 
-- **O produto não precisa aparecer.** Se citá-lo quebra a história, deixe só no @ e no texto do post.
+- **O objetivo decide onde o produto entra.** Em engajamento, se citá-lo quebra a história, deixe só no @ e no texto do post.
 - **Escreva a fala inteira primeiro,** como quem conta para um amigo. Só depois divida em cenas. Uma frase por imagem vira um monte de frase solta.
 - **Nos formatos com fala, use parágrafos com conectivos** e português bem escrito. Encurtar nunca é motivo para cortar a ligação entre as frases.
 - **Cada frase acontece por causa da anterior.** Se dá para embaralhar as linhas, refaça.
@@ -43,4 +45,4 @@ description: Escreve roteiro de vídeo curto para qualquer projeto, no formato c
 
 ## Entrega
 
-Formato, layout, duração e com quem fala; a fala em texto corrido e depois as cenas (ou tabela **Fala | Cena**); nos formatos de motion, um rascunho simples das cenas em ordem, porque só a tabela é difícil de visualizar; fontes; o que falta confirmar. Só texto: nada é gerado antes do OK.
+Objetivo, formato, layout, duração e com quem fala; a fala em texto corrido e depois as cenas (ou tabela **Fala | Cena**); nos formatos de motion, um rascunho simples das cenas em ordem, porque só a tabela é difícil de visualizar; fontes; o que falta confirmar. Só texto: nada é gerado antes do OK.

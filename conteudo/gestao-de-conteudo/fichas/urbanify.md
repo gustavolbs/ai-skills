@@ -4,6 +4,8 @@ Cidadão reporta um problema da cidade com foto e local, um fiscal confere, a pr
 
 **Públicos:** morador, prefeitura, revendedor. Um por vídeo.
 
+**Hoje, por objetivo:** o morador ainda não consegue usar fora da demonstração. Então engajamento, explicativo e informativo podem falar com ele, mas captação e anúncio falam com revendedor (página de candidatura) ou prefeitura (contato). Prova está indisponível: não há cliente para citar.
+
 ## Não é só buraco
 
 Já há três roteiros com buraco. **Variar o assunto.** São 28 tipos (código do projeto, 17/12/2026):

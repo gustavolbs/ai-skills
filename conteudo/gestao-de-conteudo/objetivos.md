@@ -1,0 +1,37 @@
+# Objetivos
+
+O formato diz **como** contar. O objetivo diz **para quê**, e define com quem fala, onde o produto entra e como termina. Escolha um só por vídeo.
+
+**Primeira versão.** Só engajamento e divulgação do app já têm roteiro aprovado. Ajuste conforme os próximos forem aprovados.
+
+| Objetivo | O que a pessoa leva | Onde entra o produto | Como termina | Formatos que combinam |
+|---|---|---|---|---|
+| **Engajamento** | uma história ou ideia para comentar e mandar para alguém | só no @ | pergunta de resposta curta | editorial, tela dividida, motion de texto, antes e depois |
+| **Explicativo** | entende como ou por que algo acontece | só se fizer parte da explicação | volta ao começo, agora entendido | animação narrada, antes e depois |
+| **Informativo** | um fato útil: direito, prazo, a quem recorrer | no @, ou como um dos caminhos | o que fazer com a informação | motion de texto, tela dividida |
+| **Notícia** | o que mudou, quando e para quem | fora, salvo se a notícia for do produto | o que muda para a pessoa e a fonte | tela dividida, editorial |
+| **Divulgação do app** | vê o app resolver um problema dela | na virada, com tela real | o problema resolvido e onde encontrar | demonstração do app |
+| **Novidade do produto** | o que dá para fazer agora e não dava | desde o começo | como usar a novidade | demonstração do app, antes e depois |
+| **Tutorial** | consegue fazer uma tarefa sozinha | é o assunto | a tarefa pronta na tela | demonstração do app |
+| **Captação** | um motivo para dar o próximo passo | na virada, como saída | um passo só: comentar uma palavra, mandar mensagem ou abrir o link | demonstração do app, animação narrada, editorial |
+| **Anúncio** | entende a oferta sem conhecer a marca | claro nos primeiros segundos | oferta e botão, iguais aos da página de destino | demonstração do app, motion de texto, antes e depois |
+| **Prova** | vê um resultado real | dentro do caso | o resultado, com o nome de quem autorizou | tela dividida, editorial |
+| **Posicionamento** | o que a marca pensa sobre um assunto | no @ | a opinião em uma frase | editorial, motion de texto |
+
+## Cuidados
+
+- **Notícia:** confira em pelo menos duas fontes, uma delas oficial, e mostre a data. Ela envelhece: publique logo ou não publique.
+- **Informativo:** regra ou lei com fonte. O assunto abre pela situação da pessoa, nunca pela lei.
+- **Captação e anúncio:** nada que a página de destino não confirme. Sem prazo falso nem promessa de ganho.
+- **Prova:** só cliente real, com autorização. Sem cliente, este objetivo fica indisponível.
+- **Tutorial e novidade:** só função que já está no ar.
+
+## O mesmo tema, com objetivos diferentes
+
+Tema: poste apagado.
+
+- **Engajamento:** "Qual é o poste apagado do seu caminho?"
+- **Explicativo:** por que uma rua escura vai ficando vazia.
+- **Informativo:** quem cuida da lâmpada da rua e como pedir a troca. Confirmar na cidade.
+- **Divulgação do app:** da foto do poste até a luz acesa.
+- **Captação:** quem pode levar o serviço até a prefeitura, e como se candidatar.
