@@ -29,9 +29,9 @@ Réplica parada em 29,8 dB (Gustavo 18/12: entender a estrutura e extrair concei
 
 ## Próximos passos
 
-1. Esperar o veredito do Gustavo sobre o vídeo teste `teste-seu-jorge/seu-jorge.mp4` (20 s, 4 folhas, sem voz; escolhas em `teste-seu-jorge/LEIA.md`). Ele prova se a lógica do `TEMPLATE.md` segura um roteiro novo.
-2. Se aprovar: registrar a decisão e partir para a SKILL. Se não: ajustar a regra do TEMPLATE que falhou, não só o vídeo.
-3. Réplica: parada de propósito. Os ajustes finos (sub-pixel horizontal, itálico, cena C) só voltam se o Gustavo pedir.
+1. Feito 18/12: lógica aprovada pelo vídeo teste Seu Jorge; paleta parte da marca do projeto (TEMPLATE atualizado); `SKILL.md` rascunhado (commit b1e407a).
+2. Gustavo revisar o `SKILL.md`. Depois, na integração, mover a skill para onde as outras skills de vídeo ficam.
+3. Réplica: parada de propósito. Os ajustes finos só voltam se o Gustavo pedir.
 4. "O cliente que sumiu" (`cliente-sumiu/`) é Demonstração do app: pela skill de conteúdo usa Maquete ou Chapado, não Colagem.
 
 ## Como rodar
