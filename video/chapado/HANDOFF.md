@@ -46,3 +46,11 @@ Diagnóstico (do Claude, a confirmar):
 - Legenda: 5 frases curtas, palavra a palavra, palavra-chave em dourado.
 - Riscos: a tela é redesenhada a partir do código do app (deedscope d5ff2c7ce), não é print. Mesa em ardósia pode parecer verde demais. Largura da legenda é estimada por letra.
 - 13:00 h2 (Gustavo: layout certo, legenda rápida demais): vídeo vai a 10 s (240 quadros). Fora e mergulho mantêm a velocidade; "dentro, parado" e as peças esticam (tabela WARP). Legenda em quadros de saída: ~2 s por frase, palavra nova a cada 6 quadros.
+
+## 18/12, 14:30: legenda sai do vídeo (h3)
+
+- Gustavo: a legenda não faz parte do vídeo; o whisper (skill `legenda`) põe depois. O modelo só define o estilo.
+- `civitasly/chapado.tsx`: removido o componente `Caption`. Duração continua 10 s (perto da fala).
+- `TEMPLATE.md`: regra 9 vira "legenda fora do vídeo"; nova seção "Estilo da legenda" (`--y 0.76`, `--cor` destaque da marca).
+- `viagem/TEMPLATE.md`: mesma regra, com `--y 0.47` ainda não conferido com voz.
+- Próximo: com voz pronta, rodar `legenda.py` e conferir a posição na folha de quadros.

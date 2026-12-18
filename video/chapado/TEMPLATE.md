@@ -18,7 +18,7 @@ O mergulho é a metáfora do roteiro: "entre todos os do bairro, este aqui". A t
 6. **Tela-herói.** Uma tela grande acima ou ao lado da pessoa, maior que ela. A tela começa vazia (esqueleto) e se enche com o trabalho do produto.
 7. **Montagem por peças.** O conteúdo entra na tela em peças, uma de cada vez, e assenta. Depois vêm os detalhes finos.
 8. **Sinal de resultado.** No fim, um aviso visual de que deu certo: anel de notificação, marca de conclusão, tremor.
-9. **Legenda em pílula.** Embaixo, no ritmo da fala, com a palavra-chave na cor de destaque.
+9. **Espaço da legenda.** A faixa logo abaixo da linha da mesa fica livre. A legenda não vai no vídeo: a skill `legenda` (whisper) põe depois, a partir da voz.
 
 ## O que é variável
 
@@ -32,20 +32,19 @@ O mergulho é a metáfora do roteiro: "entre todos os do bairro, este aqui". A t
 | Aparelho | celular gigante, monitor, tablet, notebook |
 | Conteúdo da tela | a tela real do produto, com dados fictícios |
 | Sinal de resultado | notificação, selo, contrato assinado, pagamento recebido |
-| Legenda | o texto da fala |
 | Paleta | da marca, dentro da regra de cores abaixo |
 
 ## Regras
 
 1. **Três atos sem corte.** Fora (lugar), mergulho, dentro. O único corte é o final, para o fundo escuro.
-2. **Fora é curto e quase parado.** Só pequenos movimentos (sol, fumaça). A legenda já começa.
+2. **Fora é curto e quase parado.** Só pequenos movimentos (sol, fumaça). A fala já começa.
 3. **O mergulho é rápido.** Menos de um terço do tempo do vídeo, com curva que acelera e assenta sem sobra.
 4. **Dentro, a câmera não se mexe.** A vida vem dos detalhes: vapor, piscar, luminária.
 5. **A tela é o herói, não a pessoa.** A tela é maior e fica no centro. A pessoa olha para o próprio aparelho, não para a câmera.
 6. **Da tela vazia à tela cheia.** O antes e depois acontece dentro da tela. Esqueleto primeiro, peças depois, detalhes por último.
 7. **Uma peça por vez.** Cada peça entra girada e assenta reta, uma depois da outra.
 8. **Resultado só no fim.** O sinal de resultado vem depois que a tela está cheia.
-9. **Legenda em frases curtas.** Cada frase acumula palavra por palavra e some antes da próxima. A palavra-chave de cada frase vai na cor de destaque.
+9. **Legenda fora do vídeo.** Nada de texto queimado. O modelo só define o estilo da legenda (abaixo).
 10. **Três cores e meia.** Um escuro quase preto, um claro, um destaque quente e um tom intermediário para variar as unidades. O destaque toma o interior inteiro (a parede).
 11. **Vetor chapado.** Sem contorno, sem degradê, sem sombra. Pessoa redonda e simples, formas acabadas. Granulado leve é opcional.
 
@@ -54,20 +53,19 @@ O mergulho é a metáfora do roteiro: "entre todos os do bairro, este aqui". A t
 - Vertical 9:16.
 - Fora: céu na metade de cima, unidades no meio, chão claro embaixo.
 - Dentro: parede nos 70% de cima com a tela-herói no centro do terço de cima; pessoa abaixo dela, atrás do aparelho; mesa escura nos 30% de baixo.
-- Legenda centrada logo abaixo da linha da mesa.
-- Letra da legenda: pesada, sem serifa, pequena, em pílula de cor oposta ao fundo.
+- Faixa livre logo abaixo da linha da mesa, para a legenda.
 
 ## Ritmo (em fração da duração total)
 
 | Momento | Quando | O que acontece |
 |---|---|---|
-| Lugar | 0% a 8% | cena aberta quase parada, legenda começa |
+| Lugar | 0% a 8% | cena aberta quase parada, fala começa |
 | Mergulho | 8% a 22% | câmera cresce até o alvo, acelerando, e assenta |
-| Dentro, parado | 22% a 60% | pessoa e tela vazia; legenda conduz |
+| Dentro, parado | 22% a 60% | pessoa e tela vazia; fala conduz |
 | Peças entram | 60% a 78% | conteúdo entra na tela, uma peça por vez |
 | Detalhes | 78% a 92% | linhas, números e imagem preenchem as peças |
 | Resultado | 92% a 98% | anel de progresso fecha, aviso pulsa, tela treme |
-| Corte | 98% ao fim | fundo escuro com a última frase |
+| Corte | 98% ao fim | fundo escuro; a legenda da última frase fica sozinha |
 
 A amostra tem 5 s. Para vídeo mais longo, estique "dentro, parado" e "peças entram". Se o roteiro tiver mais etapas, cada etapa vira uma rodada de peças na mesma tela, sem novo mergulho.
 
@@ -75,13 +73,25 @@ A amostra tem 5 s. Para vídeo mais longo, estique "dentro, parado" e "peças en
 
 | Parte do roteiro | Onde vai |
 |---|---|
-| Para quem é | lugar coletivo e a primeira frase da legenda |
+| Para quem é | lugar coletivo e a primeira frase da fala |
 | Gancho | o alvo diferente e o mergulho |
 | O problema ou a rotina | dentro, parado |
 | O que o produto faz | peças entrando na tela |
 | Resultado | sinal de resultado e última frase |
 
 O roteiro vem da skill `gestao-de-conteudo`. Este modelo só dá a forma.
+
+## Estilo da legenda
+
+A legenda entra depois, com a skill `legenda` sobre o vídeo com voz:
+
+```bash
+python3 video/legenda/scripts/legenda.py entrada.mp4 saida.mp4 --texto fala.txt --y 0.76 --cor <destaque da marca>
+```
+
+- `--y 0.76`: logo abaixo da linha da mesa (y ≈ 0,71), acima do limite de 0,8.
+- `--cor`: o destaque quente da marca (Civitasly: `c6a77b`).
+- Duração do vídeo = duração da fala. Estique "dentro, parado" e "peças entram" até caber.
 
 ## Erros a evitar
 

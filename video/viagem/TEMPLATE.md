@@ -54,6 +54,7 @@ A jornada é a metáfora do roteiro: "do anúncio ao contrato", "da visita à ch
 - De cima para baixo: barra, título, céu, faixa do meio, chão do herói, faixa da frente.
 - A cena ocupa os 60% de baixo. O topo é do texto.
 - Letra do título e do carimbo: pesada, sem serifa, caixa alta. Rótulo da barra e linha pequena da placa: monoespaçada, pequena, espaçada.
+- Título e carimbo são desenho, não legenda. A legenda da fala não vai no vídeo: a skill `legenda` (whisper) põe depois, com `--y 0.47` (céu, entre o título e o sol) e `--cor` no destaque da marca. Posição ainda não conferida com voz.
 
 ## Ritmo (em fração da duração total)
 
