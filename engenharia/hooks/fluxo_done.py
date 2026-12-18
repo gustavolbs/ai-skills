@@ -227,6 +227,8 @@ def run(root, only=None):
     cfg = json.load(open(cfgp))
     sd = state_dir(root)
     changed = changed_files(root)
+    if only:  # rapido = so o delta do ultimo merge (HEAD^1..HEAD): custo por ticket, nao cresce com a integracao
+        changed = sorted(n for n in git(root, 'diff', '--name-only', 'HEAD^1', 'HEAD').splitlines() if n and not n.startswith('.claude/'))
     env = build_env(root, cfg)
     steps, ok, fail_tail, log = [], True, '', []
     todo = list(cfg.get('steps', []))
@@ -249,6 +251,8 @@ def run(root, only=None):
                     os.remove(f)
                 except OSError:
                     pass
+        if only:
+            s = dict(s, cmd=s['cmd'].replace('origin/main', 'HEAD^1'))
         t0 = time.time()
         try:
             with heavy_slot(s.get('heavy', True)):
