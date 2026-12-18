@@ -71,7 +71,7 @@ Na Viagem, o título e o carimbo são desenho, não legenda: eles ficam no víde
 
 ## 7. Limites
 
-- Sem voz, crédito ou efeito sonoro nesta família, até a skill `video/som` cobrir o layout.
+- Som: só a narração, sem música nem efeito sonoro (`video/som/README.md`). Sem crédito na tela.
 - A réplica e os quadros da referência (`viagem/replica/`, `<layout>/quadros/`) são estudo interno. Nunca publique nem copie marca, pessoa ou imagem da referência.
 - A tela do Chapado é redesenho do código, não print. Se o app mudar, confira a tela de novo.
 - Civitasly: o aluguel é plano pago, nunca diga "grátis". Sem vermelho, rosa ou terracota.

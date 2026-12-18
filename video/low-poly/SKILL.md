@@ -23,7 +23,7 @@ O roteiro não é assunto desta skill. Receba-o pronto ou escreva-o com a skill 
 3. **Grave a voz antes de animar:** `python3 scripts/narra.py <pasta>`. Ela transcreve a própria fala e marca `CONFERIR` onde a palavra não saiu. Número por extenso marcado costuma ser alarme falso.
 4. **Escreva `<pasta>/filme.js`** com `function monta(M)`, que devolve a lista de tomadas. API em `referencias/api-do-motor.md`.
 5. **Confira parado:** `python3 scripts/render.py <pasta> quadros 1.2 5 9.8 ...`, pelo menos um instante por tomada. Olhe a `folha.jpg` e corrija. Só então renderize.
-6. **Som:** `som.py` do exemplo gera efeitos e cama nos tempos das palavras. Adapte os eventos e salve `trilha.wav`.
+6. **Som:** só a narração (`video/som/README.md`). Não use o `som.py` do exemplo: efeitos e cama foram reprovados.
 7. **Render final:** `python3 scripts/render.py <pasta> video saida.mp4`. Uns 7 minutos por minuto de vídeo em 2 núcleos, sem placa de vídeo.
 8. **Confira o MP4 pronto:** folha de quadros e transcrição do áudio final.
 

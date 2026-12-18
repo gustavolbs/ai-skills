@@ -23,10 +23,10 @@ No primeiro modelo, o **Tipográfico**, com o vídeo "Tem um buraco nesta frase"
 
 ## Próximos passos, em ordem
 
-1. Instalar o Raea e as ferramentas de som (`video/som/README.md`).
+1. Instalar o Raea.
 2. Renderizar a v3 no Raea e comparar com `previa-v3.mp4`.
 3. Ouvir do Gustavo o que incomoda na v3 e ajustar uma cena por vez.
-4. Refazer o som pelo passo a passo de `video/som/README.md`.
+4. Som: só a narração (`video/som/README.md`).
 5. Aprovado, transformar o Tipográfico em skill.
 6. Seguir: Colagem simples e animada; Chapado e Viagem; Linha e Metrô; Antes e depois; Maquete, Isométrico e Render 3D; Colagem; os modelos com rosto por último.
 7. Carrossel e capa de Reel; Postiz no WSL, app da Meta e um Reel de teste de ponta a ponta.
@@ -43,7 +43,7 @@ A lista completa está em `referencias/pendencias.md`.
 | mg-styles-15 (MIT) | https://github.com/Vincentwei1021/mg-styles-15 | estilos prontos, com código |
 | video-director (MIT) | https://github.com/SallyRS/video-director | etapas com aprovação |
 | motionmaxxing (Apache 2.0) | https://github.com/Tejashmakwana/motionmaxxing | `references/slop.md` lista os sinais de cara de IA |
-| Som | `video/som/README.md` | Openverse, Earshot e Real SFX |
+| Som | `video/som/README.md` | só narração, sem música nem efeitos |
 | 3D | `referencias/reels-estudados.md` | Blender MCP, UniRig, Hunyuan3D-2, MapAnything, Poly Haven |
 
 **Não usar:** `feitangyuan/onetake`, a licença proíbe uso comercial. HyperFrames e Remotion: o Gustavo preferiu o Raea, por ser mais rápido.

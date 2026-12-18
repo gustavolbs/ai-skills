@@ -54,6 +54,6 @@ ffmpeg -framerate 24 -i q/frame-%05d.png -vf format=yuv420p -c:v libx264 -crf 18
 
 ## Limites
 
-- Sem voz, crédito ou efeito sonoro nesta família, até a skill `video/som` cobrir o layout.
+- Som: só a narração, sem música nem efeito sonoro (`video/som/README.md`). Sem crédito na tela.
 - A réplica (`video/colagem-animada/replica/`) é estudo interno. Nunca publique nem copie marca, pessoa ou imagem da referência.
 - Civitasly, "Não dizer" (`conteudo/gestao-de-conteudo/fichas/civitasly.md`): o assistente não salva nem cobra sozinho, nada de "grátis" perto de aluguel, nem beta, depoimento ou número de resultado. Não imite o WhatsApp.

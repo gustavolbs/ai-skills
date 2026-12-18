@@ -24,7 +24,7 @@
 
 ### 2. Base comum de vídeo
 - [ ] Legenda refeita pelas referências
-- [ ] Voz, música e efeitos com licença (instalar e usar Openverse, Earshot e Real SFX, passo a passo em `video/som/README.md`)
+- [x] Som: só narração, sem música nem efeitos (decisão de 18/12/2026, `video/som/README.md`)
 - [ ] Raea instalado no Windows
 
 ### 3. Modelos (roteiro > cenas paradas > trecho de 10 s > ajuste > skill)

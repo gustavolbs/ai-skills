@@ -1,13 +1,34 @@
-# Som dos vídeos: como fazer
+# Som dos vídeos
+
+**Regra (Gustavo, 18/12/2026): todo vídeo da fábrica leva só a narração. Sem música e sem efeitos sonoros.**
+
+Por que:
+- Duas rodadas de efeitos sonoros (biblioteca genérica, depois busca por momento no Freesound CC0) foram reprovadas: os sons não casavam com os momentos.
+- Duas rodadas de música de fundo da Pixabay (12 faixas genéricas, depois 21 faixas escolhidas pelo clima de cada modelo) também foram reprovadas.
+- No Instagram, vídeos nestes estilos (tipográfico, colagem, ilustração plana, 3D, rosto) usam música só quando não têm narração. Os nossos têm narração.
+- A postagem sai pelo Postiz, então a música do próprio Instagram não entra.
+
+Não acrescente música nem efeito por conta própria. Só volte ao assunto se o Gustavo pedir.
+
+## Voz (narração)
+A voz sai de `video/voz/` (veja `video/voz/README.md`). Não gere voz à mão nem pelo site.
+- Comando: `video/voz/voz.py <roteiro.md> <saida> --perfil <projeto>`. Devolve `voz.mp3` (-16 LUFS), `palavras.json` e `relatorio.json`.
+- Voz Will (`CstacWqMhJQlnfLPxRG4`), Eleven v4, estabilidade 0.5, similaridade 0.75, estilo 0, sem velocidade, texto puro. A API soou igual ao site no teste cego de 18/12/2026.
+- A animação se adapta à fala. A fala nunca muda para caber na animação.
+- Teste gasta pouco: use trecho curto (até ~200 caracteres). Volume grande só em produção.
+
+## Histórico: ferramentas de efeitos (não usar agora)
+
+Guardado só como registro, caso o Gustavo peça efeitos um dia.
 
 O Claude errou o som duas vezes por não usar as ferramentas abaixo, que vieram de um Reel que o Gustavo mandou ([artem.novitckii](https://www.instagram.com/reel/Dg5miA1BVhn/)). **Siga esta ordem.** Nada aqui foi instalado nem testado ainda; os comandos são dos manuais oficiais, lidos em 17/12/2026.
 
-## O que deu errado
+### O que deu errado
 
 1. Som sintetizado por código: soou a brinquedo.
 2. Efeitos prontos escolhidos só por medida (volume, duração, frequência), sem ninguém nem nada ouvir.
 
-## As três ferramentas
+### As três ferramentas
 
 ### 1. Openverse: achar o som
 - Site: https://openverse.org/audio · Código: https://github.com/WordPress/openverse · API: https://api.openverse.org/v1/
@@ -51,7 +72,7 @@ python scripts/mix.py work/cues.json --out result/film_sfx.mp4 --voice-safe --pl
 
 Ele **não traz biblioteca de sons**. Monte uma com Openverse (CC0), [Freesound com filtro CC0](https://freesound.org), [Sonniss GDC](https://sonniss.com/gameaudiogdc) (gravações profissionais, uso comercial sem crédito; vários GB), [Mixkit](https://mixkit.co/free-sound-effects/) e [Pixabay](https://pixabay.com/sound-effects/). Leia a licença de cada uma antes de publicar.
 
-## Passo a passo em cada vídeo
+### Passo a passo em cada vídeo
 
 1. **Voz primeiro.** Ela define os tempos da animação.
 2. Liste os momentos que pedem som. Poucos: o que bate, cai ou passa.
@@ -60,10 +81,3 @@ Ele **não traz biblioteca de sons**. Monte uma com Openverse (CC0), [Freesound 
 5. Encaixe com o Real SFX, protegendo a voz (`--voice-safe`).
 6. Confira com `earshot timeline` e `earshot critique`.
 7. **Mostre ao Gustavo 2 ou 3 opções dos sons principais antes de fechar o vídeo.** Nunca diga que o som está bom sem ele ouvir.
-
-## Voz (narração)
-A voz sai de `video/voz/` (veja `video/voz/README.md`). Não gere voz à mão nem pelo site.
-- Comando: `video/voz/voz.py <roteiro.md> <saida> --perfil <projeto>`. Devolve `voz.mp3` (-16 LUFS), `palavras.json` e `relatorio.json`.
-- Voz Will (`CstacWqMhJQlnfLPxRG4`), Eleven v4, estabilidade 0.5, similaridade 0.75, estilo 0, sem velocidade, texto puro. A API soou igual ao site no teste cego de 18/12/2026.
-- A animação se adapta à fala. A fala nunca muda para caber na animação.
-- Teste gasta pouco: use trecho curto (até ~200 caracteres). Volume grande só em produção.
