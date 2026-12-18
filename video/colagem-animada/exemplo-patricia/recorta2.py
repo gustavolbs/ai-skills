@@ -1,6 +1,7 @@
 """Two simple cutouts when the flood fill fails (gradient floor, shadow).
 usage: recorta2.py escuro IN OUT.png LIMIAR      keep what is darker than LIMIAR, holes filled (0-255)
-       recorta2.py caixa  IN OUT.png x0,y0,x1,y1  crop a rectangle (object that is a box)"""
+       recorta2.py caixa  IN OUT.png x0,y0,x1,y1  crop a rectangle (object that is a box)
+       recorta2.py cor    IN OUT.png LIMIAR      keep warm pixels (red minus blue above LIMIAR): gold or brass on a cool floor"""
 import sys, subprocess, json
 import numpy as np
 from collections import deque
@@ -19,7 +20,24 @@ if modo == "escuro":
         for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
             if 0 <= yy < h and 0 <= xx < w and claro[yy, xx] and not fora[yy, xx]:
                 fora[yy, xx] = True; q.append((yy, xx))
+    # enclosed light patches that are a baked checkerboard (238/255) are floor too; flat white stays
+    seen = fora.copy()
+    for y0_, x0_ in zip(*np.where(claro & ~seen)):
+        if seen[y0_, x0_]: continue
+        comp, q = [], deque([(y0_, x0_)]); seen[y0_, x0_] = True
+        while q:
+            y, x = q.popleft(); comp.append((y, x))
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < h and 0 <= xx < w and claro[yy, xx] and not seen[yy, xx]:
+                    seen[yy, xx] = True; q.append((yy, xx))
+        cy, cx = np.array(comp).T
+        v = g[cy, cx]  # checkerboard = two tones, each a large share of the patch
+        if len(v) > 200 and (abs(v - 238) < 4).mean() > 0.25 and (v > 250).mean() > 0.25: fora[cy, cx] = True
     m = ~fora; assert m.any(), "nothing darker than threshold"
+elif modo == "cor":
+    m = (a[..., 0] - a[..., 2]) > float(arg); assert m.any(), "nothing warm enough"
+    for k in (2, 4, 6):
+        for ax in (0, 1): m |= np.roll(m, k, ax) & np.roll(m, -k, ax)  # close thin grooves
 else:
     x0, y0, x1, y1 = map(int, arg.split(",")); m = np.zeros((h, w), bool); m[y0:y1, x0:x1] = True
 ys, xs = np.where(m); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1

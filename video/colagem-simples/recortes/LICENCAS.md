@@ -11,6 +11,8 @@ Baixados em 18/12/2026, com OK do Gustavo. Reduzidos para no máximo 900 px. O f
 | `busto-mulher.jpg` | Cleveland Museum of Art, Open Access, objeto 1993.38 ("Portrait Bust") | CC0 |
 | `busto-bronze.jpg` | Cleveland Museum of Art, Open Access, objeto 1928.860 ("Portrait Bust of a Man") | CC0 |
 | `computador.png` | Wikimedia Commons, "File:IBM PC XT (transparent).png" | Domínio público |
+| `chave-moderna.jpg` | Wikimedia Commons, "File:Photo of a key.jpg" (Mikael Häggström), baixado em 18/12/2026 | CC0 |
+| `telefone.jpg` | rawpixel, "Retro rotary telephone png sticker", achado pelo Openverse em 18/12/2026; o xadrez de fundo vem na imagem | CC0 |
 
 Fontes do acervo: https://openaccess-api.clevelandart.org e https://commons.wikimedia.org.
 Fontes tipográficas em `../fontes/` (Anton e Instrument Serif, SIL OFL 1.1, com o texto da licença ao lado).

@@ -35,7 +35,7 @@ A ponte termina em aberto (dois-pontos) e corta. A resposta só aparece na folha
 3. **A folha antes da prova fica em aberto.** Ela termina sem resposta (dois-pontos, "chega a", "soma"). A resposta é a primeira coisa da folha da prova.
 4. **Número que conta.** Na folha da prova, o número sobe de zero até o valor e freia forte no fim. A unidade fica parada.
 5. **Objeto vivo.** Em pelo menos uma folha, o recorte se move devagar durante a leitura.
-6. **Troca por interferência.** A troca é um tremor curto do conteúdo sobre a moldura parada, com corte seco. Nada desliza, dissolve ou dá zoom.
+6. **Troca por interferência, uma diferente por folha.** A troca é um tremor curto do conteúdo sobre a moldura parada, com corte seco. Nada desliza nem dissolve. Cada folha sai de um jeito; a mesma interferência nunca se repete no vídeo, se houver tipos para todas as saídas. Quando der, a saída faz o que o texto diz ("no fim do dia" apaga como TV desligando).
 
 ## Variáveis (escolha a cada vídeo, a partir do roteiro)
 
@@ -50,8 +50,8 @@ Todas as variáveis da Colagem, mais estas:
 | Forma da prova | número que conta, porcentagem que enche, prazo que desce, antes × depois |
 | Unidade | pessoas, reais, dias, km, vezes; palavra curta |
 | Ênfase da ponte | sublinhado que se desenha, bloco, círculo à mão, cor |
-| Tipo de interferência | fatias que borram, faixas que deslocam, salto de quadro, sinal fora do ar |
-| Fundos | 2 a 4 tons; um escuro ajuda a separar a afirmação |
+| Interferência de cada saída | faixas que deslocam, fatias que borram, salto de quadro, sinal fora do ar (a imagem dobra numa linha), um quadro de cor chapada |
+| Fundos | 2 a 4 tons da marca; um escuro ajuda a separar a afirmação |
 | Aviso | rodapé quando o número é ilustrativo |
 
 ## Regras de relação
@@ -65,7 +65,9 @@ Todas as variáveis da Colagem, mais estas:
 7. **A ponte e a prova falam do mesmo número.** A condição da ponte é a condição da prova ("em menos de 1 ano" → número de 1 ano).
 8. **Troca curta.** A interferência dura 2 a 3 quadros na saída e 2 a 3 na entrada. Mais que isso vira efeito e cansa.
 9. **Ritmo apertado.** Folhas de 1 a 2 s. O vídeo fecha em laço: a prova leva de volta ao começo.
-10. Valem também as regras de relação da Colagem (texto vem do roteiro, uma ênfase por folha, folhas seguidas contrastam, área segura).
+10. **Cores só da marca.** Fundo, tinta e destaque saem dos tokens da marca ou do app. Nenhuma cor de fora (o Civitasly não tem laranja nem terracota).
+11. **Objeto que se reconhece em 1 s.** Recorte de um objeto comum, atual e de frente. Se quem vê não diz o nome do objeto na hora, troque o recorte.
+12. Valem também as regras de relação da Colagem (texto vem do roteiro, uma ênfase por folha, folhas seguidas contrastam, área segura).
 
 ## Formato
 
@@ -89,3 +91,5 @@ Antes de produzir, escreva a escolha de cada variável e o motivo, tirado do rot
 5. A moldura fica parada e nítida em todas as trocas?
 6. Só um objeto se mexe na leitura, devagar?
 7. Pelo menos 4 variáveis diferem da amostra, com motivo no roteiro?
+8. Cada saída usa uma interferência diferente?
+9. Todas as cores estão nos tokens da marca? Cada objeto se reconhece em 1 s?
