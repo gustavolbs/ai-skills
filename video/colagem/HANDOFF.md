@@ -1,31 +1,57 @@
 # Colagem (modelo 23): handoff
 
-18/12/2026. Branch `claude/video-colagem-fa5ab7`. Parado no portão 2: **cenas paradas esperando o Gustavo**.
+18/12/2026. Branch `claude/video-colagem-fa5ab7`. Método novo (Gustavo, 18/12): réplica pixel a pixel do template antes de qualquer conteúdo.
 
 ## Feito
 
-- Referência desmontada: `REFERENCIA.md` (amostra 23 do combo, quadro a quadro, mais mg-styles-15 e vox-explainer de per-simmons, ambos MIT).
-- Roteiro: `civitasly-cliente-sumiu` (explica por que o cliente some).
-- 6 cenas paradas: `cliente-sumiu/quadros/folha.png` (código em `cliente-sumiu/cenas.html`).
-- Ferramentas sem instalar nada: `scripts/recorta.py` (numpy + ffmpeg, recorta gravura de fundo claro) e `scripts/quadros.sh` (Chrome headless).
-- Fontes OFL e 3 gravuras de domínio público, com OK do Gustavo: `CREDITOS.md`.
+- Loop de réplica em `replica/`: `roda.sh` renderiza `rep.html` no Raea, codifica igual ao template (x264 crf 26, 288×512, 24 fps) e compara quadro a quadro com `compara.py`.
+- Métrica por quadro: `replica/metricas.csv` (codificado) e `replica/metricas-png.csv` (PNG cru). Colunas: PSNR, SSIM, diferença média, pior bloco 16 px.
+- Lado a lado interno (template | réplica | diferença ×4): `replica/lado-a-lado.mp4` e `replica/lado-a-lado.png`. Fora do git. Nunca publicar.
+- Curvas medidas do template: entrada e saída das cenas, letra por letra, carimbo, "conheça", tarja, busto, NORTE (`letras.json`, `cena_c.json`, `gera_curvas.py`).
+
+## Números atuais (réplica codificada vs template)
+
+| Trecho | PSNR | SSIM |
+|---|---|---|
+| Média 0–119 | 29.32 dB | 0.960 |
+| A 0–7 | 25.25 | 0.934 |
+| B vazio 8–12 | 41.43 | 0.998 |
+| B letras 13–71 | 30.01 | 0.969 |
+| Carimbo 72–95 | 26.97 | 0.946 |
+| Saída B 96–101 | 29.65 | 0.959 |
+| C 102–119 | 28.51 | 0.953 |
+
+Não está igual. O piso do próprio codec é ~41–48 dB (trecho B vazio).
 
 ## Onde parou
 
-Esperando o Gustavo aprovar ou recusar as 6 cenas. Nada de movimento ainda.
+Réplica em ~29 dB. Esperando o Gustavo ver o lado a lado e os números.
 
 ## Próximos passos
 
-1. Aprovadas: trecho de 10 s (cenas 1 a 3) no Raea, sem som, com a voz Will já existente se servir.
-2. Decidir com o Gustavo: texto **palavra por palavra no ritmo da fala** (como a amostra 23) ou **frase inteira no início** (regra 1 do Tipográfico).
-3. Print real do app para a cena do produto (anotação da visita e agenda).
-4. Só depois do trecho aprovado: `SKILL.md`.
+1. Traço do texto: o template tem ~0,5 px a mais de cada lado. Testar glifo como contorno SVG com `stroke` (o Raea não aplica `-webkit-text-stroke`; `text-shadow` piorou).
+2. Itálico (parece, é, conheça): ajuste por letra como já feito no Anton (`ajustes.json`); o Raea arredonda o avanço do glifo.
+3. Cena C: busto e "conheça" (linhas 160–207 dos quadros 116–119).
+4. Entrada do carimbo (q73) e marcas de canto um pouco claras no creme.
+5. Com a réplica igual: `TEMPLATE.md` (camadas, tempos, curvas, fontes, cores, parâmetros).
+6. Depois: trocar pelo roteiro do Civitasly "O cliente que sumiu" (`cliente-sumiu/`).
+
+## Como rodar
+
+```
+cd video/colagem/replica
+python3 extrai.py <ref.npy>     # assets/ (placas, disco, busto) a partir do template
+python3 mede_cena.py <ref.npy>  # assets/marcas.png
+./roda.sh <ref.npy>             # render + métricas + lado a lado
+```
+
+`ref.npy` = quadros do template (120×512×288×3). Hoje fica no scratchpad da sessão; refaça com ffmpeg a partir de `colagem.mp4`.
 
 ## Riscos
 
-- Três sessões irmãs tiveram cenas recusadas hoje como "ai-slop" (campo vazio, cartão pequeno, paleta apagada). Aqui o tipo ocupa a largura toda e os recortes são gravuras reais, como na amostra. Ainda assim, a cena 2 e a 6 são só tipo, com metade de baixo vazia, como a amostra.
-- O verde `#007a52` é mais escuro que o laranja da amostra; o contraste da tinta preta no verde é menor.
-- `recorta.py` engrossa o traço para fechar frestas; em gravura de contorno aberto use `engrosso` maior (a mão usou 10).
+- `assets/`, `quadros/` e `lado-a-lado*` vêm do template: fora do git de propósito. Só estudo interno.
+- Raea (Blitz) quebra ao mover nó ("invalid SlotMap key"), não aceita `<img>` criado por JS nem `insertAdjacentHTML` em SVG. Mantenha o esqueleto estático em `rep.html`.
+- `ajustes.json` recalibrado de um render errado piora o trecho B (IMAGEM5 tem que ser −1).
 
 ## Propostas para arquivos compartilhados (não editados)
 
