@@ -32,5 +32,5 @@ Réplica parada em v5 de propósito. Esperando o Gustavo ler o `TEMPLATE.md`.
 
 - Feito: chave moderna (Commons, CC0) e telefone (rawpixel, CC0) no lugar da chave antiga e do relógio; cores só dos tokens do app (`deedscope/apps/mobile/lib/theme.ts`); uma interferência diferente por saída (faixas, sinal fora do ar, salto de quadro, fatias, quadro chapado).
 - TEMPLATE: obrigatório 6 agora exige saída diferente por folha; regras 10 (cores só da marca) e 11 (objeto reconhecível em 1 s); checklist 8 e 9.
-- Vídeo: `C:\Users\gusta\raea-teste\patricia32\patricia-v4.mp4` (fora do repo). v2 aprovado; v3 (retícula) recusado; v4 = recortes do v1 + chave moderna, aguarda o Gustavo ver.
+- Vídeo: `C:\Users\gusta\raea-teste\patricia32\patricia-v4.mp4` (fora do repo). v2 aprovado; v3 (retícula) recusado; v4 = recortes do v1 + chave moderna, APROVADO pelo Gustavo em 18/12 ("Sim, fechou").
 - Riscos: o telefone é ilustração, a chave é foto; misturar os dois pode parecer solto. Sulco fino na chave (recorte por cor) quase não aparece.

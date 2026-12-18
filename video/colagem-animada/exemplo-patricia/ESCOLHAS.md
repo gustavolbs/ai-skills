@@ -35,4 +35,4 @@ O número 4 vem do roteiro: ela contou ao proprietário, à sócia, ao marido e 
 - v1 (18/12): lógica aprovada. O Gustavo apontou: chave antiga irreconhecível, cores fora da paleta do app (laranja), todas as saídas iguais.
 - v2 (18/12): chave moderna, telefone no lugar do relógio, paleta do app, uma saída por folha. O Gustavo aprovou, mas o P&B tipo jornal do v1 combinava mais.
 - v3 (18/12): retícula de jornal nos recortes. O Gustavo preferiu os recortes do v1.
-- v4 (18/12): recortes do v1 (relógio e computador, fotos em cinza) com a chave moderna, também foto em cinza. Sem telefone.
+- v4 (18/12): recortes do v1 (relógio e computador, fotos em cinza) com a chave moderna, também foto em cinza. Sem telefone. Aprovado pelo Gustavo.
