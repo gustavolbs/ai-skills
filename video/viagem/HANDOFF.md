@@ -33,3 +33,8 @@ Diagnóstico (do Claude, a confirmar):
 - Letra: serifa com marca-texto parece modelo pronto. A referência usa grotesca pesada condensada em caixa alta.
 - Bonecos toscos (busto, cara feia), sem acabamento nem granulado.
 - Causa de fundo: formas primitivas desenhadas à mão em SVG pelo modelo não chegam ao nível de ilustrador.
+
+## 18/12, 12:30: lógica fixada (método novo)
+- Gustavo: entender a estrutura e fixar a lógica, não clonar. `TEMPLATE.md` = obrigatórios, variáveis, regras, formato, ritmo em fração do tempo, encaixe do roteiro, checagem. `MEDIDAS.md` = números da amostra, só como exemplo.
+- Réplica Raea parada em v13 (PSNR 19,54 dB, SSIM 0,859). Código e métricas em `replica/`. Lado a lado interno: `replica/saida/lado-a-lado-v13.mp4` (fora do git, nunca publicar).
+- Próximo: Gustavo aprovar a lógica; depois encaixar um roteiro do Civitasly (da `gestao-de-conteudo`) e renderizar 5 s.

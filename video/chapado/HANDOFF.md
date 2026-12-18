@@ -32,3 +32,8 @@ Diagnóstico (do Claude, a confirmar):
 - Letra: serifa com marca-texto parece modelo pronto. A referência usa grotesca pesada condensada em caixa alta.
 - Bonecos toscos (busto, cara feia), sem acabamento nem granulado.
 - Causa de fundo: formas primitivas desenhadas à mão em SVG pelo modelo não chegam ao nível de ilustrador.
+
+## 18/12, 12:30: lógica fixada (método novo)
+- Gustavo: entender a estrutura e fixar a lógica, não clonar. `TEMPLATE.md` = obrigatórios, variáveis, regras, formato, ritmo em fração do tempo, encaixe do roteiro, checagem. `MEDIDAS.md` = números da amostra, só como exemplo.
+- Sem réplica pixel a pixel: tempos medidos por diferença entre quadros (cena, tela, legenda).
+- Próximo: Gustavo aprovar a lógica; depois encaixar um roteiro do Civitasly e a tela real do app.
