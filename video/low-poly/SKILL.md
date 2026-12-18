@@ -18,7 +18,7 @@ O roteiro não é assunto desta skill. Receba-o pronto ou escreva-o com a skill 
 
 ## Passo a passo
 
-1. **Prepare o ambiente** (uma vez): `pip install sherpa-onnx soundfile scipy pillow playwright`, o Chromium do Playwright, ffmpeg e `python3 scripts/voz.py instalar`.
+1. **Prepare o ambiente** (uma vez): `pip install sherpa-onnx soundfile scipy pillow playwright` (a transcrição vem de `video/transcricao/`, faster-whisper large-v3-turbo; a voz gratuita `fala` precisa de `sherpa_onnx`, que não está instalado no WSL, então lá só o `--audio` roda), o Chromium do Playwright, ffmpeg e `python3 scripts/voz.py instalar`.
 2. **Crie a pasta do vídeo** com `roteiro.json` (formato no topo de `scripts/narra.py`).
 3. **Grave a voz antes de animar:** `python3 scripts/narra.py <pasta>`. Ela transcreve a própria fala e marca `CONFERIR` onde a palavra não saiu. Número por extenso marcado costuma ser alarme falso.
 4. **Escreva `<pasta>/filme.js`** com `function monta(M)`, que devolve a lista de tomadas. API em `referencias/api-do-motor.md`.

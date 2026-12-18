@@ -2,10 +2,10 @@
 Uso: python3 narra.py <pasta> [--audio gravacao.wav]
 Sem --audio gera a voz gratuita. Com --audio usa uma narracao pronta (ElevenLabs, voz humana) e so descobre os tempos.
 roteiro.json: {"voz":6,"vel":1.1,"pronuncia":{"Pix":"Pícs"},"blocos":[{"fala":"...","pausa":0.2}]}"""
-import sys,json,re,unicodedata,difflib,pathlib,numpy as np,soundfile as sf
+import sys,json,re,pathlib,numpy as np,soundfile as sf
 sys.path.insert(0,str(pathlib.Path(__file__).parent));sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[2]/'transcricao'))
 from voz import fala
-from transcricao import normaliza as n,NUM,alinha as tempos,ouve,confere
+from transcricao import alinha as tempos,ouve,confere
 pasta=pathlib.Path(sys.argv[1]);C=json.load(open(pasta/'roteiro.json'));R=C['blocos'];PR=C.get('pronuncia',{});SR=44100
 def dita(s):
     for k,v in PR.items():s=re.sub(r'\b'+re.escape(k)+r'\b',v,s)

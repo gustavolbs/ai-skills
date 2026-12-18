@@ -1,7 +1,8 @@
 import sys, pathlib
+import numpy as np
 import pytest
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from transcricao import alinha, confere, normaliza, ouve
+from transcricao import _mono16k, alinha, confere, normaliza, ouve
 
 
 def test_alinha_igual():
@@ -16,11 +17,6 @@ def test_alinha_troca():
 
 def test_normaliza():
     assert normaliza("Ação!") == "acao"
-
-
-def test_confere_numero():
-    ouvidas = [("noventa", 0.0), ("e", 0.3), ("sete", 0.5), ("reais", 0.8)]
-    assert confere(["R$", "97"], ouvidas, {"R$": "reais"}) == []
 
 
 def test_confere_pulada():
@@ -38,3 +34,33 @@ def test_ouve_real():
     texto, palavras = ouve(a, sr)
     assert "buraco" in normaliza(texto)
     assert all(isinstance(t, float) for _, t in palavras)
+
+
+def _w(s):
+    return [(p, i * 0.3) for i, p in enumerate(s.split())]
+
+
+def test_confere_pronuncia_ouvida_como_escrita_ou_respelling():
+    assert confere(["Pix"], [("Pix", 0.0)], {"Pix": "Pícs"}) == []
+    assert confere(["Pix"], [("Pícs", 0.0)], {"Pix": "Pícs"}) == []
+    assert confere(["Pix,"], [("Pix", 0.0)], {"Pix": "Pícs"}) == []
+    assert confere(["Pix"], [("outra", 0.0)], {"Pix": "Pícs"}) == ["Pix"]
+
+
+def test_confere_numero_real():
+    p = {"R$": "reais"}
+    assert confere(["R$", "197"], _w("cento e noventa e sete reais"), p) == []
+    assert confere(["R$", "197"], _w("R$ 197"), p) == []
+    assert confere(["R$", "197"], _w("197 reais"), p) == []
+    assert confere(["R$", "197"], _w("reais"), p) == ["197"]
+    assert confere(["100"], _w("cem"), {}) == []
+    assert confere(["1.500"], _w("mil e quinhentos"), {}) == []
+
+
+def test_mono16k():
+    a = np.ones((44100, 2), dtype=np.int16) * 16384
+    for x in (a, a.T):
+        m = _mono16k(x, 44100.0)
+        assert m.ndim == 1 and m.dtype == np.float32
+        assert abs(len(m) - 16000) <= 2
+        assert abs(float(m[len(m) // 2]) - 0.5) < 0.01

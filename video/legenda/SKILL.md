@@ -8,8 +8,8 @@ description: Põe legenda queimada, palavra por palavra, em qualquer vídeo com 
 Uma a quatro palavras por vez, a palavra falada em destaque. Vertical, quadrado ou deitado.
 
 ```bash
-pip install sherpa-onnx numpy soundfile          # precisa também de ffmpeg com libass
-python3 ../low-poly/scripts/voz.py instalar      # só na primeira vez: modelo que ouve a fala
+pip install faster-whisper numpy soundfile         # precisa também de ffmpeg com libass
+# a transcrição vem de video/transcricao/ (faster-whisper large-v3-turbo, baixa o modelo na primeira vez)
 python3 scripts/legenda.py entrada.mp4 saida.mp4 --texto fala.txt
 ```
 

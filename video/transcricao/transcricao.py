@@ -10,20 +10,30 @@ def normaliza(s):
     return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', s.lower()).encode('ascii', 'ignore').decode())
 
 
+def _mono16k(a, sr):
+    """Any layout/dtype/sr -> 1-D float32 in [-1, 1] at 16 kHz."""
+    from scipy.signal import resample_poly
+    from math import gcd
+    a = np.asarray(a)
+    if a.dtype.kind in 'iu':
+        a = a.astype(np.float32) / np.iinfo(a.dtype).max
+    a = a.astype(np.float32)
+    if a.ndim > 1:
+        a = a.mean(axis=int(np.argmin(a.shape)))
+    sr = int(sr)
+    if sr != 16000:
+        g = gcd(16000, sr)
+        a = resample_poly(a, 16000 // g, sr // g).astype(np.float32)
+    return a
+
+
 def ouve(a, sr):
     """Return (text, [(word, start_seconds), ...])."""
     global _modelo
     from faster_whisper import WhisperModel
-    from scipy.signal import resample_poly
-    from math import gcd
     if _modelo is None:
         _modelo = WhisperModel('large-v3-turbo', device='cpu', compute_type='int8', cpu_threads=max(1, (os.cpu_count() or 2) // 2))
-    a = np.asarray(a, dtype=np.float32)
-    if a.ndim > 1:
-        a = a.mean(1)
-    if sr != 16000:
-        g = gcd(16000, sr)
-        a = resample_poly(a, 16000 // g, sr // g).astype(np.float32)
+    a = _mono16k(a, sr)
     segs, _ = _modelo.transcribe(a, language='pt', word_timestamps=True, vad_filter=True)
     segs = list(segs)
     palavras = [(w.word.strip(), float(w.start)) for s in segs for w in s.words]
@@ -53,13 +63,39 @@ def alinha(alvo, ouvidas, fim):
     return T
 
 
+_U = 'zero um dois tres quatro cinco seis sete oito nove dez onze doze treze catorze quinze dezesseis dezessete dezoito dezenove'.split()
+_D = 'x x vinte trinta quarenta cinquenta sessenta setenta oitenta noventa'.split()
+_C = 'x cento duzentos trezentos quatrocentos quinhentos seiscentos setecentos oitocentos novecentos'.split()
+
+
+def _extenso(n):
+    """Integer 0-999999 in Portuguese words (pt-BR)."""
+    if n < 20:
+        return _U[n]
+    if n < 100:
+        return _D[n // 10] + (' e ' + _U[n % 10] if n % 10 else '')
+    if n == 100:
+        return 'cem'
+    if n < 1000:
+        return _C[n // 100] + (' e ' + _extenso(n % 100) if n % 100 else '')
+    m, r = divmod(n, 1000)
+    return ('mil' if m == 1 else _extenso(m) + ' mil') + (' e ' + _extenso(r) if r else '')
+
+
 def confere(alvo, ouvidas, pronuncia):
-    """Script words (3+ letters) that were not heard. Accepts spoken numbers and respelled words."""
+    """Script words (3+ letters) that were not heard. A word passes if it, its respelling,
+    or (for numbers) its digits or spoken form was heard."""
     z = {normaliza(w[0]) for w in ouvidas}
     junto = ''.join(normaliza(w[0]) for w in ouvidas)
     erros = []
     for w in alvo:
-        x = normaliza(pronuncia.get(w, w))
-        if len(x) > 2 and x not in z and NUM.get(x, x) not in z and x not in junto:
+        cand = [normaliza(w)]
+        r = pronuncia.get(w.strip(' ,.;:!?"()'))
+        if r:
+            cand.append(normaliza(r))
+        d = re.sub(r'\D', '', w)
+        if d and d == re.sub(r'[.,\s]', '', w).strip('R$') and int(d) < 1000000:
+            cand.append(normaliza(_extenso(int(d))))
+        if not any(len(x) > 2 and (x in z or NUM.get(x, x) in z or x in junto) for x in cand) and len(cand[0]) > 2:
             erros.append(w)
     return erros

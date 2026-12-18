@@ -1,3 +1,3 @@
 - Three.js r149: MIT. Poppins, DM Sans, DM Serif Display: SIL OFL 1.1.
-- Supertonic 3 (voz, baixada à parte): OpenRAIL-M, com restrições de uso. Parakeet TDT v3 (transcrição, baixado à parte): CC-BY-4.0, da NVIDIA. Confira os termos antes de uso comercial.
+- Supertonic 3 (voz, baixada à parte): OpenRAIL-M, com restrições de uso. faster-whisper large-v3-turbo (transcrição, em video/transcricao/): MIT. Confira os termos antes de uso comercial.
 - Motor, bonecos e cenários: próprios deste repositório.
