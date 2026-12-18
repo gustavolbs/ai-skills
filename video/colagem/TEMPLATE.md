@@ -68,6 +68,13 @@ Antes de produzir, escreva as escolhas de cada variável e o motivo, tirado do r
 - Se só mudaram palavra e foto, refaça as escolhas.
 - Composição, tipo de ênfase e chegada das peças mudam também entre as folhas do mesmo vídeo (regra 6).
 
+## Variantes
+
+- **Colagem animada** (antigo modelo 32): lógica em `video/colagem-animada/TEMPLATE.md` (branch `claude/video-tipografia-f8beeb`). Troca dois obrigatórios:
+  - obrigatório 8: a moldura fica e só o conteúdo troca, com uma interferência curta no lugar da troca física;
+  - obrigatório 7: um objeto continua se mexendo devagar enquanto se lê.
+  Acrescenta moldura fixa de documento com contador de página e uma prova com número que conta até o valor.
+
 ## Como conferir um vídeo novo
 
 1. Os 8 elementos obrigatórios estão lá?
