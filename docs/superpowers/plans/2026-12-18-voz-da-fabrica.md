@@ -168,14 +168,14 @@ Removida: o Gustavo decidiu não ter regras de entonação nem de ritmo ("deixa 
 - Consumes: `le_fala`, `le_perfil`, `gera`, `avalia`.
 - Produces: `python3 video/voz/voz.py <roteiro.md> <saida> --perfil <nome>` grava `voz.mp3` (-16 LUFS), `palavras.json` (`[[palavra, ini, fim]]`) e `relatorio.json` (versões tentadas, motivos, caracteres gastos). Sai com código 0 se passou, 2 se nenhuma passou.
 
-- [ ] **Step 1: testes que falham** (com `gera` falso):
+- [x] **Step 1: testes que falham** (com `gera` falso):
   - `test_para_na_primeira`: a 1ª versão passa; `gera` chamada 1 vez.
   - `test_teto`: nenhuma passa; `gera` chamada 3 vezes, código 2, relatório com as 3.
   - `test_saida`: `palavras.json` tem uma entrada por palavra do roteiro.
-- [ ] **Step 2:** rodar; FAIL.
-- [ ] **Step 3:** implementar; o README explica o uso e onde ficam perfil e limites.
-- [ ] **Step 4:** rodar; PASS.
-- [ ] **Step 5:** commit.
+- [x] **Step 2:** rodar; FAIL.
+- [x] **Step 3:** implementar; o README explica o uso e onde ficam perfil e limites.
+- [x] **Step 4:** rodar; PASS.
+- [x] **Step 5:** commit.
 
 ### Task 7: Rodada de teste com o Gustavo (sessão principal)
 
