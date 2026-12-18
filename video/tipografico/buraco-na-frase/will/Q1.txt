@@ -1,0 +1,7 @@
+Tem um buraco no meio desta frase.
+
+<break time="0.5s" /> Na primeira vez, ele atrapalha. <break time="0.5s" /> Na segunda, você já lê pulando. <break time="0.5s" /> Na terceira, nem repara mais.
+
+<break time="0.5s" /> Na sua rua foi igual.
+
+<break time="0.5s" /> Há quanto tempo você desvia do mesmo buraco?

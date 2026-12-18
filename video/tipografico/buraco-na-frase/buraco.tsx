@@ -8,7 +8,7 @@ export const FPS = 30;
 const AZ = "#034EFF", BR = "#FFFFFF", NV = "#000E2E", CL = "#F6F8FC", AS = "#39435C";
 const CX = 540, CY = 900, R = 165;
 // Inicio de cada cena, em quadros.
-export const C = { um: 0, dois: 84, tres: 184, quatro: 262, cinco: 352, seis: 444, fim: 592 };
+export const C = { um: 0, dois: 71, tres: 151, quatro: 229, cinco: 294, seis: 356, fim: 492 };
 
 type L = { c: string; x: number; y: number; s: number; r?: number; k?: number; o?: number };
 const G = formas.g as Record<string, { d: string; w: number }>;
@@ -51,7 +51,7 @@ const Letras = ({ ls, cor }: { ls: L[]; cor: string }) => <>{ls.map((l, i) => <L
 function engole(ls: L[], f: number, fim: number): L[] {
   return ls.map((l, i) => {
     const d = Math.hypot(l.x - CX, l.y - CY);
-    const t = entra(t01(f, fim - 17 + (d / 900) * 7, 10));
+    const t = entra(t01(f, fim - 9 + (d / 900) * 4, 6));
     if (t <= 0) return l;
     const a = Math.atan2(l.y - CY, l.x - CX) + t * 1.5, q = d * (1 - t);
     return { ...l, x: CX + q * Math.cos(a), y: CY + q * Math.sin(a), r: (l.r ?? 0) + t * 200 * (rnd(i) - 0.5), k: (l.k ?? 1) * (1 - t * 0.92), o: (l.o ?? 1) * (1 - t01(t, 0.85, 0.15)) };
@@ -88,7 +88,7 @@ function Lascas({ f, ini, cor }: { f: number; ini: number; cor: string }) {
 }
 
 // 1. O buraco engole a palavra "buraco".
-const QUEDA = 17;
+const QUEDA = 16;
 // Quadro em que cada letra entra: [quantas letras, quadro da palavra na fala].
 const fala = (...p: [number, number][]) => p.flatMap(([n, q]) => Array.from({ length: n }, (_, i) => q + i * 0.6));
 function Um({ f }: { f: number }) {
@@ -105,7 +105,7 @@ function Um({ f }: { f: number }) {
 }
 
 // 2. As letras passam por cima, tropecam, e o "p" cai.
-const Q2 = fala([3, 88], [8, 97], [5, 112], [3, 128]);
+const Q2 = fala([19, 73]); // a frase entra inteira no comeco da cena, para dar tempo de ler
 function Dois({ f }: { f: number }) {
   const i0 = C.dois;
   const topo = [...linha("Na primeira", CX, 340, 172), ...linha("vez, ele", CX, 545, 172)].map((l, i) => {
@@ -115,8 +115,8 @@ function Dois({ f }: { f: number }) {
   const alvo: [string, number, number, number][] = [["a", 82, 900, 0], ["t", 166, 902, 3], ["r", 243, 908, 8], ["a", 327, 926, 20], ["p", 548, 925, 38], ["a", 752, 924, -17], ["l", 833, 906, -7], ["h", 912, 900, -2], ["a", 1008, 900, 0]];
   const baixo = alvo.map(([c, x, y, r], i) => {
     const ordem = alvo.length - 1 - i; // a ultima letra entra primeiro
-    const ini = i0 + 43 + ordem * 1.6;
-    const t = t01(f, ini, 20), u = sai(t);
+    const ini = i0 + 47 + ordem * 1.0;
+    const t = t01(f, ini, 16), u = sai(t);
     let px = mix(-160, x, u), py = mix(900, y, t01(t, 0.6, 0.4)), pr = r * t01(t, 0.6, 0.4), k = 1, o = t > 0 ? 1 : 0;
     const perto = Math.exp(-Math.pow((px - CX) / 120, 2));
     if (c !== "p" && x > CX) { py += perto * 62; pr += Math.sin(((px - CX) / 120) * 1.6) * 34 * perto; } // afunda e sai
@@ -130,7 +130,7 @@ function Dois({ f }: { f: number }) {
 }
 
 // 3. A frase ja sabe pular.
-const Q3 = fala([3, 186], [8, 193]);
+const Q3 = fala([11, 154]);
 function Tres({ f }: { f: number }) {
   const i0 = C.tres;
   const topo = linha("Na segunda,", CX, 412, 172).map((l, i) => { const t = sai(t01(f, Q3[i], 9)); return { ...l, y: l.y - (1 - t) * 70, o: t }; });
@@ -139,14 +139,14 @@ function Tres({ f }: { f: number }) {
   let p = -W / 2;
   const arco = [...tx].map((c, i) => {
     const w = G[c].w * s, fimA = (p + w / 2) / RA; p += w + 0.015 * s;
-    const t = meio(t01(f, 198 + i * 1.9, 18));
+    const t = meio(t01(f, 160 + i * 1.0, 14));
     const a = mix(2.5, fimA, t), alt = RA + Math.sin(t * Math.PI) * 46;
     return { c, x: CX + Math.sin(a) * alt, y: CY + 24 - Math.cos(a) * alt, s, r: (a * 180) / Math.PI, o: t > 0.02 ? t01(t, 0.02, 0.12) : 0 } as L;
   });
   const pul = linha("pulando.", CX, 1300, 206, 0).map((l, i) => {
-    const t = t01(f, 226 + i * 1.5, 9);
-    const fase = ((f - 236 - i * 1.5) / 22) % 1;
-    const salto = f > 236 + i * 1.5 ? Math.max(0, Math.sin(lim(fase / 0.6) * Math.PI)) * 46 : 0;
+    const t = t01(f, 168 + i * 1.0, 9);
+    const fase = (f - 178 - i) / 13; // um pulo so, depois fica parada para ler
+    const salto = fase > 0 && fase < 1 ? Math.sin(fase * Math.PI) * 46 : 0;
     return { ...l, y: l.y + (1 - sai(t)) * 190 - salto, r: salto ? (i - 3.5) * 1.6 * (salto / 46) : 0, o: t01(t, 0, 0.3) };
   });
   return <Letras ls={engole([...topo, ...arco, ...pul], f, C.quatro)} cor={BR} />;
@@ -165,8 +165,8 @@ function naOnda(tx: string, y0: number, amp: number, s: number, desl: number, e:
 function Quatro({ f }: { f: number }) {
   const i0 = C.quatro, cr = sai(t01(f, i0 + 2, 26)), some = 1 - t01(f, C.cinco - 14, 10);
   const linhas = Array.from({ length: 9 }, (_, i) => i);
-  const desl = (a: number) => { const t = t01(f, i0 + a, 34); return -1250 * Math.pow(1 - t, 4) + Math.max(0, f - i0 - a - 20) * 0.35; };
-  const ls = [...naOnda("Na terceira,", 520, -86, 172, desl(2), -0.02), ...naOnda("nem repara", 800, -190, 172, desl(24), 0.01), ...naOnda("mais.", 1070, 190, 200, desl(48), 0.06)];
+  const desl = (a: number) => { const t = t01(f, i0 + a, 34); return -1250 * Math.pow(1 - t, 4); };
+  const ls = [...naOnda("Na terceira,", 520, -86, 172, desl(3), -0.02), ...naOnda("nem repara", 800, -190, 172, desl(9), 0.01), ...naOnda("mais.", 1070, 190, 200, desl(15), 0.06)];
   return <>
     <g opacity={some}>{linhas.map((i) => { const o = (0.34 - 0.028 * i) * t01(f, i0 + 2 + i * 1.5, 10), a = Math.max(0, 175 - i * 26) * cr; return <g key={i} opacity={o}><path d={fluxo(CY - 60 - i * 105, -a)} fill="none" stroke={AZ} strokeWidth={3} /><path d={fluxo(CY + 60 + i * 105, a)} fill="none" stroke={AZ} strokeWidth={3} /></g>; })}</g>
     <Letras ls={engole(ls, f, C.cinco)} cor={NV} />
@@ -188,7 +188,7 @@ function Carro({ y, cor }: { y: number; cor: string }) {
     <rect x={-58} y={110} width={26} height={11} rx={5} fill="#E5484D" /><rect x={32} y={110} width={26} height={11} rx={5} fill="#E5484D" />
   </g>;
 }
-export const CARROS = [{ c: "#FFD23F", a: 4 }, { c: BR, a: 21 }, { c: AZ, a: 38 }, { c: "#FF7A59", a: 55 }];
+export const CARROS = [{ c: "#FFD23F", a: 0 }, { c: BR, a: 7 }, { c: AZ, a: 14 }, { c: "#FF7A59", a: 21 }];
 const trilha = "M" + Array.from({ length: 98 }, (_, i) => `${faixa(-10 + i * 20).toFixed(1)} ${-10 + i * 20}`).join(" L");
 function Cinco({ f }: { f: number }) {
   const i0 = C.cinco, r = abre(f, i0);
@@ -196,7 +196,7 @@ function Cinco({ f }: { f: number }) {
   const pinta = (ls: L[], a: number) => ls.map((l, i) => { const t = sai(t01(f, i0 + a + i * 1.3, 10)); return { ...l, k: 1.25 - 0.25 * t, o: t }; });
   // Pintado no asfalto, dos dois lados da faixa, para os carros nao cobrirem.
   const s = 136;
-  const ls = engole([...pinta(linha("Na sua", 258, 300, s * 0.9), 6), ...pinta(linha("rua", 820, 300, s * 0.9), 21), ...pinta(linha("foi", 258, 1530, s), 31), ...pinta(linha("igual.", 820, 1530, s), 38)], f, C.seis);
+  const ls = engole([...pinta(linha("Na sua", 258, 300, s * 0.9), 4), ...pinta(linha("rua", 820, 300, s * 0.9), 8), ...pinta(linha("foi", 258, 1530, s), 12), ...pinta(linha("igual.", 820, 1530, s), 16)], f, C.seis);
   return <>
     {Array.from({ length: 420 }, (_, i) => { const x = rnd(i) * 1080, y = rnd(i + 500) * 1920; return dentro(x, y) ? <circle key={i} cx={x.toFixed(0)} cy={y.toFixed(0)} r={(1.4 + rnd(i + 90) * 2.4).toFixed(1)} fill={i % 2 ? "#55607E" : "#1C2438"} opacity={0.6} /> : null; })}
     <g opacity={t01(f, i0 + 6, 8)}><rect x={44} y={0} width={16} height={1920} fill={CL} opacity={0.9} /><rect x={1020} y={0} width={16} height={1920} fill={CL} opacity={0.9} /><path d={trilha} fill="none" stroke="#232B40" strokeWidth={150} opacity={0.55} strokeLinejoin="round" /></g>
@@ -205,15 +205,15 @@ function Cinco({ f }: { f: number }) {
 }
 function Carros({ f }: { f: number }) {
   const some = 1 - t01(f, C.seis - 4, 8);
-  return <g opacity={some}>{CARROS.map((c, i) => <Carro key={i} y={2100 - (f - C.cinco - c.a) * 38} cor={c.c} />)}</g>;
+  return <g opacity={some}>{CARROS.map((c, i) => <Carro key={i} y={2100 - (f - C.cinco - c.a) * 46} cor={c.c} />)}</g>;
 }
 
 // 6. O buraco vira pino.
 const RUAS: [string, number][] = [["M-40 1010 L1120 800", 64], ["M250 -40 L420 1960", 50], ["M860 -40 L760 1960", 64], ["M-40 560 L1120 400", 34], ["M-40 1420 L1120 1260", 44], ["M-40 1700 L1120 1640", 30], ["M560 -40 L610 760", 26]];
-const PINO = 520;
+const PINO = 426;
 function Seis({ f }: { f: number }) {
   const i0 = C.seis, o = t01(f, i0 + 6, 12);
-  const ls = ["Há quanto tempo", "você desvia do", "mesmo buraco?"].flatMap((tx, i) => linha(tx, CX, 272 + i * 122, 112).map((l, j) => { const t = sai(t01(f, [449, 475, 506][i] + j * 0.8, 10)); return { ...l, y: l.y + (1 - t) * 50, o: t }; }));
+  const ls = ["Há quanto tempo", "você desvia do", "mesmo buraco?"].flatMap((tx, i) => linha(tx, CX, 272 + i * 122, 112).map((l, j) => { const t = sai(t01(f, [359, 363, 367][i] + j * 0.8, 10)); return { ...l, y: l.y + (1 - t) * 50, o: t }; }));
   const t = mola(t01(f, PINO, 26)), lg = mola(t01(f, PINO + 22, 22));
   const a = t * 190, ponta = CY + mix(112, 332, t);
   const pulso = t01(f, PINO + 6, 26);
@@ -229,8 +229,18 @@ function Seis({ f }: { f: number }) {
   </>;
 }
 
+// A animacao foi desenhada no tempo de will/vozes/final.mp3. MAPA leva o frame da fala usada
+// (will/vozes/site-real-v4.mp3) para esse tempo: [frame da fala usada, frame do desenho], palavra a palavra.
+const MAPA: [number, number][] = [[0.0, 0.0], [3.6, 0.0], [7.2, 7.3], [8.4, 10.8], [11.4, 12.5], [11.8, 12.5], [13.2, 13.9], [29.4, 27.5], [29.8, 27.5], [31.2, 28.9], [34.2, 31.0], [36.7, 31.0], [38.4, 32.7], [45.6, 38.3], [46.8, 39.7], [53.4, 46.0], [54.7, 46.0], [56.4, 47.7], [67.8, 64.1], [75.6, 64.1], [84.0, 72.5], [87.0, 76.3], [88.2, 77.7], [97.2, 87.8], [98.5, 87.8], [100.2, 89.5], [109.8, 105.9], [115.8, 112.1], [118.8, 119.5], [119.3, 119.5], [120.0, 120.1], [137.4, 144.5], [140.8, 144.5], [150.6, 154.3], [153.6, 158.1], [153.7, 158.1], [155.4, 159.9], [169.8, 180.1], [172.3, 180.1], [177.6, 185.3], [184.2, 191.9], [186.0, 194.7], [189.6, 197.5], [191.1, 197.5], [193.2, 199.6], [199.2, 203.4], [200.4, 205.5], [217.8, 226.4], [224.1, 226.4], [230.4, 232.7], [233.4, 236.8], [234.6, 238.2], [249.6, 255.7], [261.4, 255.7], [262.8, 257.0], [269.4, 262.6], [269.5, 262.6], [271.2, 264.4], [284.4, 276.5], [285.1, 276.5], [286.8, 278.3], [297.0, 292.9], [306.9, 292.9], [311.4, 297.4], [314.4, 301.6], [315.6, 303.0], [321.6, 308.2], [321.7, 308.2], [323.4, 310.0], [330.6, 317.6], [332.9, 317.6], [335.4, 320.1], [339.0, 325.7], [340.8, 330.2], [354.0, 350.7], [360.0, 350.7], [368.4, 359.1], [370.2, 363.6], [373.9, 363.6], [375.6, 365.4], [384.6, 373.7], [387.1, 373.7], [388.8, 375.5], [397.8, 385.2], [398.2, 385.2], [399.6, 386.6], [405.6, 392.5], [406.8, 395.3], [418.8, 408.2], [418.9, 408.2], [420.6, 409.9], [423.6, 412.4], [428.2, 412.4], [429.6, 413.8], [440.4, 422.9], [441.6, 424.6], [454.8, 448.6]];
+const desenho = (n: number) => {
+  const i = MAPA.findIndex(([a]) => a > n);
+  if (i < 0) return n - MAPA[MAPA.length - 1][0] + MAPA[MAPA.length - 1][1];
+  const [a0, b0] = MAPA[i - 1], [a1, b1] = MAPA[i];
+  return b0 + ((n - a0) / (a1 - a0)) * (b1 - b0);
+};
+export const DUR = 498;
 export function Filme() {
-  const f = useCurrentFrame();
+  const f = desenho(useCurrentFrame());
   const nasce = mola(t01(f, QUEDA - 1, 34));
   const pulo = [C.dois, C.tres, C.quatro, C.cinco, C.seis].reduce((a, c) => a + 0.16 * Math.sin(t01(f, c - 12, 16) * Math.PI), 0); // incha ao engolir
   const pino = meio(t01(f, PINO - 8, 14));
@@ -261,4 +271,4 @@ export function Filme() {
   );
 }
 
-registerRoot(() => <Composition id="buraco" component={Filme} width={1080} height={1920} fps={FPS} durationInFrames={C.fim} />);
+registerRoot(() => <Composition id="buraco" component={Filme} width={1080} height={1920} fps={FPS} durationInFrames={DUR} />);

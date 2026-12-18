@@ -51,3 +51,19 @@ https://combo.brandsdecoded.com.br/combo-claude-ads, indicada pelo Gustavo como 
 - **Colagem:** palavra por palavra no ritmo da fala, carimbo por cima, cena que sai de lado.
 
 **Cuidado:** a v2 do buraco tentou aplicar isso de uma vez e foi reprovada. Copie um movimento por vez e mostre.
+
+## Termos de motion: gabeberaldo (DhEMoz-AW1X, 67 s)
+
+Visto quadro a quadro em 18/12/2026 (45 quadros, 1 a cada 1,5 s), sem som. Ensina 12 termos para pedir animação ao Claude: easing, motion blur, pull back, parallax, match cut, track matte, wipe, glitch, mask reveal, split text, grain, glow. Fecha com som: "dá peso a cada movimento".
+
+**Roteiro:** abre com uma caixa de pedido digitando "cria uma animação pro meu produto". Depois promete o segredo, mostra um item por vez e para no meio ("pausa rapidinho": curso de R$ 97, depois R$ 997, depois R$ 0, "em troca, só me segue"). Volta com um botão de play. No fim, junta os termos no pedido e pede para salvar e comentar "qual desses você vai testar primeiro?".
+
+**Forma:** mesma grade em toda tela: rótulo numerado com fio, título enorme com ponto na cor de destaque, um cartão escuro que demonstra o termo e a legenda embaixo, palavra por palavra no ritmo da fala, com a palavra-chave na cor de destaque. Fundo claro com pontilhado, uma cor só (laranja). Troca de item com borrão vertical (motion blur), nunca com redemoinho.
+
+**Para nós (Tipográfico, um por vez):**
+- Easing: entrada que sai devagar e acelera, no lugar de velocidade uniforme e da mola com sobra (dois sinais de IA do buraco).
+- Transição: borrão de movimento na saída da cena, no lugar do redemoinho no fim de cada cena.
+- Match cut: a forma que fecha uma cena abre a próxima. O buraco já faz isso; manter.
+- Mask reveal: a palavra sobe de trás de uma linha, no lugar de letras que aparecem uma a uma.
+- Grain e glow ficam fora do Tipográfico (o Gustavo pediu sem textura).
+- Som: cada movimento principal ganha um som que dá peso.
