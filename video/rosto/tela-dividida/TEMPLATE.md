@@ -109,6 +109,30 @@ A pílula de título fica de 0 a 119 e sai seca no quadro 120.
 - No fim, a prova escurece e entra o painel escuro com uma pílula só: o pedido ("NOME").
 - A legenda tem 1 a 3 palavras. Uma palavra-chave por frase vai em serifa itálica.
 
+## Conceito (o que levar para outros vídeos)
+
+**A ideia:** quem fala conta; a metade de cima prova. O rosto dá confiança e ritmo. A prova dá o "é verdade".
+O vídeo funciona porque a pessoa nunca precisa imaginar: toda coisa citada aparece na hora em que é dita.
+
+**Quando usar:** história real com objetos, marcas, números ou lugares que existem e podem ser mostrados.
+Não serve para dica, opinião ou conceito abstrato: sem coisa concreta, a metade de cima vira desenho de ideia (foi o erro dos quadros recusados).
+
+**Princípios que valem fora deste template:**
+
+1. **Uma prova por ideia, no tempo da fala.** A imagem entra 1 a 4 quadros antes da palavra que a nomeia. Nunca depois.
+2. **Prova é a coisa, não a ilustração.** Foto do produto, do concorrente, do lugar, do número. Em ideia abstrata, a imagem mais concreta que a carrega ("atitude" → caveiras).
+3. **Um canal por informação.** O número falado vira o painel e some da legenda. Nada aparece duas vezes ao mesmo tempo.
+4. **Abrir com o dado mais forte, em movimento.** O número conta até o valor em ~0,4 s e ganha um sublinhado. É o gancho visual do primeiro segundo.
+5. **Âncora de contexto só no começo.** O título fixa o assunto nos primeiros 5 s e sai. Depois a prova fica limpa.
+6. **Ritmo de corte rápido e regular.** Prova a cada 0,9–1,5 s; legenda de 1–3 palavras com pop de 3 quadros.
+7. **Um gesto de destaque por vez.** Uma palavra itálica por frase, um sublinhado por número, um soco de escala num quadro só.
+8. **Fim escuro e simples.** A última prova escurece e entra um painel com um pedido só.
+
+**O que pode variar sem quebrar o modelo:** cores, fontes, título, número, quantidade e tipo de provas, duração total, texto do pedido.
+**O que não pode variar:** divisa fixa, rosto contínuo, prova concreta na palavra, corte seco, um destaque por vez.
+
+**Correção da REFERENCIA.md:** o título não fica o vídeo inteiro; sai no quadro 120 (5 s). O número começa em 0,0, não em 0,1.
+
 ## Parâmetros para trocar o conteúdo
 
 1. Título da pílula: 2 linhas curtas (até ~18 caracteres cada).
