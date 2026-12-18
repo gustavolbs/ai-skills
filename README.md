@@ -7,6 +7,8 @@ Minhas skills para agentes de IA. Cada skill é uma pasta com `SKILL.md`, separa
 | [`conteudo/gestao-de-conteudo`](conteudo/gestao-de-conteudo/SKILL.md) | Escolhe o tema, escreve e revisa roteiros de vídeo para qualquer projeto. 11 objetivos, 6 formatos e 14 exemplos |
 | [`video/low-poly`](video/low-poly/SKILL.md) | Vídeos verticais em 3D low-poly, com personagens, narração e legenda |
 | [`video/legenda`](video/legenda/SKILL.md) | Legenda palavra por palavra em qualquer vídeo com fala |
+| [`video/maquete`](video/maquete/SKILL.md) | Vídeos verticais em que a ideia vira um mundo em miniatura de brinquedo, visto de cima. Usa o motor do low-poly |
+| [`video/isometrico`](video/isometrico/SKILL.md) | Vídeos verticais em que os números da fala fazem um mundo em grade crescer em isométrico. Usa o motor da Maquete |
 
 **Comece por aqui:** [`CONTINUAR.md`](CONTINUAR.md), com o estado de tudo e o próximo passo.
 
@@ -26,6 +28,8 @@ mkdir -p ~/.claude/skills
 ln -s ~/ai-skills/conteudo/gestao-de-conteudo ~/.claude/skills/gestao-de-conteudo
 ln -s ~/ai-skills/video/low-poly ~/.claude/skills/low-poly
 ln -s ~/ai-skills/video/legenda ~/.claude/skills/legenda
+ln -s ~/ai-skills/video/maquete ~/.claude/skills/maquete
+ln -s ~/ai-skills/video/isometrico ~/.claude/skills/isometrico
 ```
 
 ### Testar a skill de conteúdo
