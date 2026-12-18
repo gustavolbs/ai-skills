@@ -109,5 +109,5 @@ python3 video/legenda/scripts/legenda.py entrada.mp4 saida.mp4 --texto fala.txt 
 - [ ] A tela é maior que a pessoa e começa vazia?
 - [ ] As peças entram uma de cada vez?
 - [ ] O resultado aparece só com a tela cheia?
-- [ ] A palavra-chave de cada frase está na cor de destaque?
+- [ ] Nenhuma legenda queimada no vídeo?
 - [ ] Nada da amostra (lugar, pessoa, tela, texto, marca) foi copiado?
