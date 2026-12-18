@@ -71,8 +71,22 @@ def test_texto_errado_reprova(tmp_path, monkeypatch):
 
 
 def test_texto_usa_forma_falada(tmp_path, monkeypatch):
-    ouvido = [(w, 0.0) for w in "custa noventa e sete reais".split()]
-    monkeypatch.setattr(portoes, "ouve", lambda a, sr: ("", ouvido))
+    monkeypatch.setattr(portoes, "ouve", lambda a, sr: ("custa noventa e sete reais", []))
     v = versao(tmp_path, tom(2.0), palavras(5))
     r = portoes.avalia(v, "Custa R$ 97,00", PERFIL, LIM)
+    assert r["passou"], r
+
+def test_frase_final_nao_se_perde(tmp_path, monkeypatch):
+    """Whisper some com a ultima frase no arquivo inteiro; por frase ela aparece."""
+    falas = iter(["um dois.", "tres quatro."])
+    def ouve(a, sr):
+        return ("" if len(a) / sr > 3 else next(falas), [])
+    monkeypatch.setattr(portoes, "ouve", ouve)
+    pal = [("um", 0.0, 0.3), ("dois.", 0.4, 0.8), ("tres", 2.4, 2.7), ("quatro.", 2.8, 3.2)]
+    r = portoes.avalia(versao(tmp_path, tom(3.5), pal), "um dois. tres quatro.", PERFIL, LIM)
+    assert r["passou"], r
+def test_ouvido_em_digitos_e_sufixo_parecido(tmp_path, monkeypatch):
+    monkeypatch.setattr(portoes, "ouve", lambda a, sr: ("custa R$ 97,00 30% civitasli.com", []))
+    texto = "custa R$ 97,00 30% civitasly.com"
+    r = portoes.avalia(versao(tmp_path, tom(3.0), palavras(11)), texto, PERFIL, LIM)
     assert r["passou"], r
