@@ -3,7 +3,7 @@ name: tipografico
 description: Cria vídeos verticais 9:16 da família Tipografia e recorte, em que o texto do roteiro é a imagem principal, com recortes de objeto e sem personagem. Escolhe entre Colagem, Colagem animada e Tipográfico puro, e monta a Colagem animada. Use quando pedirem vídeo tipográfico, motion de texto, colagem animada, página de documento que vira, ou número que conta até a prova.
 ---
 
-# Vídeo tipográfico (rascunho de 18/12/2026)
+# Vídeo tipográfico (aprovado pelo Gustavo em 18/12/2026)
 
 Esta skill guarda a **lógica visual** da família. O roteiro vem sempre da skill `gestao-de-conteudo`. Cores, fontes, objetos, assunto e números mudam a cada vídeo. Nunca entregue a amostra com outro texto.
 
