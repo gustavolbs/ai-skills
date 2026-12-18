@@ -101,16 +101,16 @@
   - `tom_fim(a: np.ndarray, sr: int, ini: float, fim: float) -> float | None` (inclinação do F0 em semitons por segundo na última palavra, via `librosa.pyin`; `None` se houver menos de 5 quadros com voz)
   - `avalia(versao: Versao, texto: str, perfil: dict, limites: dict) -> Relatorio` com `Relatorio = {passou: bool, frases: list[{frase, tipo, tom, ritmo, ok, motivo}], erros_texto: list[str], pico_db: float}`
 
-- [ ] **Step 1: testes que falham:**
+- [x] **Step 1: testes que falham:**
   - `test_tipo_frase`: "Há quanto tempo você desvia do mesmo buraco?" é `aberta`; "Você já usou?" é `sim_nao`; "Na sua rua foi igual." é `afirma`.
   - `test_tom_sobe` e `test_tom_desce`: senoide sintética de 150 a 220 Hz em 0,5 s dá `tom_fim > 0`; de 220 a 150 Hz dá `< 0`.
   - `test_tom_curto`: 0,05 s de áudio dá `None`, e `avalia` não reprova por isso.
   - `test_ritmo`: palavras a 2,5 por segundo passam; pausa de 1,2 s dentro de uma frase reprova com motivo "pausa".
   - `test_clipping`: áudio com pico em 0 dBFS reprova.
-- [ ] **Step 2:** rodar; esperado FAIL.
-- [ ] **Step 3:** implementar. Limites iniciais em `limites.json` (serão ajustados na Task 5): `afirma` desce, `sim_nao` sobe, `aberta` não sobe no fim; ritmo 1,8 a 3,6 palavras/s; pausa interna máxima 0,7 s; pico máximo -1 dBFS.
-- [ ] **Step 4:** rodar; esperado PASS.
-- [ ] **Step 5:** commit.
+- [x] **Step 2:** rodar; esperado FAIL.
+- [x] **Step 3:** implementar. Limites iniciais em `limites.json` (serão ajustados na Task 5): `afirma` desce, `sim_nao` sobe, `aberta` não sobe no fim; ritmo 1,8 a 3,6 palavras/s; pausa interna máxima 0,7 s; pico máximo -1 dBFS.
+- [x] **Step 4:** rodar; esperado PASS.
+- [x] **Step 5:** commit.
 
 ### Task 5: Calibração (Sonnet; ajuste dos limites revisado pela sessão principal)
 
