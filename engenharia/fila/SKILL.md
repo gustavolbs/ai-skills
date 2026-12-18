@@ -28,11 +28,11 @@ Você não é um despachante que inicia sessões e some: você é o **gestor** d
 - Só pare para perguntar se o escopo for ambíguo a ponto de mudar de projeto. Ticket vago: pesquise (épico, repo, internet) e siga.
 
 ## 2. Lanes
-- Lane = épico (`parent`). Tickets da mesma lane rodam em sequência e **empilhados**: cada um parte da branch do anterior (exceto os soltos em onda pela fundação, seção 2a). Lanes diferentes rodam todas ao mesmo tempo: **não há teto de lanes nem de sessões**. O limite é a máquina: os passos pesados do portão (lint, build, e2e) entram numa fila global, então as sessões esperam a vez sem derrubar o WSL.
+- Lane = épico (`parent`), usada para agrupar e relatar. A ordem de execução vem do grafo (seção 2b): ticket sem dependência não espera a lane. Lanes diferentes e tickets independentes rodam todos ao mesmo tempo: **não há teto de lanes nem de sessões**. O limite é a máquina: os passos pesados do portão (lint, build, e2e) entram numa fila global, então as sessões esperam a vez sem derrubar o WSL.
 - Ticket de design system (`ui-tokens`, `packages/ui`) vai numa lane própria que roda primeiro; as outras que dependem dele esperam.
 - Label `lane0` (épico "Delivery harness"): tickets que deixam o portão verde (main verde, e2e, evidência). **Rodam antes de qualquer outra lane do repo.** Quando as lanes `lane0` fecham com selo ok, junte as branches delas e use o resultado como `base` de todas as outras lanes. Lane `lane0` falhou ou parou: não solte as outras lanes e avise o Gustavo em uma linha. Escopo "termine X" inclui os `lane0` do repo de X.
 - `lanes.json` pode ter `jql_extra` (cláusula JQL acrescentada ao escopo; ex.: SignuDoc = tickets do URB cujo código mora em outro repo) e `skip_labels` por repo (ex.: `signudoc-integracao` fica fora do Urbanify, que só roda no repo `~/WORK/signudoc`). Repo e projeto Jira não são a mesma coisa: o repo vem do `lanes.json` do cwd/escopo.
-- Dois tickets de lanes diferentes que claramente editam os mesmos arquivos: junte na mesma lane. O que escapar, o passo 5 resolve.
+- Dois tickets que claramente editam os mesmos arquivos viram aresta no grafo (seção 2b). O que escapar, a integração rolante (seção 5) resolve.
 
 ## 2a. Fundação compartilhada: faça a base uma vez, depois todo mundo anda junto
 Vários tickets precisam da mesma base (schema, tipos, migration, rota, fixture, componente, flag, chave de i18n)? Não deixe um deles fazer e os outros esperarem empilhados. Tire a base de todos, entregue primeiro, e solte todos de uma vez.
@@ -44,9 +44,23 @@ Vários tickets precisam da mesma base (schema, tipos, migration, rota, fixture,
 6. **O ticket original continua dono do resto:** o brief de cada dependente traz o caminho do contrato (`fund/<id>`, `result.md` da fundação) e a regra "não mude o contrato; faça o que falta (comportamento, tela, regra)". Precisa mudar o contrato: `SendMessage` ao orquestrador com a proposta. Mudança **aditiva**: aplique na `fund/<id>` por uma sessão curta e mande os dependentes darem `git merge fund/<id>`. Mudança **que quebra**: pare só os dependentes afetados, avise o Gustavo em uma linha com a lista, corrija o contrato e re-solte.
 7. Fundação não selou (blocked): os dependentes não iniciam; comente nos tickets, marque "blocked" e siga as lanes sem relação.
 
-## 3. Iniciar um ticket (faça para a cabeça de toda lane pronta, de uma vez)
-1. `ssh win 'bash ~/.claude_personal_home/hooks/fila-wt.sh <repo> <KEY> <slug> [<branch do predecessor da lane>]'`. A última linha é o caminho do worktree (slot de porta e banco por worktree é automático).
-2. Escreva o brief em `<repo>/.claude/briefs/<KEY>.md` via ssh: chave, título, descrição, critérios de aceite, épico, links, worktree, branch, lane, o que o predecessor entregou (`result.md` dele) e a regra: "modo ticket da skill entrega; só bloqueio real para; nunca push".
+## 2b. Grafo de dependências: só espera quem depende de verdade
+O épico (lane) agrupa o relatório. **Quem manda na ordem é o grafo.** Ticket sem predecessor roda já, em paralelo, a partir da base. Monte o grafo logo depois da leitura da seção 2a e salve em `<repo>/.claude/state/grafo.json` (`{KEY: {depende: [KEYS], motivo: "..."}}`).
+Arestas (só estas):
+1. Link Jira "blocks" ou "is blocked by".
+2. Fundação (seção 2a) → quem a usa.
+3. **Dependência de comportamento:** B usa o que A entrega (endpoint, tela, regra, dado). Aparece na leitura dos tickets ou quando o filho avisa (`SendMessage` `<KEY> depende <KEY2>`: acrescente a aresta; o filho segue no que é independente e espera o selo do predecessor para o resto).
+4. **Sobreposição forte de arquivos:** metade ou mais dos arquivos previstos de um ticket está no outro, ou os dois mexem em migration, lockfile ou config comum. Ordem: label `wave-*` crescente, depois chave. Sobreposição leve não vira aresta: a integração resolve.
+Regras:
+- Ticket está **pronto** quando todos os predecessores têm selo ok. Revisão de código não conta (seção 4a).
+- Base do ticket: um predecessor = a branch dele; vários = `fila-wt.sh <repo> <KEY> <slug> base1,base2` (a primeira é o ponto de partida, as outras entram por merge). Saída 3 = conflito ao juntar as bases: sessão Opus resolve no worktree e commita.
+- Ciclo no grafo: pare, mostre o ciclo ao Gustavo em uma linha.
+- `lane0` e fundação continuam antes de tudo do repo. Ticket de design system idem.
+- Sem teto de paralelismo. O freio é a fila de passos pesados do portão.
+
+## 3. Iniciar um ticket (faça para todo ticket pronto do grafo, de uma vez)
+1. `ssh win 'bash ~/.claude_personal_home/hooks/fila-wt.sh <repo> <KEY> <slug> [<branch do predecessor>[,<outra base>...]]'`. A última linha é o caminho do worktree (slot de porta e banco por worktree é automático).
+2. Escreva o brief em `<repo>/.claude/briefs/<KEY>.md` via ssh: chave, título, descrição, critérios de aceite, épico, links, worktree, branch, lane, o que os predecessores entregaram (`result.md` deles) e a regra: "modo ticket da skill entrega; só bloqueio real para; nunca push".
 3. `start_session` (fresh, `target: ssh`, `host: Windows` (conexão SSH salva no app; os comandos `ssh win ...` dos passos usam o mesmo WSL), `cwd: <worktree>`, `use_worktree: false`, `wake_when_done: true`, nome `<key>`). Prompt: "Use a skill entrega em modo ticket. Brief: <caminho>. Trabalhe só neste worktree. Ao fim grave .claude/state/result.md, mande `SendMessage` ao orquestrador (`to`: <id local_ da sua sessão>) com `<KEY> done|blocked` em uma linha e devolva até 8 linhas." Mais `background` com o objetivo do ticket. O `SendMessage` do filho é o acordador confiável: `wake_when_done` sozinho falhou (orquestrador ficou parado com 4 filhos prontos).
 4. Jira, na hora (sem pedir OK): `addOrEditJiraIssueComment` ("IA começou: branch X") e `transitionJiraIssue` para **"Em andamento"** (URB e CIV). JQL por **nome** de status falha ("não existe para o campo status"): use o ID (`status = 10011` em URB e SignuDoc, `status = 10005` em CIV, já em `lanes.json` `ready`). Status do fluxo: Grooming, Tarefas pendentes, Em andamento, Code Review, GQ, Ready to Signoff, Concluído, blocked (URB) / Blocked (CIV). Nunca para "Concluído". Nunca edite descrição, prioridade nem responsável.
 5. Grave no estado: ticket, sessão, branch, hora.
@@ -58,7 +72,7 @@ Você é o motor da fila: o Gustavo não digita nada depois do início. Regras:
 Ciclo por ticket terminado:
 1. `ssh win cat <worktree>/.claude/state/result.md`.
 2. **Não confie no resumo.** Rode `ssh win python3 ~/.claude_personal_home/hooks/fluxo_done.py check <worktree>`: exit 0 = selo válido para o conteúdo. Veja também `git -C <worktree> log --oneline <base>..` e `diff --stat`.
-3. `done` e selo ok: comente no Jira (branch, commit, evidências, decisões, risco), `transitionJiraIssue` para **"Code Review"** (selo ok; revisão em andamento; nunca "Concluído") e **libere já** o próximo da lane (base = esta branch). **A revisão de código não bloqueia nada** (seção 4a).
+3. `done` e selo ok: comente no Jira (branch, commit, evidências, decisões, risco), `transitionJiraIssue` para **"Code Review"** (selo ok; revisão em andamento; nunca "Concluído") **merge na integração rolante** (seção 5) e **libere já** todo ticket do grafo cujos predecessores agora têm selo (base = as branches deles). **A revisão de código não bloqueia nada** (seção 4a).
 4. `blocked` ou selo ruim: um `SendMessage` ao filho com o que falta (uma vez; se for falha de ambiente, rode `fluxo_done.py run` você mesmo e cole a causa). Persistindo: comente no Jira o motivo, transicione para "blocked" (URB) / "Blocked" (CIV), marque a lane dependente como parada e siga as outras. Nada de loop.
 5. Atualize o estado (`estado/` ou `.claude/state/`) a cada evento. Fila toda vazia: vá para a integração (seção 5).
 
@@ -72,12 +86,21 @@ O ticket com selo ok segue para frente na hora: o próximo da lane inicia e os d
 6. Fim da fila: antes da integração, **todas** as revisões precisam estar fechadas (`ok` ou corrigido). Revisão aberta bloqueia só a integração, nunca o desenvolvimento.
 7. Exceção: a revisão da fundação (seção 2a) é síncrona.
 
-## 5. Integração (tudo terminou)
-1. `git worktree add <repo>/../_wt/<repo>-integration-<id> -b integration/<id> <base>`.
-2. Para cada lane, `git merge --no-ff <última branch da lane>` (as empilhadas já trazem os anteriores).
-3. Conflito: sessão fresh em **Opus** no worktree de integração: leia os dois briefs, preserve a intenção dos dois tickets, resolva, commite o merge.
-4. Rode o gate completo no worktree de integração: `ssh win 'cd <wt> && python3 ~/.claude_personal_home/hooks/fluxo_done.py run'`. Falhou: sessão corretora (a causa, nunca afrouxar o gate), no máximo 2 rodadas.
-5. Resultado: branch `integration/<id>` com selo PRONTO e as evidências. Siga para a seção 6 sem parar.
+## 4b. Métricas: ache o gargalo com dado
+Registre cada fase de cada ticket com `python3 ~/.claude_personal_home/hooks/fila-metricas.py add <repo>/.claude/state/metricas.jsonl <KEY> <fase> inicio|fim` (rode no WSL). Fases: `espera-base` (pronto para entrar, esperando predecessor ou fundação), `dev` (do início da sessão ao `done`), `revisao` (do selo ao `review.md`), `integracao` (merge e smoke rápido), `correcao` (de "Reaberto" ao novo selo), `qa` (seção 6). Marque `inicio` e `fim` na hora em que o evento acontece no ciclo. O gate por passo já fica em `done-stamp.json` (`steps[].secs`).
+- A cada 3 ciclos, e no fim da sprint, rode `fila-metricas.py report <arquivo>`: ele lista cada fase com total, média, mediana e o pior ticket, e diz o **GARGALO**. Linha `ABERTO` = fase que começou e não fechou (ticket parado).
+- Gargalo em `espera-base`: falta fundação ou o grafo tem aresta demais. `revisao`: poucos revisores em paralelo. `integracao`: conflitos demais, revise a previsão de arquivos. `correcao`: o brief ou o critério de aceite está fraco. `dev`: ticket grande, divida.
+- No fim, cole a tabela no relatório da 6c ("Métricas da sprint") e grave uma linha no ledger (`pm.sh log note "metricas <id>: gargalo X, ..."`). Proponha ao Gustavo um ajuste só se o dado pedir.
+
+## 5. Integração rolante (começa no primeiro selo, não no fim)
+Em vez de juntar tudo no final, `integration/<id>` cresce a cada ticket selado. Conflito e quebra aparecem em minutos, com o culpado ainda quente. A branch é **local e nunca recebe push** (com `deploy.enabled: false`, ou antes da seção 7).
+1. **Início:** quando a `lane0` e as fundações fecharem, `git worktree add <repo>/../_wt/<repo>-integration-<id> -b integration/<id> <base>`. Grave o caminho no estado.
+2. **A cada selo ok** (seção 4, passo 3), um ticket por vez (nunca dois merges ao mesmo tempo; enfileire): `git -C <wt-int> merge --no-ff <branch do ticket>`. Mesmo vale para correção de revisão ou de QA: merge da branch do ticket de novo.
+3. **Conflito:** sessão fresh em **Opus** no worktree de integração: leia os dois briefs, preserve a intenção dos dois tickets, resolva, commite o merge.
+4. **Smoke rápido** (sem selo, minutos): `ssh win 'python3 ~/.claude_personal_home/hooks/fluxo_done.py quick <wt-int> <ids>'`, com os ids de `integration_smoke` do `lanes.json` (instalação, lint, typecheck, unit; nunca build nem e2e). Sem a chave, use os passos de lint, typecheck e unit do `done.json`.
+5. **Smoke vermelho:** o culpado é o ticket que acabou de entrar. `git reset --hard <commit antes do merge>` (branch local), ticket → **"Reaberto"** com a saída do passo que falhou, corretor na branch do ticket (Sonnet; Opus após 2 falhas), gate, e o merge refeito depois do selo. Os outros tickets e a integração continuam. Dependentes dele recebem a correção por `git merge <branch do ticket>`.
+6. **Fim da fila** (todos os tickets integrados e todas as revisões da 4a fechadas): gate **completo** na árvore final: `ssh win 'cd <wt-int> && python3 ~/.claude_personal_home/hooks/fluxo_done.py run'`. Falhou: sessão corretora (a causa, nunca afrouxar o gate), no máximo 2 rodadas. A mudança de um ticket que quebra o de outro aparece aqui e no QA da seção 6, que roda sempre na árvore final.
+7. Resultado: `integration/<id>` com selo PRONTO e evidências. Siga para a seção 6 sem parar.
 
 ## 6. QA da sprint inteira (um ambiente só)
 Objetivo: testar a sprint toda de uma vez, sem um build por ticket. O alvo vem de `deploy.qa` no `lanes.json`:
@@ -146,4 +169,4 @@ O Gustavo autorizou (15/12) o caminho até produção **sem aprovador humano**, 
 Responda em até 8 linhas: feitos, bloqueados, "precisam de você" (decisões, aprovação de produção), PR e URL do preview, resultado do QA, estado de stg e prod, o que não foi testado, o PDF da seção 6c (já enviado com `SendUserFile`), **um** próximo passo. `pm.sh log change`. PushNotification de uma frase.
 
 ## Nunca
-Esperar a revisão de código para soltar o próximo ticket ou os dependentes (só a da fundação é síncrona), iniciar dependentes antes da fundação selada, push de branch de ticket, `--force`, `--admin`, pular o QA, pular o stg, subir para prod sem stg verde, push com `deploy.enabled: false`, burlar a trava de qualquer ambiente, rodar migration de produção fora do workflow, afrouxar `done.json`, apagar worktree com mudança não commitada, "Concluído" antes do smoke de produção verde, encerrar a sprint sem o PDF da seção 6c. Push, PR, merge e deploy só no fluxo das seções 6 e 7.
+dois merges ao mesmo tempo na integração rolante, push de `integration/<id>` com `deploy.enabled: false`, tratar o smoke rápido como selo, Esperar a revisão de código para soltar o próximo ticket ou os dependentes (só a da fundação é síncrona), iniciar dependentes antes da fundação selada, push de branch de ticket, `--force`, `--admin`, pular o QA, pular o stg, subir para prod sem stg verde, push com `deploy.enabled: false`, burlar a trava de qualquer ambiente, rodar migration de produção fora do workflow, afrouxar `done.json`, apagar worktree com mudança não commitada, "Concluído" antes do smoke de produção verde, encerrar a sprint sem o PDF da seção 6c. Push, PR, merge e deploy só no fluxo das seções 6 e 7.
