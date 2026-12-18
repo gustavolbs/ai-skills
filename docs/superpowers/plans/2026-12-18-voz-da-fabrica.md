@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** um comando que recebe um roteiro aprovado e devolve a narração escolhida por portões calibrados, com os tempos por palavra e um relatório.
+**Goal:** um comando que recebe um roteiro aprovado e devolve a narração escolhida pelos portões (texto, alinhamento, pico), com os tempos por palavra e um relatório.
 
 **Architecture:** duas peças. `video/transcricao/` (extraída do low-poly) ouve o áudio e alinha com o texto. `video/voz/` gera versões pela API do ElevenLabs, roda os portões (texto, tom, ritmo, áudio) e escolhe. Os limites dos portões vêm da calibração com os vereditos do Gustavo.
 
@@ -55,6 +55,47 @@
   - `confere(alvo: list[str], ouvidas: list[tuple[str, float]], pronuncia: dict[str, str]) -> list[str]` (palavras do roteiro com mais de 2 letras que não foram ouvidas, aceitando `NUM` e pronúncias)
 
 - [x] **Step 0:** venv criado e modelo Whisper `large-v3-turbo` baixado (Gustavo escolheu turbo no lugar do Parakeet em 18/12).
+- [x] **Step 1: testes que falham:**
+  - `test_alinhamento_errado`: contagem de palavras diferente do texto (com pronúncia) reprova com motivo "alinhamento".
+  - `test_clipping`: áudio com pico em 0 dBFS reprova com motivo "pico".
+  - `test_pico_normalizado_reportado`, `test_texto_errado_reprova` e `test_passa_sem_regra_de_entonacao_nem_ritmo`.
+- [x] **Step 2:** rodar `pytest video/transcricao -q`; esperado FAIL (módulo não existe).
+- [x] **Step 3:** mover `n`, `tempos` e a conferência para `transcricao.py`. `ouve` passa a usar faster-whisper: `WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=max(1, os.cpu_count()//2))`, carregado uma vez (cache no módulo); `transcribe(a, language="pt", word_timestamps=True, vad_filter=True)`; áudio reamostrado para 16 kHz mono float32. Palavras vêm de `segment.words` (`w.word.strip()`, `w.start`). No low-poly só `ouve` muda de fonte; o resto fica igual.
+- [x] **Step 4:** rodar os testes; esperado PASS. `narra.py --audio` roda e grava fala.json; o início dos blocos pode deslocar até ~0,4 s em relação ao Parakeet (aceito).
+- [x] **Step 5:** commit.
+
+### Task 3: Perfil, leitura do roteiro e geração com cache (Sonnet)
+
+**Files:**
+- Create: `video/voz/perfis/civitasly.json`, `video/voz/perfis/urbanify.json`, `video/voz/gera.py`, `video/voz/test_gera.py`
+
+**Interfaces:**
+- Consumes: Global Constraints.
+- Produces:
+  - `le_fala(roteiro: Path) -> str` (junta as linhas `>` do roteiro, parágrafos separados por linha em branco)
+  - `le_perfil(nome: str) -> dict` (`voz`, `modelo`, `ajustes`, `idioma`, `pronuncia`)
+  - `gera(texto: str, perfil: dict, semente: int, cache: Path) -> Versao` com `Versao = {mp3: Path, palavras: list[tuple[str, float, float]], semente: int, de_cache: bool, caracteres: int}`
+
+- [ ] **Step 1: testes que falham:**
+  - `test_le_fala_civitasly`: em `conteudo/gestao-de-conteudo/exemplos/civitasly-cliente-sumiu.md`, começa com "O cliente adorou o apartamento" e não contém ">".
+  - `test_le_fala_sem_citacao`: arquivo sem `>` levanta `ValueError`.
+  - `test_cache`: com a chamada HTTP substituída por um falso, a segunda `gera` igual não chama a API e volta `de_cache=True`.
+  - `test_erro_api_nao_grava`: falso que devolve 429 levanta erro e o cache fica vazio.
+- [ ] **Step 2:** rodar; esperado FAIL.
+- [x] **Step 3:** implementar. Corpo da chamada: `text`, `model_id`, `voice_settings` (ajustes do perfil), `language_code`, `seed`; endpoint `with-timestamps`, `output_format=mp3_44100_128`, cabeçalho `User-Agent`. Pronúncias aplicadas ao texto enviado, não ao roteiro.
+- [x] **Step 4:** rodar; esperado PASS.
+- [x] **Step 5:** commit.
+
+### Task 4: Portões (Sonnet)
+
+**Files:**
+- Create: `video/voz/portoes.py`, `video/voz/limites.json`, `video/voz/test_portoes.py`
+
+**Interfaces:**
+- Consumes: `confere` (Task 2), `Versao` (Task 3).
+- Produces:
+  - `avalia(versao: Versao, texto: str, perfil: dict, limites: dict) -> Relatorio` com `Relatorio = {passou: bool, erros_texto: list[str], pico_db: float, pico_bruto_db: float, motivo: str}`. Portões: texto (`confere`), contagem de palavras do alinhamento, pico após loudnorm -16 LUFS. Entonação e ritmo: sem portão (decisão de 18/12).
+
 - [x] **Step 1: testes que falham** em `test_transcricao.py`:
   - `test_alinha_igual`: `alinha(["tem","um"], [("tem",0.1),("um",0.4)], 1.0) == [0.1, 0.4]`
   - `test_alinha_troca`: palavra trocada recebe tempo entre as vizinhas.
@@ -108,24 +149,13 @@
   - `test_ritmo`: palavras a 2,5 por segundo passam; pausa de 1,2 s dentro de uma frase reprova com motivo "pausa".
   - `test_clipping`: áudio com pico em 0 dBFS reprova.
 - [x] **Step 2:** rodar; esperado FAIL.
-- [x] **Step 3:** implementar. Limites iniciais em `limites.json` (serão ajustados na Task 5): `afirma` desce, `sim_nao` sobe, `aberta` não sobe no fim; ritmo 1,8 a 3,6 palavras/s; pausa interna máxima 0,7 s; pico máximo -1 dBFS.
+- [x] **Step 3:** implementar. `limites.json` só tem `pico_db_max` -1.
 - [x] **Step 4:** rodar; esperado PASS.
 - [x] **Step 5:** commit.
 
-### Task 5: Calibração (Sonnet; ajuste dos limites revisado pela sessão principal)
+### Task 5: Calibração (REMOVIDA em 18/12)
 
-**Files:**
-- Create: `video/voz/calibracao.json`, `video/voz/calibra.py`, `video/voz/test_calibra.py`
-
-**Interfaces:**
-- Consumes: `avalia` (Task 4).
-- Produces: `calibra(cal: Path, limites: dict) -> list[{audio, frase, esperado, obtido}]` (só as discordâncias)
-
-- [ ] **Step 1:** gravar `calibracao.json` com os vereditos por frase (texto `will/P.txt`): `puro-v2` (4 frases certas, a pergunta errada), `v2-pausas-expressivo` (pergunta certa), `site-real-v4` (todas certas). `final.mp3` entra com `"ponto_cego": true` e não é cobrado.
-- [ ] **Step 2: teste que falha:** `test_calibra_reporta`: um veredito falso no arquivo aparece na lista de discordâncias.
-- [ ] **Step 3:** implementar; rodar; PASS.
-- [ ] **Step 4:** rodar `calibra.py`; ajustar `limites.json` até a lista ficar vazia. Se não houver limite que acerte tudo, parar e levar ao Gustavo o caso que não fecha.
-- [ ] **Step 5:** commit.
+Removida: o Gustavo decidiu não ter regras de entonação nem de ritmo ("deixa a criatividade do ElevenLabs agir"); ajuste por projeto só via pronúncias no perfil.
 
 ### Task 6: Comando `voz.py` (Sonnet)
 
@@ -133,7 +163,7 @@
 - Create: `video/voz/voz.py`, `video/voz/README.md`, `video/voz/test_voz.py`
 
 **Interfaces:**
-- Consumes: `le_fala`, `le_perfil`, `gera`, `avalia`, `alinha`.
+- Consumes: `le_fala`, `le_perfil`, `gera`, `avalia`.
 - Produces: `python3 video/voz/voz.py <roteiro.md> <saida> --perfil <nome>` grava `voz.mp3` (-16 LUFS), `palavras.json` (`[[palavra, ini, fim]]`) e `relatorio.json` (versões tentadas, motivos, caracteres gastos). Sai com código 0 se passou, 2 se nenhuma passou.
 
 - [ ] **Step 1: testes que falham** (com `gera` falso):
@@ -141,14 +171,12 @@
   - `test_teto`: nenhuma passa; `gera` chamada 3 vezes, código 2, relatório com as 3.
   - `test_saida`: `palavras.json` tem uma entrada por palavra do roteiro.
 - [ ] **Step 2:** rodar; FAIL.
-- [ ] **Step 3:** implementar; o README explica o uso e onde ficam perfil, limites e calibração.
+- [ ] **Step 3:** implementar; o README explica o uso e onde ficam perfil e limites.
 - [ ] **Step 4:** rodar; PASS.
 - [ ] **Step 5:** commit.
 
 ### Task 7: Rodada de teste com o Gustavo (sessão principal)
 
 - [ ] **Step 1:** rodar `voz.py` nos 3 roteiros do Civitasly e no `urbanify-uma-lampada.md`.
-- Buraco has no narration; its Will takes are still used by calibration (Task 5) from `video/tipografico/buraco-na-frase/will/vozes/`.
-- [ ] **Step 2:** mandar ao Gustavo, por roteiro, a versão escolhida e uma reprovada (se houver), com 1 linha do relatório. Nunca dizer que soa bem.
-- [ ] **Step 3:** cada veredito por frase entra em `calibracao.json`; rodar `calibra.py`; ajustar `limites.json` até zerar discordâncias.
-- [ ] **Step 4:** pronto quando a escolha dos portões bater com o ouvido do Gustavo nos 4 roteiros e ele aprovar as vozes. Atualizar `video/som/README.md` (seção Voz) para apontar para `video/voz/`. Commit e push.
+- [ ] **Step 2:** mandar ao Gustavo, por roteiro, a versão escolhida e uma reprovada (se houver), com 1 linha do relatório. Nunca dizer que soa bem. Entonação e ritmo: só o ouvido dele; ajuste por projeto via pronúncias no perfil.
+- [ ] **Step 4:** pronto quando o Gustavo aprovar as vozes. Atualizar `video/som/README.md` (seção Voz) para apontar para `video/voz/`. Commit e push.

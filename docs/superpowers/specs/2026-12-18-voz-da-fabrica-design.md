@@ -9,8 +9,8 @@ O Gustavo quer uma fábrica de vídeos que roda sozinha, como a skill `entrega`:
 ## Objetivos
 
 1. Um comando recebe um roteiro aprovado e devolve a narração final, o tempo de cada palavra e um relatório.
-2. Portões automáticos decidem se a voz serve: texto certo, entonação certa, ritmo legível.
-3. O ouvido do Gustavo só calibra os portões no começo. Depois a etapa roda sozinha.
+2. Portões automáticos decidem se a voz serve: texto certo, alinhamento e pico de áudio. Entonação e ritmo ficam com o ElevenLabs e o ouvido do Gustavo.
+3. O ouvido do Gustavo julga a entonação na rodada de teste. Depois a etapa roda sozinha.
 4. A transcrição vira uma peça própria, usada pela voz agora e pela legenda depois, em qualquer modelo de vídeo.
 
 ## Fora do escopo agora
@@ -19,7 +19,7 @@ O Gustavo quer uma fábrica de vídeos que roda sozinha, como a skill `entrega`:
 
 ## O que seria fracasso, mesmo funcionando
 
-- Voz que passa nos portões e soa errada para o Gustavo (portão mal calibrado).
+- Voz que passa nos portões e soa errada para o Gustavo.
 - Pagar de novo pelo mesmo texto com os mesmos ajustes.
 - Tags, pausas ou `<break>` inventados. O texto do roteiro vai puro.
 - Cortar no meio de uma frase e colar outra geração: estraga a entonação.
@@ -58,7 +58,7 @@ Antes de construir o resto: 3 versões pela API com os mesmos ajustes de `site-r
 3. **Gera o roteiro inteiro de uma vez** em cada versão, como o site faz (`with-timestamps`). Nada de blocos colados: assim não há pausa inventada e a entonação corre natural.
 4. **Teto de custo: 3 versões por roteiro** (3x o texto). Gera uma por vez e para na primeira rodada em que alguma passar; com as 3 geradas, escolhe a melhor. Nenhuma passou: para, sem gastar mais, e entrega o relatório com os áudios para o Gustavo ouvir.
 5. **Cache:** cada versão é guardada pelo hash de texto + ajustes + semente. Rodar de novo não paga de novo.
-6. **Escolha entre as que passam:** a mais próxima da voz aprovada de referência (ritmo e curva de tom).
+6. **Escolha entre as que passam:** a mais próxima da voz aprovada de referência.
 7. **Saída:** padroniza o volume (-16 LUFS) e grava `voz.mp3`, `palavras.json` e `relatorio.json`. O relatório traz o custo em caracteres.
 
 ### Portões
@@ -66,30 +66,22 @@ Antes de construir o resto: 3 versões pela API com os mesmos ajustes de `site-r
 | Portão | Mede | Passa quando |
 |---|---|---|
 | Texto | transcrição contra o roteiro | nenhuma palavra trocada ou pulada (com o mapa de pronúncias) |
-| Entonação | curva de tom (F0) no fim de cada frase | pergunta de sim ou não sobe; pergunta com "quanto", "por que", "como" etc. e afirmação descem no fim (a pergunta aberta sobe no começo) |
-| Ritmo | palavras por segundo e pausas | ritmo dentro da faixa; nenhuma pausa longa no meio da frase |
-| Áudio | pico e corte | sem clipping; volume padronizado |
+| Entonação e ritmo | nada | sem portão; o Gustavo ouve na rodada de teste; ajuste por projeto só via pronúncias no perfil (decisão de 18/12) |
+| Áudio | pico e corte | pico até -1 dBFS e sem clipping, medido após loudnorm a -16 LUFS |
+| Alinhamento | palavras do ElevenLabs | mesma contagem de palavras do texto enviado |
 
-Os números de cada faixa saem da calibração, não de chute. **Ponto cego conhecido:** timbre ou jeito artificial. Nenhum portão mede isso; fica com o ouvido do Gustavo na calibração.
+**Ponto cego conhecido:** timbre, entonação, ritmo e jeito artificial. Nenhum portão mede isso; fica com o ouvido do Gustavo.
 
-### Calibração
+### Rodada de teste
 
-- `video/voz/calibracao.json` guarda áudios já julgados pelo Gustavo, com veredito **por frase** e o texto de cada um (todos do roteiro `will/P.txt`):
-  - `puro-v2`: frases certas, pergunta final errada.
-  - `v2-pausas-expressivo`: pergunta final certa.
-  - `site-real-v4`: aprovado inteiro (é a referência).
-  - `final.mp3` (v2, estabilidade 0.3): reprovado sem motivo medível; entra como exemplo do ponto cego, não como teste dos portões.
-- `calibra.py` roda os portões nesses áudios. Os portões só valem quando acertam todos os vereditos por frase.
-- Rodada de teste: os 3 roteiros do Civitasly e o "buraco na frase". Para cada um, a fábrica entrega a versão escolhida e uma reprovada, com o relatório. O Gustavo diz certo ou errado por frase; cada resposta entra na calibração.
+- Os 3 roteiros do Civitasly e o urbanify-uma-lampada. Para cada um, a fábrica entrega a versão escolhida e uma reprovada, com o relatório. O Gustavo diz certo ou errado; ajuste só via pronúncias no perfil.
 
 ## Pronto quando
 
-- Nos 4 roteiros de teste, a escolha dos portões bate com o ouvido do Gustavo.
 - O Gustavo aprova as vozes escolhidas.
 - O low-poly continua gerando igual, agora com a transcrição de fora.
 
 ## Decidido pelo construtor
 
 - Onde ficam os perfis e os nomes dos arquivos.
-- Os números das faixas, desde que saiam da calibração.
 - Como medir a subida ou descida do tom, desde que acerte os vereditos.

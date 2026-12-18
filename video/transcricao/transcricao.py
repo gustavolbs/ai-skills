@@ -96,6 +96,9 @@ def confere(alvo, ouvidas, pronuncia):
         d = re.sub(r'\D', '', w)
         if d and d == re.sub(r'[.,\s]', '', w).strip('R$') and int(d) < 1000000:
             cand.append(normaliza(_extenso(int(d))))
+        m = re.fullmatch(r"(\d{1,6})[,.](\d{2})", w.strip(" ,.;:!?\"()"))
+        if m:  # 97,00 -> "noventa e sete" (reais); centavos are not required
+            cand.append(normaliza(_extenso(int(m.group(1)))))
         if not any(len(x) > 2 and (x in z or NUM.get(x, x) in z or x in junto) for x in cand) and len(cand[0]) > 2:
             erros.append(w)
     return erros

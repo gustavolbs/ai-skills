@@ -64,3 +64,7 @@ def test_mono16k():
         assert m.ndim == 1 and m.dtype == np.float32
         assert abs(len(m) - 16000) <= 2
         assert abs(float(m[len(m) // 2]) - 0.5) < 0.01
+def test_confere_decimal_reais():
+    ouvidas = [("noventa", 0.0), ("e", 0.2), ("sete", 0.4), ("reais", 0.6)]
+    assert confere(["R$", "97,00."], ouvidas, {}) == []
+    assert confere(["R$", "97,00."], [("noventa", 0.0), ("reais", 0.6)], {}) == ["97,00."]

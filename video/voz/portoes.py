@@ -1,70 +1,40 @@
-"""Portoes de qualidade da voz: texto, entonacao, ritmo e audio. Tempos das palavras vem do ElevenLabs."""
-import re, sys
+"""Portoes da voz: texto, alinhamento e pico de audio. Entonacao e ritmo nao tem portao (decisao de 18/12)."""
+import re, subprocess, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "transcricao"))
-from transcricao import ouve, confere, normaliza
-
-ABERTA = {"quanto", "quando", "como", "onde", "qual", "quem", "quais", "quantos", "quantas"}
+from transcricao import ouve, confere
 
 
-def frases(texto):
-    return [f for f in re.split(r"(?<=[.?!])\s+", texto.strip()) if f]
+def _pico_normalizado(caminho, sr):
+    """Pico (dBFS) apos ffmpeg loudnorm -16 LUFS, como a etapa de saida grava."""
+    p = subprocess.run(["ffmpeg", "-v", "error", "-i", str(caminho), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+                        "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True)
+    x = np.frombuffer(p.stdout, np.float32)
+    return float(20 * np.log10(max(np.abs(x).max(), 1e-9))) if len(x) else -120.0
 
 
-def tipo_frase(frase):
-    if not frase.rstrip().endswith("?"):
-        return "afirma"
-    p = [normaliza(w) for w in frase.split()[:4]]
-    if ABERTA & set(p) or "porque" in p[:1] or p[:2] in (["por", "que"], ["o", "que"]):
-        return "aberta"
-    return "sim_nao"
-
-
-def tom_fim(a, sr, ini, fim):
-    """Inclinacao do F0 (semitons/s) no trecho [ini, fim]; None com menos de 5 quadros com voz."""
-    import librosa
-    seg = np.asarray(a[int(ini * sr):int(fim * sr)], dtype=np.float32)
-    if len(seg) < 2048:
-        return None
-    f0, ok, _ = librosa.pyin(seg, fmin=60, fmax=400, sr=sr, frame_length=2048)
-    t = librosa.times_like(f0, sr=sr)[ok & ~np.isnan(f0)]
-    f = f0[ok & ~np.isnan(f0)]
-    if len(f) < 5:
-        return None
-    return float(np.polyfit(t, 12 * np.log2(f / f[0]), 1)[0])
-
-
-def _tom_ok(tipo, tom, lim):
-    if tom is None:
-        return True
-    return tom > lim["sim_nao_min"] if tipo == "sim_nao" else tom <= lim[f"{tipo}_max"]
+def _n_palavras(texto, pronuncia):
+    for de, para in pronuncia.items():
+        texto = re.sub(rf"(?<!\w){re.escape(de)}(?!\w)", lambda m: para, texto, flags=re.I)
+    return len(texto.split())
 
 
 def avalia(versao, texto, perfil, limites):
+    """{passou, erros_texto, pico_db (apos loudnorm), pico_bruto_db, motivo}. Clipping = pico bruto acima do limite."""
     import librosa
     a, sr = librosa.load(str(versao["mp3"]), sr=None, mono=True)
-    pico = float(20 * np.log10(max(np.abs(a).max(), 1e-9)))
+    rel = {"passou": False, "erros_texto": [], "pico_db": None,
+           "pico_bruto_db": float(20 * np.log10(max(np.abs(a).max(), 1e-9))), "motivo": ""}
+    esperado = _n_palavras(texto, perfil["pronuncia"])
+    if len(versao["palavras"]) != esperado:
+        rel["motivo"] = f"alinhamento: esperado {esperado} palavras, veio {len(versao['palavras'])}"
+        return rel
+    rel["pico_db"] = _pico_normalizado(versao["mp3"], sr)
     _, ouvidas = ouve(a, sr)
-    erros = confere(texto.split(), ouvidas, perfil["pronuncia"])
-    pal, i, saida = versao["palavras"], 0, []
-    for fr in frases(texto):
-        env = fr
-        for de, para in perfil["pronuncia"].items():
-            env = re.sub(rf"(?<!\w){re.escape(de)}(?!\w)", para, env, flags=re.I)
-        w = pal[i:i + len(env.split())]
-        i += len(w)
-        tipo, motivo = tipo_frase(fr), []
-        tom = tom_fim(a, sr, w[-1][1], w[-1][2]) if w else None
-        if not _tom_ok(tipo, tom, limites):
-            motivo.append("tom")
-        ritmo = None
-        if len(w) >= 3:  # frase curta demais para medir ritmo
-            ritmo = len(w) / (w[-1][2] - w[0][1])
-            if not limites["ritmo_min"] <= ritmo <= limites["ritmo_max"]:
-                motivo.append("ritmo")
-        if any(b[1] - x[2] > limites["pausa_max"] for x, b in zip(w, w[1:])):
-            motivo.append("pausa")
-        saida.append({"frase": fr, "tipo": tipo, "tom": tom, "ritmo": ritmo, "ok": not motivo, "motivo": ",".join(motivo)})
-    return {"passou": not erros and pico <= limites["pico_db_max"] and all(f["ok"] for f in saida),
-            "frases": saida, "erros_texto": erros, "pico_db": pico}
+    rel["erros_texto"] = confere(texto.split(), ouvidas, perfil["pronuncia"])
+    lim = limites["pico_db_max"]
+    motivos = (["texto"] if rel["erros_texto"] else []) + (["pico"] if max(rel["pico_bruto_db"], rel["pico_db"]) > lim else [])
+    rel["motivo"] = ",".join(motivos)
+    rel["passou"] = not motivos
+    return rel
