@@ -4,9 +4,9 @@
 
 ## Decidir
 - [x] Projeto de teste: Urbanify
-- [x] Quem aparece: avatar (tendência; o Gustavo não quer gravar). Falta escolher o avatar e o custo
-- [ ] Voz: Will em todos? Áudio exportado à mão ou ElevenLabs conectado
-- [ ] Gasto: só código e telas reais, ou um limite por vídeo para imagem de IA
+- [x] Quem aparece: avatar. Qual avatar e o custo são de cada projeto, fora da fábrica (18/12/2026)
+- [x] Voz: Will (ElevenLabs API, `video/voz/`) em todos os modelos, menos o Rosto, que usa outra voz para casar com o rosto
+- [x] Gasto: sem imagem de IA por padrão; o Claude desenha. Teto de uso só quando o vídeo exigir, caso a caso
 - [ ] Referências de carrossel: 2 ou 3 inteiros
 
 ## Fazer
@@ -25,23 +25,23 @@
 ### 2. Base comum de vídeo
 - [ ] Legenda refeita pelas referências
 - [x] Som: só narração, sem música nem efeitos (decisão de 18/12/2026, `video/som/README.md`)
-- [ ] Raea instalado no Windows
+- [x] Raea instalado no Windows
 
 ### 3. Modelos (roteiro > cenas paradas > trecho de 10 s > ajuste > skill)
 - [x] Low-poly
-- [ ] Tipografia e recorte: Tipográfico (movimento na terceira versão; falta aprovar movimento e som e renderizar no Raea), Colagem simples, Colagem animada
-- [ ] 3D: Maquete, Isométrico, Render 3D
-- [ ] Com rosto: Tela dividida, Explicador, Estúdio, Documentário, Editorial
-- [ ] Ilustração plana: Viagem, Chapado
-- [ ] Linha: Linha, Metrô
-- [ ] Colagem ilustrada
-- [ ] Antes e depois por etapas
+- [x] Tipografia e recorte: Tipográfico, Colagem simples, Colagem animada
+- [x] 3D: Maquete, Isométrico (Render 3D descartado em 18/12/2026)
+- [x] Com rosto: Tela dividida, Explicador, Estúdio, Documentário, Editorial
+- [x] Ilustração plana: Viagem, Chapado
+- Linha e Metrô: descartados
+- [x] Colagem ilustrada
+- Antes e depois: é tipo de conteúdo, não modelo de vídeo
 
 ### 4. Carrossel
 - [ ] 2 ou 3 modelos e capa de Reel
 
 ### 5. Publicação
-- [ ] Postiz no WSL, app da Meta, conta conectada
+- [ ] Postiz no WSL. App da Meta: reaproveitar o do Civitasly (o marketing do Civitasly já usa) e conectar as outras contas
 - [ ] Um Reel de teste e um carrossel de ponta a ponta
 
 ## Depois

@@ -1,6 +1,6 @@
 # De onde continuar
 
-Estado em 17/12/2026. Leia este arquivo inteiro antes de agir.
+Estado em 18/12/2026. Leia este arquivo inteiro antes de agir.
 
 ## O objetivo
 
@@ -19,17 +19,14 @@ Um sistema genérico de conteúdo com IA (roteiro, vídeo, carrossel e publicaç
 
 ## Onde parou
 
-No primeiro modelo, o **Tipográfico**, com o vídeo "Tem um buraco nesta frase" (`video/tipografico/buraco-na-frase/LEIA.md`). As telas paradas foram aprovadas. O movimento e o som, não. A terceira versão ainda não foi avaliada.
+Em 18/12/2026: voz pronta (`video/voz/`), som fechado (só narração) e modelos prontos (Low-poly, Tipográfico, Colagens, Ilustração plana, Maquete, Isométrico, Rosto).
 
 ## Próximos passos, em ordem
 
-1. Instalar o Raea.
-2. Renderizar a v3 no Raea e comparar com `previa-v3.mp4`.
-3. Ouvir do Gustavo o que incomoda na v3 e ajustar uma cena por vez.
-4. Som: só a narração (`video/som/README.md`).
-5. Aprovado, transformar o Tipográfico em skill.
-6. Seguir: Colagem simples e animada; Chapado e Viagem; Linha e Metrô; Antes e depois; Maquete, Isométrico e Render 3D; Colagem; os modelos com rosto por último.
-7. Carrossel e capa de Reel; Postiz no WSL, app da Meta e um Reel de teste de ponta a ponta.
+1. Legenda refeita pelas referências (`video/legenda/`).
+2. Carrossel: 2 ou 3 referências inteiras, 2 ou 3 modelos e capa de Reel.
+3. Postiz no WSL, reaproveitando o app da Meta do Civitasly.
+4. Um Reel e um carrossel feitos só com as skills, publicados pelo Postiz.
 
 A lista completa está em `referencias/pendencias.md`.
 
