@@ -19,8 +19,9 @@ Data: 18/12/2026. Branch: `claude/video-3d-87f73f`.
 ## Próximos passos
 1. Feito 18/12: trecho de 10 s de "risco no asfalto" pela lógica (`exemplos/risco-no-asfalto/filme.js`); Gustavo aprovou a lógica.
 2. Feito 18/12: `SKILL.md` rascunhado; regra 7 aceita a ação cobrindo a peça-herói por um instante.
-3. Próximo: vídeo inteiro de "risco no asfalto" com voz (Will no ElevenLabs gasta crédito: pedir OK).
-4. Depois: Isométrico e Render 3D pelo mesmo método (réplica curta, depois TEMPLATE de lógica). Render 3D precisa de OK para baixar addons.
+3. Feito 18/12: `SKILL.md` fechado, com a dependência do low-poly; README lista a skill.
+4. Estacionado 18/12 (Gustavo): voz e vídeo inteiro ficam para depois; Render 3D não será feito.
+5. Feito 18/12: Isométrico com lógica aprovada e `SKILL.md` próprio.
 
 ## Propostas para arquivos compartilhados (não editados)
 - `video/low-poly/motor/mundo.js`: criar uma opção para desligar a vinheta e o brilho do `quadro()`. A Maquete usa fundo chapado e claro. Hoje a Maquete tem um `quadro()` próprio.

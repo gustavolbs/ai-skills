@@ -13,6 +13,8 @@ Leia antes de montar:
 - `exemplos/pizzaria/filme.js`: um trecho de 11 s montado por essa lógica. Copie a estrutura, não o conteúdo nem as cores.
 - `MEDIDAS.md` e `REFERENCIA.md`: medidas da referência, só como amostra.
 
+Depende de `video/maquete` (motor e `scripts/render.py`) e de `video/low-poly` (motor `mundo.js`). Instale as três skills juntas.
+
 ## Quando usar
 
 O roteiro precisa ter **números**: pelo menos um que sobe (pessoas, pedidos, reais, cidades). Sem número, use outro layout (Maquete, por exemplo).
@@ -24,7 +26,7 @@ O roteiro precisa ter **números**: pelo menos um que sobe (pessoas, pedidos, re
    - Paleta do mundo: tons suaves tirados da marca do projeto. Cada tipo de objeto tem sua cor.
    - Cor de destaque: a cor mais forte da marca. Ela marca só dado e foco.
    - Procure os tokens da marca no repo do projeto (ex.: Urbanify em `packages/tokens/src/theme.ts`).
-3. **Voz antes da imagem:** a voz gasta crédito, então peça OK antes. Os tempos de cada palavra vêm do alinhamento do ElevenLabs ou de `video/transcricao` (`alinha`). Sem voz, estime os tempos e avise.
+3. **Tempos da fala:** com voz pronta, os tempos de cada palavra vêm do alinhamento do ElevenLabs ou de `video/transcricao` (`alinha`). Sem voz, estime os tempos (cerca de 2,5 palavras por segundo) e avise. Gerar voz gasta crédito: só com OK do Gustavo.
 4. **Escreva `<pasta>/filme.js`** com `function filme(MQ)`, que devolve `t => S`:
    - `S.cena`: tabuleiro, ponto focal, objetos e cartões, montados uma vez fora do `t => ...`;
    - `S.cam`: `{p, a, f}`. Lente `f` 9, câmera a cerca de 200 de distância, mira abaixo do centro para o tabuleiro ficar na faixa de cima;

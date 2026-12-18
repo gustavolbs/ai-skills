@@ -13,11 +13,13 @@ Leia antes de montar:
 - `exemplos/risco-no-asfalto/filme.js`: um trecho de 10 s montado por essa lógica. Copie a estrutura, não o conteúdo.
 - `replica/NOTAS.md`: medidas da referência, só como amostra.
 
+Depende de `video/low-poly` (o motor `motor/mundo.js` e as peças). Instale as duas skills juntas.
+
 ## Passo a passo
 
 1. **Roteiro:** receba-o pronto. Marque as falas, a ação de cada fala e as 2 ou 3 palavras-chave.
 2. **Variáveis:** escolha lugar, hora, entorno, peça-herói e protagonista. Escreva-as no topo do `filme.js`.
-3. **Voz antes da imagem:** a voz preferida é Will, no ElevenLabs, e ela gasta crédito, então peça OK antes. Os tempos de cada palavra vêm do alinhamento do ElevenLabs ou de `video/transcricao` (`alinha`). Sem voz, estime os tempos e avise.
+3. **Tempos da fala:** com voz pronta, os tempos de cada palavra vêm do alinhamento do ElevenLabs ou de `video/transcricao` (`alinha`). Sem voz, estime os tempos (cerca de 2,5 palavras por segundo) e avise. Gerar voz gasta crédito: só com OK do Gustavo. A voz preferida é Will.
 4. **Escreva `<pasta>/filme.js`** com `function filme(MQ)`, que devolve `t => S`:
    - `S.cena`: a cena Three.js, montada uma vez fora do `t => ...`;
    - `S.cam`: `{p, a, f}`, com as chaves da câmera em Catmull-Rom, para ela nunca parar;
