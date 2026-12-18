@@ -12,7 +12,7 @@ Uma página de documento que vira sozinha até chegar a uma prova: a moldura da 
 
 ## Como a amostra está montada
 
-A amostra tem 4 folhas em 5 s, em laço. Cada folha tem um papel no argumento:
+A ordem das folhas vem do roteiro (`gestao-de-conteudo`), não deste layout. A tabela mostra como a amostra montou um roteiro que traz uma afirmação e um número verdadeiro. A amostra tem 4 folhas em 5 s, em laço:
 
 | Folha | Papel | Na amostra | Ênfase dominante |
 |---|---|---|---|
@@ -31,8 +31,8 @@ A ponte termina em aberto (dois-pontos) e corta. A resposta só aparece na folha
 ## Elementos obrigatórios (além dos da Colagem)
 
 1. **Moldura fixa de documento.** Uma camada que não muda entre folhas: legenda de série ou assunto e um contador de página. O contador sobe 1 a cada folha.
-2. **Afirmação antes da prova.** Uma folha promete; outra folha prova depois. A promessa nunca fica sem prova no mesmo vídeo.
-3. **Ponte em aberto.** A folha antes da prova termina sem resposta (dois-pontos, "chega a", "soma"). A resposta é a primeira coisa da folha seguinte.
+2. **Uma folha de prova para o número do roteiro.** Quando o roteiro traz uma afirmação e um número verdadeiro, o número ganha uma folha própria, depois da frase que ele confirma.
+3. **A folha antes da prova fica em aberto.** Ela termina sem resposta (dois-pontos, "chega a", "soma"). A resposta é a primeira coisa da folha da prova.
 4. **Número que conta.** Na folha da prova, o número sobe de zero até o valor e freia forte no fim. A unidade fica parada.
 5. **Objeto vivo.** Em pelo menos uma folha, o recorte se move devagar durante a leitura.
 6. **Troca por interferência.** A troca é um tremor curto do conteúdo sobre a moldura parada, com corte seco. Nada desliza, dissolve ou dá zoom.
@@ -71,7 +71,7 @@ Todas as variáveis da Colagem, mais estas:
 
 - Vertical 9:16, 1080 × 1920, 24 ou 30 qps.
 - Motion de texto, sem fala: 5 a 12 s, 3 a 6 folhas, em laço.
-- Ordem mínima: afirmação → ponte → prova. Anúncio antes, opcional.
+- A sequência de folhas segue o roteiro. O layout só pede que a folha em aberto venha logo antes da prova.
 
 ## Como não repetir a amostra
 
@@ -83,7 +83,7 @@ Antes de produzir, escreva a escolha de cada variável e o motivo, tirado do rot
 ## Como conferir um vídeo novo
 
 1. Os obrigatórios da Colagem e os 6 desta variante estão lá?
-2. Cada folha cumpre um papel (anúncio, afirmação, ponte, prova)?
+2. O número tem folha própria, logo depois de uma folha em aberto?
 3. O número é verdadeiro e está no roteiro? Se é exemplo, o aviso aparece?
 4. A ponte termina em aberto e a prova responde a ela?
 5. A moldura fica parada e nítida em todas as trocas?
