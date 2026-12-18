@@ -179,6 +179,6 @@ Removida: o Gustavo decidiu não ter regras de entonação nem de ritmo ("deixa 
 
 ### Task 7: Rodada de teste com o Gustavo (sessão principal)
 
-- [ ] **Step 1:** rodar `voz.py` nos 3 roteiros do Civitasly e no `urbanify-uma-lampada.md`.
-- [ ] **Step 2:** mandar ao Gustavo, por roteiro, a versão escolhida e uma reprovada (se houver), com 1 linha do relatório. Nunca dizer que soa bem. Entonação e ritmo: só o ouvido dele; ajuste por projeto via pronúncias no perfil.
-- [ ] **Step 4:** pronto quando o Gustavo aprovar as vozes. Atualizar `video/som/README.md` (seção Voz) para apontar para `video/voz/`. Commit e push.
+- [x] **Step 1:** (trocado em 18/12 por um trecho de 138 caracteres, a pedido do Gustavo, para gastar pouco) rodar `voz.py` nos 3 roteiros do Civitasly e no `urbanify-uma-lampada.md`.
+- [x] **Step 2:** mandar ao Gustavo, por roteiro, a versão escolhida e uma reprovada (se houver), com 1 linha do relatório. Nunca dizer que soa bem. Entonação e ritmo: só o ouvido dele; ajuste por projeto via pronúncias no perfil.
+- [x] **Step 4:** (Gustavo aprovou a v1 em 18/12) pronto quando o Gustavo aprovar as vozes. Atualizar `video/som/README.md` (seção Voz) para apontar para `video/voz/`. Commit e push.

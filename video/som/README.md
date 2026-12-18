@@ -62,14 +62,8 @@ Ele **não traz biblioteca de sons**. Monte uma com Openverse (CC0), [Freesound 
 7. **Mostre ao Gustavo 2 ou 3 opções dos sons principais antes de fechar o vídeo.** Nunca diga que o som está bom sem ele ouvir.
 
 ## Voz (narração)
-
-Regras definidas em 18/12/2026, depois de várias vozes reprovadas:
-
-1. Gere a voz no site do ElevenLabs, não pela API. A mesma voz e os mesmos ajustes soaram diferentes pela API.
-   - Voz: Will, "Deep, Smooth and Affectionate" (`CstacWqMhJQlnfLPxRG4`).
-   - Modelo: Eleven v4 (v3 também passa). Estabilidade 0.5, similaridade 0.75, estilo 0, velocidade 0.9.
-   - Texto puro. Não acrescente tags, pausas nem `<break>`.
-2. Baixe o MP3 e tire o tempo de cada palavra com `POST /v1/forced-alignment` (arquivo + texto do roteiro).
-   A chave fica em `ELEVENLABS_API_KEY` (veja `ELEVENLABS_ENV_FILE`) e precisa da permissão "Forced Alignment".
-3. A animação se adapta à fala. A fala nunca muda para caber na animação.
-4. `voz_elevenlabs.py` continua útil para rascunho e para a fala-guia, com `--site` (mesmos ajustes do site).
+A voz sai de `video/voz/` (veja `video/voz/README.md`). Não gere voz à mão nem pelo site.
+- Comando: `video/voz/voz.py <roteiro.md> <saida> --perfil <projeto>`. Devolve `voz.mp3` (-16 LUFS), `palavras.json` e `relatorio.json`.
+- Voz Will (`CstacWqMhJQlnfLPxRG4`), Eleven v4, estabilidade 0.5, similaridade 0.75, estilo 0, sem velocidade, texto puro. A API soou igual ao site no teste cego de 18/12/2026.
+- A animação se adapta à fala. A fala nunca muda para caber na animação.
+- Teste gasta pouco: use trecho curto (até ~200 caracteres). Volume grande só em produção.
