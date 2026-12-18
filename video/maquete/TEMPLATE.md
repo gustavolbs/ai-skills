@@ -43,7 +43,7 @@ A ideia vira um mundo em miniatura. A câmera passeia por ele num plano só, do 
 4. **O selo nomeia o que está na tela.** Ele aparece junto com a coisa que nomeia e some quando a câmera sai dela.
 5. **Cor tem função.** Cada função de selo tem uma cor (por exemplo: nome, número, pergunta) e a cor se repete no vídeo todo.
 6. **Contraste em dois níveis.** Peça-herói e selos destacam; fundo e entorno ficam mais calmos.
-7. **Nada cobre o essencial.** Selo e legenda nunca cobrem o protagonista nem a peça-herói.
+7. **Nada cobre o essencial.** Selo e legenda nunca cobrem o protagonista nem a peça-herói. Só a própria ação pode cobrir a peça-herói, por um instante (um carro que passa por cima). Prédio e árvore no caminho da câmera saem da cena.
 8. **O entorno só dá contexto.** Ele diz onde a cena está e não disputa atenção com a peça-herói.
 
 ## Formato fixo
