@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Colagem: o cliente que sumiu (cenas paradas)</title>
+<style>
+@font-face{font-family:Grito;src:url(../fontes/Anton-Regular.ttf)}
+@font-face{font-family:Sussurro;src:url(../fontes/InstrumentSerif-Italic.ttf)}
+@font-face{font-family:Mono;src:url(../fontes/IBMPlexMono-Medium.ttf)}
+:root{--papel:#ece6d9;--verde:#007a52;--tinta:#1c1c1a}
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+.cena{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;display:none}
+.cena.on{display:block}
+.papel{background:var(--papel);color:var(--tinta)}
+.verde{background:var(--verde);color:var(--tinta)}
+/* grão do papel */
+.cena::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .9 0'/></filter><rect width='400' height='400' filter='url(%23n)'/></svg>")}
+/* moldura fixa: grid de terços e cantoneiras */
+.grid{position:absolute;inset:0}
+.grid i{position:absolute;background:currentColor;opacity:.07}
+.verde .grid i{background:#fff;opacity:.14}
+.grid .v{top:0;bottom:0;width:2px}.grid .h{left:0;right:0;height:2px}
+.canto{position:absolute;width:40px;height:40px;border-color:var(--tinta);border-style:solid;border-width:0;opacity:.75}
+.c1{left:64px;top:232px;border-left-width:3px;border-top-width:3px}
+.c2{right:64px;top:232px;border-right-width:3px;border-top-width:3px}
+.c3{left:64px;top:1560px;border-left-width:3px;border-bottom-width:3px}
+.c4{right:64px;top:1560px;border-right-width:3px;border-bottom-width:3px}
+/* tipografia em duas vozes */
+.bloco{position:absolute;left:92px;right:92px}
+.s{font-family:Sussurro;font-size:92px;line-height:1;letter-spacing:-.5px}
+.g{font-family:Grito;font-size:214px;line-height:.92;text-transform:uppercase;letter-spacing:1px}
+.dest{color:var(--verde)}
+.verde .dest{color:var(--papel)}
+.carimbo{position:absolute;font-family:Mono;font-size:30px;letter-spacing:7px;text-transform:uppercase;
+  border:4px solid currentColor;padding:10px 18px 8px;transform:rotate(-4deg);white-space:nowrap}
+.disco{position:absolute;border-radius:50%;background:var(--verde)}
+.recorte{position:absolute;filter:contrast(1.08)}
+.tarja{position:absolute;background:var(--papel)}
+.tarja .g{position:absolute;left:34px;top:18px}
+.tarja .g span{display:inline-block}
+</style></head>
+<body>
+
+<!-- 1: o gancho -->
+<section class="cena papel" id="c1">
+  <div class="disco" style="left:150px;top:330px;width:640px;height:640px"></div>
+  <img class="recorte" src="recortes/fone.png" style="left:150px;top:300px;width:700px">
+  <div class="bloco" style="top:1090px">
+    <div class="s">prometeu responder,</div>
+    <div class="g" style="margin-top:14px">e <span class="dest">sumiu.</span></div>
+  </div>
+</section>
+
+<!-- 2: a mensagem de sempre -->
+<section class="cena verde" id="c2">
+  <div class="bloco" style="top:520px">
+    <div class="g">e aí,<br>conseguiu<br><span class="dest">pensar?</span></div>
+  </div>
+  <div class="carimbo" style="left:420px;top:1268px;color:var(--tinta)">visto · sem resposta</div>
+</section>
+
+<!-- 3: o porquê -->
+<section class="cena papel" id="c3">
+  <div class="bloco" style="top:420px">
+    <div class="s">o problema é que ela só cobra uma</div>
+    <div class="g" style="margin-top:20px"><span class="dest">decisão.</span></div>
+  </div>
+  <img class="recorte" src="recortes/dedo.png" style="left:-40px;top:860px;width:620px;transform:rotate(-14deg)">
+  <div class="carimbo" style="left:110px;top:1330px;color:var(--verde)">quem tem dúvida não responde</div>
+</section>
+
+<!-- 4: o detalhe -->
+<section class="cena verde" id="c4">
+  <img class="recorte" src="recortes/dedo.png" style="left:-60px;top:990px;width:600px;transform:rotate(-10deg)">
+  <div class="bloco" style="top:560px">
+    <div class="s">não cobre. volte a um</div>
+  </div>
+  <div class="tarja" style="left:92px;top:690px;width:820px;height:236px">
+    <div class="g"><span>d</span><span style="transform:translateY(6px) rotate(1deg)">e</span><span style="transform:translateY(-4px)">t</span><span style="transform:translateY(3px) rotate(-1.5deg)">a</span><span>l</span><span style="transform:translateY(-5px) rotate(1deg)">h</span><span style="transform:translateY(4px)">e</span></div>
+  </div>
+</section>
+
+<!-- 5: a mesa cabe -->
+<section class="cena papel" id="c5">
+  <div class="bloco" style="top:420px">
+    <div class="s">medi a sala, e a sua mesa</div>
+    <div class="g" style="font-size:330px;margin-top:10px"><span class="dest">cabe.</span></div>
+  </div>
+  <div class="disco" style="left:250px;top:900px;width:620px;height:620px"></div>
+  <img class="recorte" src="recortes/mesa.png" style="left:140px;top:1000px;width:840px">
+  <div class="carimbo" style="left:600px;top:840px;color:var(--tinta);background:var(--papel)">1,80 m × 0,90 m</div>
+</section>
+
+<!-- 6: a virada -->
+<section class="cena verde" id="c6">
+  <div class="bloco" style="top:360px">
+    <div class="s">só que são</div>
+    <div class="g" style="font-size:520px;line-height:.86;margin-top:40px">20</div>
+    <div class="g"><span class="dest">clientes</span></div>
+    <div class="s" style="margin-top:22px">ao mesmo tempo.</div>
+  </div>
+</section>
+
+<script>
+const n=(location.hash||'#1').slice(1);
+document.querySelectorAll('.cena').forEach(c=>{
+  c.insertAdjacentHTML('afterbegin','<div class="grid"><i class="v" style="left:360px"></i><i class="v" style="left:720px"></i><i class="h" style="top:640px"></i><i class="h" style="top:1280px"></i></div><b class="canto c1"></b><b class="canto c2"></b><b class="canto c3"></b><b class="canto c4"></b>');
+});
+document.getElementById('c'+n).classList.add('on');
+document.querySelectorAll('img').forEach(i=>i.onerror=()=>{i.replaceWith(Object.assign(document.createElement('div'),{style:i.style.cssText+';height:300px;border:4px dashed currentColor;opacity:.4',className:'recorte'}))});
+</script>
+</body></html>
