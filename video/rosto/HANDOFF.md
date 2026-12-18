@@ -15,13 +15,14 @@
   - Comparador: `tela-dividida/replica/compara.py` (variáveis `CORTE` e `REFEITOS`).
 
 ## Onde parou
-A lógica dos 5 modelos está pronta e aguarda a revisão do Gustavo. Nenhum vídeo com conteúdo nosso foi feito ainda.
+- Trecho de 10 s da Tela dividida com "O cliente que sumiu" (`tela-dividida/trecho-civitasly/`): ritmo aprovado pelo Gustavo em 18/12, com voz Kokoro de teste.
+- `SKILL.md` rascunhado; aguarda o OK do Gustavo.
+- Os outros 4 modelos têm lógica, mas nenhum trecho nosso.
 
 ## Próximos passos
-1. Gustavo revisa `CONCEITOS.md` e os 5 `TEMPLATE.md`.
-2. Escolher um roteiro Civitasly (skill `gestao-de-conteudo`) e o modelo pela tabela do `CONCEITOS.md`.
-3. Montar um trecho de 10 s pela lógica, com fotos Openverse CC0 ou Pexels, e mostrar ao Gustavo.
-4. Com o trecho aprovado, rascunhar `video/rosto/SKILL.md`.
+1. Gustavo aprova o `SKILL.md`.
+2. Ligar a skill: `ln -s <checkout principal>/video/rosto ~/.claude_personal_home/skills/rosto` (depois do merge na main).
+3. Opcional: um trecho de outro modelo para testar o SKILL.
 
 ## Pendências do Gustavo
 - Openverse: clicar no link de verificação enviado ao e-mail `+openverse`. Credencial em `~/.config/openverse/registro.json`.
