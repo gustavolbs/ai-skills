@@ -1,6 +1,6 @@
 # Réplica da referência (estudo interno)
 
-Nunca publique e nunca mande para fora. Serve só para medir a montagem; o resultado está em `../TEMPLATE.md`.
+Nunca publique e nunca mande para fora. Serve só para medir a montagem; a lógica está em `../TEMPLATE.md` e os números em `../MEDIDAS.md`.
 
 ## Arquivos
 

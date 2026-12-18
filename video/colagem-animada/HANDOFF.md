@@ -6,7 +6,8 @@
 
 - Réplica no Raea em `replica/` (v1 a v5). Média v5: 28,85 dB PSNR, 0,948 SSIM. Não está igual.
 - Transição medida: glitch por fatias horizontais (desfoque, brilho x1,036, um quadro repetido).
-- `TEMPLATE.md`: camadas, paleta, fontes, curvas, linha do tempo, parâmetros e seção Conceito.
+- `TEMPLATE.md`: a lógica (papéis das folhas, obrigatórios, variáveis, regras, formato, checagem). Variante da Colagem unificada.
+- `MEDIDAS.md`: números da amostra, só como exemplo.
 
 ## Onde parou
 
@@ -16,7 +17,7 @@ Réplica parada em v5 de propósito. Esperando o Gustavo ler o `TEMPLATE.md`.
 
 1. Gustavo lê os dois TEMPLATE.md (31 e 32).
 2. Encaixar o roteiro do Civitasly no modelo 31 ou 32. O 32 pede um número verdadeiro do roteiro aprovado.
-3. Juntar 31 com o modelo 23 da sessão `claude/video-colagem-fa5ab7` (mesmo vídeo).
+3. A sessão de colagem pode juntar esta variante ao `video/colagem/TEMPLATE.md`. O 31 já aponta para lá.
 
 ## Riscos
 
