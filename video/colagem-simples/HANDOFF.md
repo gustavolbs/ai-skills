@@ -1,6 +1,17 @@
 # Colagem simples (31) e Colagem animada (32): handoff
 
-18/12/2026. Branch `claude/video-tipografia-f8beeb`. Parado no portão das cenas paradas.
+18/12/2026. Branch `claude/video-tipografia-f8beeb`.
+
+## Método novo (18/12, Gustavo)
+
+Primeiro réplica pixel a pixel do template, depois desmontar, só então trocar o conteúdo. Cenas paradas e trecho de 10 s ficaram parados.
+
+- Réplica do 31 no Raea: `replica/` (código, scripts, métricas). v15: 34,28 dB PSNR, 0,974 SSIM na média dos 120 quadros. Piores: arquivo 101 (25,9 dB) e 114–120 (~28 dB). Evolução em `replica/progresso.txt`.
+- Montagem desmontada: `TEMPLATE.md` (camadas, paleta, fontes, curvas, linha do tempo, parâmetros).
+- Pasta de estudo fora do git: `C:\Users\gusta\raea-teste\colagem\` (recortes da referência e Consolas; nunca no repo).
+- Próximo: réplica do 32 (`colagem-animada.mp4`) pelo mesmo loop; depois encaixar o roteiro do Civitasly no template do 31.
+
+## Antes do método novo
 
 ## Feito
 
