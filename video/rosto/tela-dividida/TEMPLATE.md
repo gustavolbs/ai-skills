@@ -75,6 +75,7 @@ Antes de produzir, escreva a escolha de cada variável e o motivo, tirado do rot
 3. Alguma informação aparece em dois canais ao mesmo tempo (regra 4)?
 4. Alguma prova dura mais de 1,5 s fora da abertura?
 5. Algum texto no quarto de baixo ou encostado na direita?
+6. O ritmo foi julgado com voz? Sem voz, corte de 1 s parece corrido. Sem fala gravada, use a Kokoro (`trecho-civitasly/voz.py`) só para conferir.
 
 ## Por que funciona
 
