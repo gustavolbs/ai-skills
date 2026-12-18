@@ -85,7 +85,7 @@ function Sign({ u }: { u: number }) {
     <rect x={0} y={197} width={177} height={76} rx={4} fill={C.forest} />
     <rect x={3.5} y={200.5} width={170} height={69} rx={2.5} fill="none" stroke={C.cream} strokeWidth={1.2} />
     <text x={88.5} y={222} textAnchor="middle" fontFamily={FONT} fontWeight={600} fontSize={9} letterSpacing={1.4} fill={C.cream}>PRÓXIMA SAÍDA</text>
-    <text x={88.5} y={253} textAnchor="middle" fontFamily={FONT} fontWeight={600} fontSize={30} letterSpacing={-0.6} fill={C.cream}>JANTAR</text>
+    <text x={88.5} y={253} textAnchor="middle" fontFamily={FONT} fontWeight={600} fontSize={30} letterSpacing={-0.2} fill={C.cream} stroke={C.cream} strokeWidth={1.2} strokeLinejoin="round">JANTAR</text>
     <path d="M148 263 H159.5 M155.5 259.5 L159.5 263 L155.5 266.5" fill="none" stroke={C.cream} strokeWidth={1.6} />
   </g>);
 }
@@ -108,12 +108,12 @@ function Sidewalk({ u }: { u: number }) {
   const posts = [];
   for (let k = -1; k < 6; k++) posts.push(off + k * 64);
   return (<g>
-    <rect x={0} y={426.6} width={288} height={86} fill={C.slate} />
-    <rect x={0} y={426.6} width={288} height={2.2} fill={C.cream} />
-    <rect x={0} y={452} width={288} height={1.2} fill={C.forest} />
+    <rect x={0} y={426.6} width={288} height={86} fill={C.cream} />
+    <rect x={0} y={426.6} width={288} height={2.2} fill={C.ink} />
+    <rect x={0} y={452} width={288} height={1.2} fill={C.sage} />
     {posts.map((x, k) => (<g key={k}>
       <rect x={x - 3} y={438} width={6} height={36} rx={3} fill={C.ink} />
-      <rect x={x - 3} y={444} width={6} height={3} fill={C.cream} />
+      <rect x={x - 3} y={444} width={6} height={3} fill={C.gold} />
     </g>))}
   </g>);
 }
@@ -132,7 +132,7 @@ function Wheel({ cx, cy, a }: { cx: number; cy: number; a: number }) {
 // Patrícia at the wheel: hair tied back, sending the audio.
 function Patricia({ x, y }: { x: number; y: number }) {
   return (<g>
-    <rect x={x - 7} y={y + 7} width={14} height={9} rx={4} fill={C.forest} />
+    <rect x={x - 7} y={y + 7} width={14} height={9} rx={4} fill={C.ink} />
     <circle cx={x - 7.5} cy={y + 1} r={4} fill={C.ink} />
     <circle cx={x} cy={y} r={6.8} fill={C.skin} stroke={C.ink} strokeWidth={1} />
     <path d={`M${x - 7} ${y} a7 7 0 0 1 14 -1 q-6 -3 -14 1 z`} fill={C.ink} />
@@ -142,13 +142,13 @@ function Patricia({ x, y }: { x: number; y: number }) {
 // Audio waves leaving the windshield while she talks; they stop when the car stops.
 function Waves({ S }: { S: number }) {
   if (S >= 130) return null;
-  return (<g fill="none" stroke={C.cream} strokeWidth={1.4} strokeLinecap="round">
+  return (<g fill="none" stroke={C.ink} strokeWidth={1.4} strokeLinecap="round">
     {[0, 1, 2].map((k) => {
       const r = 4 + k * 3.6;
       const o = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin((S - k * 3) * 0.55));
       const a = 0.7;
       return <path key={k} opacity={o}
-        d={`M${188 + r * Math.cos(-a)} ${338 + r * Math.sin(-a)} A${r} ${r} 0 0 1 ${188 + r * Math.cos(a)} ${338 + r * Math.sin(a)}`} />;
+        d={`M${166 + r * Math.cos(-a)} ${340 + r * Math.sin(-a)} A${r} ${r} 0 0 1 ${166 + r * Math.cos(a)} ${340 + r * Math.sin(a)}`} />;
     })}
   </g>);
 }
@@ -164,24 +164,24 @@ function Car({ S, f }: { S: number; f: number }) {
   const tilt = TILT[Math.min(f, TILT.length - 1)];
   return (<g transform={`translate(0 ${bob})`}>
     <g transform={`rotate(${tilt} 125 375)`}>
-      <rect x={104} y={316} width={46} height={13} rx={1.5} fill={C.cream} stroke={C.ink} strokeWidth={1} />
-      <text x={127} y={325.6} textAnchor="middle" fontFamily={FONT} fontWeight={600} fontSize={7.4} letterSpacing={0.6} fill={C.forest}>ALUGADO</text>
-      <rect x={112} y={329} width={2} height={4} fill={C.ink} />
-      <rect x={140} y={329} width={2} height={4} fill={C.ink} />
-      <path d="M40 390 L40 373 Q40 362 51 360 L72 357 L96 335 Q101 331 109 331 L157 331 Q165 331 170 336 L189 356 L199 359 Q207 362 207 373 L207 392 Q207 398 201 398 L46 398 Q40 398 40 392 Z"
+      <rect x={78} y={314} width={46} height={13} rx={1.5} fill={C.cream} stroke={C.ink} strokeWidth={1} />
+      <text x={101} y={323.6} textAnchor="middle" fontFamily={FONT} fontWeight={600} fontSize={7.4} letterSpacing={0.6} fill={C.forest}>ALUGADO</text>
+      <rect x={86} y={327} width={2} height={4} fill={C.ink} />
+      <rect x={114} y={327} width={2} height={4} fill={C.ink} />
+      <path d="M40 392 L40 362 Q40 356 43 351 L53 334 Q56 329 63 329 L136 329 Q143 329 148 334 L170 356 L198 359 Q207 361 207 372 L207 392 Q207 398 201 398 L46 398 Q40 398 40 392 Z"
         fill={C.gold} stroke={C.ink} strokeWidth={1.5} strokeLinejoin="round" />
-      <path d="M101 338 L128 338 L128 355 L82 355 Z" fill={C.sage} stroke={C.ink} strokeWidth={1.3} strokeLinejoin="round" />
-      <clipPath id="fw"><path d="M133 338 L163 338 L180 355 L133 355 Z" /></clipPath>
-      <path d="M133 338 L163 338 L180 355 L133 355 Z" fill={C.sage} />
-      <g clipPath="url(#fw)"><Patricia x={153} y={347} /></g>
-      <path d="M133 338 L163 338 L180 355 L133 355 Z" fill="none" stroke={C.ink} strokeWidth={1.3} strokeLinejoin="round" />
-      <line x1={130.5} y1={338} x2={130.5} y2={392} stroke={C.ink} strokeWidth={1.1} />
-      <rect x={150} y={364} width={9} height={2.2} rx={1} fill={C.ink} />
-      <rect x={40} y={374} width={167} height={4.5} fill={C.forest} />
+      <path d="M60 336 L97 336 L97 355 L51 355 Z" fill={C.cream} stroke={C.ink} strokeWidth={1.3} strokeLinejoin="round" />
+      <clipPath id="fw"><path d="M102 336 L137 336 Q140 336 143 339 L159 355 L102 355 Z" /></clipPath>
+      <path d="M102 336 L137 336 Q140 336 143 339 L159 355 L102 355 Z" fill={C.cream} />
+      <g clipPath="url(#fw)"><Patricia x={126} y={346} /></g>
+      <path d="M102 336 L137 336 Q140 336 143 339 L159 355 L102 355 Z" fill="none" stroke={C.ink} strokeWidth={1.3} strokeLinejoin="round" />
+      <line x1={99.5} y1={336} x2={99.5} y2={392} stroke={C.ink} strokeWidth={1.1} />
+      <rect x={118} y={364} width={9} height={2.2} rx={1} fill={C.ink} />
+      <rect x={40} y={374} width={167} height={4.5} fill={C.ink} />
       <circle cx={76} cy={400} r={15.5} fill={C.night} />
       <circle cx={171} cy={400} r={15.5} fill={C.night} />
       <circle cx={202} cy={367} r={3} fill={C.cream} stroke={C.ink} strokeWidth={1} />
-      <rect x={40} y={363} width={3.5} height={6} fill={C.forest} />
+      <rect x={40} y={362} width={3.5} height={7} fill={C.ink} />
     </g>
     <Wheel cx={76} cy={400} a={wa} />
     <Wheel cx={171} cy={400} a={wa} />
@@ -228,7 +228,7 @@ function Title({ S }: { S: number }) {
     const offs = L.words.map((_, j) => (1 - outCubic((S - (4 + 3.3 * (L.first + j))) / 8)) * L.size * 0.85);
     return (<g key={li} opacity={1 - e} transform={`translate(0 ${-3 * e})`}>
       <clipPath id={`m${li}`}><rect x={0} y={L.y - L.size} width={288} height={L.size + 1} /></clipPath>
-      <text x={18} y={L.y} clipPath={`url(#m${li})`} fontFamily={FONT} fontWeight={600} fontSize={L.size} letterSpacing={-L.size * 0.03} fill={L.fill}>
+      <text x={18} y={L.y} clipPath={`url(#m${li})`} fontFamily={FONT} fontWeight={600} fontSize={L.size} letterSpacing={-L.size * 0.03} fill={L.fill} stroke={L.fill} strokeWidth={L.size * 0.045} strokeLinejoin="round">
         {L.words.map((w, j) => (
           <tspan key={j} dy={offs[j] - (j ? offs[j - 1] : 0)}>{j < L.words.length - 1 ? `${w} ` : w}</tspan>))}
       </text>
@@ -241,7 +241,7 @@ function Stamp({ S }: { S: number }) {
   const p = outCubic((S - 145) / 4);
   const sc = 1.23 - 0.23 * p;
   return (<g transform={`translate(19 160) rotate(-2.5) scale(${sc}) translate(-19 -160)`}>
-    <text x={19} y={160} fontFamily={FONT} fontWeight={600} fontSize={46} letterSpacing={-1.8} fill={C.ink}>CONTADO.</text>
+    <text x={19} y={160} fontFamily={FONT} fontWeight={600} fontSize={46} letterSpacing={-1.8} fill={C.ink} stroke={C.ink} strokeWidth={2} strokeLinejoin="round">CONTADO.</text>
   </g>);
 }
 

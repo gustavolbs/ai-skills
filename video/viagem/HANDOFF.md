@@ -45,3 +45,4 @@ Diagnóstico (do Claude, a confirmar):
 - Paleta da marca: papel, dourado, floresta, tinta. Fonte DM Sans 600 (único peso local).
 - Riscos: dourado sobre papel tem contraste baixo (~2:1) na linha 2; DM Sans 600 é mais leve que a grotesca pesada da amostra.
 - Render: `civitasly/roda.sh <tag>`; mp4 em `civitasly/saida/` (fora do git).
+- 12:45 c2 (pedido do Gustavo: carro parecia ao contrário, fonte fraca, verde demais): carro vira hatch com traseira reta à esquerda e para-brisa inclinado à direita; título, placa e carimbo engrossados com contorno da mesma cor (DM Sans 600 é o único peso local); calçada creme, janelas creme, faixa do carro em tinta.
