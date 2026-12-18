@@ -37,3 +37,11 @@ Diagnóstico (do Claude, a confirmar):
 - Gustavo: entender a estrutura e fixar a lógica, não clonar. `TEMPLATE.md` = obrigatórios, variáveis, regras, formato, ritmo em fração do tempo, encaixe do roteiro, checagem. `MEDIDAS.md` = números da amostra, só como exemplo.
 - Sem réplica pixel a pixel: tempos medidos por diferença entre quadros (cena, tela, legenda).
 - Próximo: Gustavo aprovar a lógica; depois encaixar um roteiro do Civitasly e a tela real do app.
+
+## 18/12, 12:50: encaixe Civitasly h1 (aguarda Gustavo)
+- `civitasly/chapado.tsx`: roteiro "A boa notícia da Patrícia", parte do assistente. 5 s, ritmo do TEMPLATE.
+- Fora: bairro ao entardecer, prédios tinta e ardósia; só a janela-alvo é dourada. Marca escondida: a lua é o "C" do monograma (apps/web/app/icon.svg).
+- Mergulho f10 a f26 (curva log), o interior já está desenhado dentro da janela, sem corte.
+- Dentro: parede dourada, Patrícia manda o áudio pelo celular; tela-herói = "Novo aluguel" do app (campos reais de `option-rows.ts`: Inquilino, Imóvel, Aluguel, Endereço do boleto; botão "Cadastrar aluguel"; cores de `lib/theme.ts`), dados fictícios. Esqueleto → 4 peças → textos → anel fecha no botão → tela treme → corte escuro.
+- Legenda: 5 frases curtas, palavra a palavra, palavra-chave em dourado.
+- Riscos: a tela é redesenhada a partir do código do app (deedscope d5ff2c7ce), não é print. Mesa em ardósia pode parecer verde demais. Largura da legenda é estimada por letra.
