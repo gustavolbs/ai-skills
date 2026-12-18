@@ -27,6 +27,14 @@ Você não é um despachante que inicia sessões e some: você é o **gestor** d
 - "Termine/conclua o X" = **todos** os tickets abertos do X (ache pelo nome do épico, do projeto ou por texto, nos projetos Jira e repos que existirem). Sem teto: a lane solta o próximo ticket quando o anterior fecha. Ordem na lane: label `wave-*` crescente, depois chave. Ticket em Grooming sem label `decisao` também entra (refine pelo épico e pela pesquisa). Cada ticket: `getJiraIssue` (view evidence) para descrição, critérios de aceite e links.
 - Só pare para perguntar se o escopo for ambíguo a ponto de mudar de projeto. Ticket vago: pesquise (épico, repo, internet) e siga.
 
+## 1b. Dúvidas de todos os tickets, numa rodada só (antes de soltar os filhos)
+Filho que para no meio para perguntar custa caro: a lane inteira espera. Tire as dúvidas antes, de todos juntos.
+1. Depois de ler os tickets (seção 1) e antes de iniciar qualquer um, uma sessão de leitura em **Opus** lê todos os briefs, critérios, épicos e o código vizinho, e lista só o que o ticket e o épico **não respondem** e muda o resultado: regra de negócio, papel, fluxo, escopo, decisão de UI sem design aprovado. O que o repo ou a pesquisa responde, ela resolve sozinha e anota.
+2. Junte tudo e pergunte ao Gustavo **uma vez**, com `AskUserQuestion` (2 a 4 opções por pergunta, a recomendada primeiro, até 4 perguntas por chamada; passou disso, faça as chamadas seguidas na mesma rodada). Pergunta repetida em vários tickets vira uma só.
+3. Grave as respostas em cada brief, na seção "Decisões do Gustavo". Ticket sem dúvida **inicia na hora**, sem esperar a rodada. Ticket com dúvida espera só a resposta dele.
+4. Dúvida nova no meio (`<KEY> blocked` com pergunta): não pergunte uma a uma. Junte as que chegaram no mesmo ciclo e faça uma única rodada; o filho segue no que é independente enquanto espera.
+5. Decisão que muda o contrato de uma fundação (seção 2a) para os dependentes e volta ao passo 2.
+
 ## 2. Lanes
 - Lane = épico (`parent`), usada para agrupar e relatar. A ordem de execução vem do grafo (seção 2b): ticket sem dependência não espera a lane. Lanes diferentes e tickets independentes rodam todos ao mesmo tempo: **não há teto de lanes nem de sessões**. O limite é a máquina: os passos pesados do portão (lint, build, e2e) entram numa fila global, então as sessões esperam a vez sem derrubar o WSL.
 - Ticket de design system (`ui-tokens`, `packages/ui`) vai numa lane própria que roda primeiro; as outras que dependem dele esperam.
@@ -57,6 +65,7 @@ Regras:
 - Ciclo no grafo: pare, mostre o ciclo ao Gustavo em uma linha.
 - `lane0` e fundação continuam antes de tudo do repo. Ticket de design system idem.
 - Sem teto de paralelismo. O freio é a fila de passos pesados do portão.
+- Cache de build: o turbo (2.x) já **compartilha o cache entre worktrees do mesmo repo** quando o `turbo.json` não define `cacheDir` (verificado no Urbanify: worktree sem `.turbo/cache` próprio acusa `HIT` do cache do checkout principal; o Civitasly usa turbo em build, lint e typecheck). Nunca defina `cacheDir` no `turbo.json`: isso desliga o compartilhamento. Cuidado conhecido: saída com caminho absoluto de outro worktree; se um build restaurado do cache apontar para o checkout errado, rode o passo com `--force`.
 
 ## 3. Iniciar um ticket (faça para todo ticket pronto do grafo, de uma vez)
 1. `ssh win 'bash ~/.claude_personal_home/hooks/fila-wt.sh <repo> <KEY> <slug> [<branch do predecessor>[,<outra base>...]]'`. A última linha é o caminho do worktree (slot de porta e banco por worktree é automático).
@@ -169,4 +178,4 @@ O Gustavo autorizou (15/12) o caminho até produção **sem aprovador humano**, 
 Responda em até 8 linhas: feitos, bloqueados, "precisam de você" (decisões, aprovação de produção), PR e URL do preview, resultado do QA, estado de stg e prod, o que não foi testado, o PDF da seção 6c (já enviado com `SendUserFile`), **um** próximo passo. `pm.sh log change`. PushNotification de uma frase.
 
 ## Nunca
-dois merges ao mesmo tempo na integração rolante, push de `integration/<id>` com `deploy.enabled: false`, tratar o smoke rápido como selo, Esperar a revisão de código para soltar o próximo ticket ou os dependentes (só a da fundação é síncrona), iniciar dependentes antes da fundação selada, push de branch de ticket, `--force`, `--admin`, pular o QA, pular o stg, subir para prod sem stg verde, push com `deploy.enabled: false`, burlar a trava de qualquer ambiente, rodar migration de produção fora do workflow, afrouxar `done.json`, apagar worktree com mudança não commitada, "Concluído" antes do smoke de produção verde, encerrar a sprint sem o PDF da seção 6c. Push, PR, merge e deploy só no fluxo das seções 6 e 7.
+dois merges ao mesmo tempo na integração rolante, push de `integration/<id>` com `deploy.enabled: false`, tratar o smoke rápido como selo, definir `cacheDir` no turbo.json, perguntar dúvida de ticket uma a uma em vez de uma rodada só (seção 1b), Esperar a revisão de código para soltar o próximo ticket ou os dependentes (só a da fundação é síncrona), iniciar dependentes antes da fundação selada, push de branch de ticket, `--force`, `--admin`, pular o QA, pular o stg, subir para prod sem stg verde, push com `deploy.enabled: false`, burlar a trava de qualquer ambiente, rodar migration de produção fora do workflow, afrouxar `done.json`, apagar worktree com mudança não commitada, "Concluído" antes do smoke de produção verde, encerrar a sprint sem o PDF da seção 6c. Push, PR, merge e deploy só no fluxo das seções 6 e 7.
