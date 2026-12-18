@@ -63,10 +63,14 @@ def test_le_fala_tabela_fala():
     assert t.endswith("Qual é o poste apagado do seu caminho?") and "|" not in t
 
 
-def test_le_fala_tabela_texto_na_tela():
-    t = gera.le_fala(EX / "urbanify-buraco-na-frase.md")
-    assert t.startswith("Tem um ⬤ no meio desta frase.\n\n")
-    assert t.endswith("Há quanto tempo você desvia do mesmo buraco?")
+def test_le_fala_tabela_rosto_conta():
+    t = gera.le_fala(EX / "urbanify-pizzaria.md")
+    assert t.startswith("Essa pizzaria pagou para tapar os buracos da rua.\n\n") and "|" not in t
+
+
+def test_le_fala_sem_narracao_levanta():
+    with pytest.raises(ValueError):
+        gera.le_fala(EX / "urbanify-buraco-na-frase.md")
 
 
 @pytest.mark.parametrize("linha", ["Oi [risos] tudo bem", 'Oi <break time="1s"/> tudo'])

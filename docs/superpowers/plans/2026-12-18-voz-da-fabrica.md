@@ -147,7 +147,8 @@
 
 ### Task 7: Rodada de teste com o Gustavo (sessão principal)
 
-- [ ] **Step 1:** rodar `voz.py` nos 3 roteiros do Civitasly e no `urbanify-buraco-na-frase.md`.
+- [ ] **Step 1:** rodar `voz.py` nos 3 roteiros do Civitasly e no `urbanify-uma-lampada.md`.
+- Buraco has no narration; its Will takes are still used by calibration (Task 5) from `video/tipografico/buraco-na-frase/will/vozes/`.
 - [ ] **Step 2:** mandar ao Gustavo, por roteiro, a versão escolhida e uma reprovada (se houver), com 1 linha do relatório. Nunca dizer que soa bem.
 - [ ] **Step 3:** cada veredito por frase entra em `calibracao.json`; rodar `calibra.py`; ajustar `limites.json` até zerar discordâncias.
 - [ ] **Step 4:** pronto quando a escolha dos portões bater com o ouvido do Gustavo nos 4 roteiros e ele aprovar as vozes. Atualizar `video/som/README.md` (seção Voz) para apontar para `video/voz/`. Commit e push.

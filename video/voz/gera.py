@@ -12,7 +12,7 @@ def _celulas(l):
 
 
 def _tabela(linhas):
-    """Celulas da coluna Fala (ou Texto na tela), na ordem das linhas, sem as vazias."""
+    """Celulas da coluna Fala ou Rosto conta, na ordem das linhas, sem as vazias."""
     col, falas = None, []
     for l in linhas:
         if not l.lstrip().startswith("|"):
@@ -20,7 +20,7 @@ def _tabela(linhas):
             continue
         c = _celulas(l)
         if col is None:
-            alvo = [i for i, x in enumerate(c) if x.lower() in ("fala", "texto na tela")]
+            alvo = [i for i, x in enumerate(c) if x.lower() in ("fala", "rosto conta")]
             col = alvo[0] if alvo else -1
         elif col >= 0 and col < len(c) and c[col] and not set(c[col]) <= set("-: "):
             falas.append(c[col])
