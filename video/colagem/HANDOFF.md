@@ -25,7 +25,7 @@ Não está igual. O piso do próprio codec é ~41–48 dB (trecho B vazio).
 
 ## Onde parou
 
-Réplica em 29,8 dB. Esperando o Gustavo ver o lado a lado e os números.
+Réplica parada em 29,8 dB (Gustavo 18/12: entender a estrutura e extrair conceitos, não clonar). `TEMPLATE.md` escrito, com a seção Conceito. Esperando o Gustavo ler.
 
 ## Próximos passos
 
@@ -33,8 +33,8 @@ Réplica em 29,8 dB. Esperando o Gustavo ver o lado a lado e os números.
 2. Itálico (parece, é, conheça): mesmo ajuste por letra.
 3. Cena C: busto e "conheça" (linhas 160–207 dos quadros 116–119).
 4. Entrada do carimbo (q73) e marcas de canto um pouco claras no creme.
-5. Com a réplica igual: `TEMPLATE.md` (camadas, tempos, curvas, fontes, cores, parâmetros).
-6. Depois: trocar pelo roteiro do Civitasly "O cliente que sumiu" (`cliente-sumiu/`).
+5. Feito: `TEMPLATE.md`.
+6. Próximo: trocar pelo roteiro do Civitasly "O cliente que sumiu" (`cliente-sumiu/`).
 
 ## Como rodar
 
