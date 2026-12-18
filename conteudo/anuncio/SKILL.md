@@ -34,6 +34,8 @@ Leia a ficha do projeto em `conteudo/gestao-de-conteudo/fichas/<projeto>.md`. Ab
 - o texto exato do botão (exemplo: "Baixar o Civitasly");
 - a oferta concreta que a página confirma: preço, plano, "1º mês", teste.
 
+Confirme que a função mostrada está no ar hoje (changelog ou app do projeto). Se a ficha proíbe uma palavra perto do tema (exemplo: "grátis" perto de aluguel), a ficha vence a página: a oferta fica fora. Dado que falta na ficha (página, avatar, gravações): pergunte uma vez ao Gustavo e anote na ficha.
+
 Sem oferta confirmada na página, o anúncio fecha no botão e no benefício. Nunca invente desconto, prazo ou preço. Sem acesso à página, marque botão e oferta como "a confirmar" no storyboard.
 
 ### 2. Pesquisa
@@ -50,7 +52,8 @@ Escreva 3 a 5 ângulos. Cada um tem uma linha: **quem** (o público chamado no g
 
 Use a `gestao-de-conteudo` com o objetivo **Anúncio** e as regras de `objetivos.md`. Além delas:
 
-- **Abertura:** chama o público ou faz a pergunta que ele responde "sim" em 1 segundo ("Ei, corretor.", "Ainda redige tudo do zero?"). No anúncio, esta regra vence a do revisor sobre pergunta na abertura. Continua valendo: a primeira frase não cita o produto. Abertura já aprovada pelo Gustavo fica palavra por palavra.
+- **Abertura:** chama o público ou faz a pergunta que ele responde "sim" em 1 segundo ("Ei, corretor.", "Ainda redige tudo do zero?"). No anúncio, esta regra vence a do revisor sobre pergunta na abertura. Continua valendo: a primeira frase não cita o produto. Os exemplos vêm da Biblioteca: use o padrão, nunca a frase de um concorrente palavra por palavra.
+- **Revisor:** "quem é a pessoa" é o público chamado no gancho. A nota História vira: o público se reconhece nos 3 primeiros segundos? Família A segue também "Primeiro envolver" de `objetivos.md`; a família B troca a história pela dor em peças rápidas. Abertura já aprovada pelo Gustavo fica palavra por palavra.
 - **Duração:** conte 2,5 palavras por segundo. Família B, 15 a 25 s (35 a 60 palavras). Família A, 25 a 45 s no primeiro teste. Só passe de 45 s quando a versão curta já vender.
 - **O produto entra até o segundo 6 a 10,** com a ação que o texto diz.
 
@@ -65,7 +68,7 @@ Antes de gastar crédito, mostre:
 1. os quadros-chave dos segundos 0, 2, 6, 10 e do fim, em uma folha só;
 2. os 3 primeiros segundos em movimento, mudos, com o texto na tela.
 
-Faça a amostra com motion, código e imagens que já existem. Se ela pedir imagem ou vídeo gerado por IA pago, peça o OK antes. O gancho precisa funcionar sem som. Nunca diga que a amostra ficou boa: quem aprova é o Gustavo.
+Faça a amostra com motion, código e imagens que já existem. Folha de quadros: `video/chapado/quadros.py`. Sem gravação do app ainda, mostre os planos que existem e marque os outros como "falta gravação". Se ela pedir imagem ou vídeo gerado por IA pago, peça o OK antes. O gancho precisa funcionar sem som. Nunca diga que a amostra ficou boa: quem aprova é o Gustavo.
 
 ### 7. Produção
 

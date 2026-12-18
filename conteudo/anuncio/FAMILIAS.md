@@ -44,10 +44,10 @@ Texto grande e a tela real do produto. Sem pessoa.
 
 **Como fazer com IA:**
 
-- **Motion:** o mesmo motor `.tsx` do `video/chapado`, com componentes novos que saem do storyboard. Não parta de `chapado.tsx` nem de `chapado/civitasly/anuncio*.tsx`: são o layout orgânico e o anúncio reprovado.
+- **Motion:** o mesmo motor `.tsx` do `video/chapado`, com componentes novos que saem do storyboard. Não parta de `chapado.tsx` nem de `chapado/civitasly/anuncio*.tsx`: são o layout orgânico e o anúncio reprovado. Crie os componentes em `video/anuncio/` no primeiro uso.
 - **Tela:** gravação real do app, com zoom no ponto da ação.
 - **Peças da dor:** recorte ou imagem por IA de objetos do dia a dia. Nada que imite a marca de outra empresa.
-- **Voz:** opcional. Sem voz, o texto da tela conta tudo.
+- **Voz:** padrão com narração curta. Sem voz só se o Gustavo pedir; aí o texto da tela conta tudo.
 
 ## O que as duas têm em comum
 
