@@ -11,19 +11,16 @@ Data: 18/12/2026. Branch: `claude/video-3d-87f73f`.
 - `video/maquete/scripts/quadros.sh` gera os PNGs com o chrome-headless-shell do `~/.cache/ms-playwright`. O Playwright de Python não está no WSL.
 
 ## Onde parou
-Portão 3 (cenas paradas): 6 quadros em `video/maquete/exemplos/risco-no-asfalto/quadros/` (k1 a k6 e folha.png) esperam a aprovação do Gustavo.
-
-Falhas conhecidas, a ajustar depois do retorno:
-- k1: o carro domina o quadro; o risco é uma linha reta demais.
-- k3: no corte, o topo dos prédios aparece cortado.
-- k4: o buraco aparece pouco atrás da roda do caminhão.
-- Legendas longas ficam em 3 linhas. No vídeo, a legenda vai entrar palavra por palavra.
-- Falta a cena da prefeitura longe dali (fala 7) e a passagem de dia e noite (fala 6).
+- Método mudou em 18/12: réplica do template antes do conteúdo; depois, Gustavo pediu entender o visual, não clonar.
+- Réplica parou em SSIM 0,744 / PSNR 16,13 dB (quadro 1). Ferramentas e medidas em `replica/` (`NOTAS.md`).
+- `TEMPLATE.md` descreve como montar o visual: palco, peças, peça-herói, luz, câmera, legenda, selos, ritmo e como encaixar o roteiro.
+- As cenas paradas de "risco no asfalto" foram aprovadas, mas são anteriores ao TEMPLATE.
 
 ## Próximos passos
-1. Ajustar as cenas pelo retorno do Gustavo, uma coisa por vez.
-2. Com as cenas aprovadas, fazer um trecho de 10 s (cenas 1 e 2: o risco e a câmera subindo).
-3. Só depois do trecho aprovado, rascunhar `video/maquete/SKILL.md`.
+1. Gustavo lê o `TEMPLATE.md`.
+2. Refazer "risco no asfalto" seguindo o TEMPLATE e fazer o trecho de 10 s (fato `maquete-10s`).
+3. Só depois, rascunhar `video/maquete/SKILL.md`.
+4. Depois: Isométrico e Render 3D pelo mesmo método (Render 3D precisa de OK para baixar addons).
 
 ## Propostas para arquivos compartilhados (não editados)
 - `video/low-poly/motor/mundo.js`: criar uma opção para desligar a vinheta e o brilho do `quadro()`. A Maquete usa fundo chapado e claro. Hoje a Maquete tem um `quadro()` próprio.
