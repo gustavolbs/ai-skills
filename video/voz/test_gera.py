@@ -1,4 +1,4 @@
-import json, urllib.error
+import io, json, urllib.error, urllib.request
 from pathlib import Path
 import pytest
 import gera
@@ -55,3 +55,72 @@ def test_erro_api_nao_grava(tmp_path, monkeypatch):
     with pytest.raises(urllib.error.HTTPError):
         gera.gera("texto", gera.le_perfil("civitasly"), 1, tmp_path)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_le_fala_tabela_fala():
+    t = gera.le_fala(EX / "urbanify-uma-lampada.md")
+    assert t.startswith("Esta é a mesma rua, no mesmo horário. De um lado para o outro, trocaram uma lâmpada.\n\n")
+    assert t.endswith("Qual é o poste apagado do seu caminho?") and "|" not in t
+
+
+def test_le_fala_tabela_texto_na_tela():
+    t = gera.le_fala(EX / "urbanify-buraco-na-frase.md")
+    assert t.startswith("Tem um ⬤ no meio desta frase.\n\n")
+    assert t.endswith("Há quanto tempo você desvia do mesmo buraco?")
+
+
+@pytest.mark.parametrize("linha", ["Oi [risos] tudo bem", 'Oi <break time="1s"/> tudo'])
+def test_le_fala_recusa_tags(tmp_path, linha):
+    p = tmp_path / "r.md"
+    p.write_text(f"> {linha}\n")
+    with pytest.raises(ValueError):
+        gera.le_fala(p)
+    p.write_text(f"| Fala | Cena |\n|---|---|\n| {linha} | x |\n")
+    with pytest.raises(ValueError):
+        gera.le_fala(p)
+
+
+def test_cache_mp3_truncado_nao_e_hit(tmp_path, monkeypatch):
+    ch = []
+    monkeypatch.setattr(gera, "_chama", falso_ok(ch))
+    perfil = gera.le_perfil("urbanify")
+    a = gera.gera("oi", perfil, 1, tmp_path)
+    a["mp3"].write_bytes(b"")
+    b = gera.gera("oi", perfil, 1, tmp_path)
+    assert len(ch) == 2 and not b["de_cache"] and b["mp3"].stat().st_size > 0
+
+
+def test_audio_vazio_nao_grava(tmp_path, monkeypatch):
+    def vazio(voz, corpo):
+        return {"audio_base64": "", "alignment": {"characters": [], "character_start_times_seconds": [],
+                "character_end_times_seconds": []}}
+    monkeypatch.setattr(gera, "_chama", vazio)
+    with pytest.raises(RuntimeError):
+        gera.gera("oi", gera.le_perfil("urbanify"), 1, tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_http_erro_mostra_corpo_sem_chave(tmp_path, monkeypatch):
+    envf = tmp_path / "env"
+    envf.write_text("ELEVENLABS_API_KEY=sk-chave-falsa-123\n")
+    monkeypatch.setenv("ELEVENLABS_ENV_FILE", str(envf))
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    corpo = '{"detail":{"status":"quota_exceeded"}}' + "x" * 400
+
+    def urlopen(req, timeout=0):
+        raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {}, io.BytesIO(corpo.encode()))
+    monkeypatch.setattr(gera.urllib.request, "urlopen", urlopen)
+    with pytest.raises(Exception) as e:
+        gera.gera("oi", gera.le_perfil("urbanify"), 1, tmp_path / "c")
+    m = str(e.value)
+    assert "401" in m and "quota_exceeded" in m and "sk-chave-falsa" not in m
+    assert len(m) < 400 and getattr(e.value, "code", None) == 401
+    assert not (tmp_path / "c").exists()
+
+
+def test_pronuncia_sem_caixa_e_pontuacao(tmp_path, monkeypatch):
+    ch = []
+    monkeypatch.setattr(gera, "_chama", falso_ok(ch))
+    perfil = dict(gera.le_perfil("civitasly"), pronuncia={"Civitasly": "Ciivitas-lí", "R$": "reais"})
+    gera.gera("Civitasly, civitasly. CIVITASLY custa R$ 97", perfil, 1, tmp_path)
+    assert ch[0]["text"] == "Ciivitas-lí, Ciivitas-lí. Ciivitas-lí custa reais 97"
