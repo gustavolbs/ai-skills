@@ -128,7 +128,7 @@ function Filme() {
     return (
       <Folha t0={t0} bg={CLARO} tinta={TINTA} n={1}>
         {/* the key drops in, then turns slowly as if in a lock */}
-        <Img src={staticFile("chave-j.png")} style={{ position: "absolute", left: 600, top: 1215 + kf(t, [3, 5, 7, 9, 11], [-420, -150, -40, -8, 0]), width: 360, height: 181, opacity: kf(t, [3, 5], [0, 1]), transformOrigin: "75% 50%", transform: `rotate(${(-14 + Math.max(0, t - 9) * 0.45).toFixed(2)}deg)` }} />
+        <Img src={staticFile("chave.png")} style={{ position: "absolute", left: 600, top: 1215 + kf(t, [3, 5, 7, 9, 11], [-420, -150, -40, -8, 0]), width: 360, height: 181, opacity: kf(t, [3, 5], [0, 1]), transformOrigin: "75% 50%", transform: `rotate(${(-14 + Math.max(0, t - 9) * 0.45).toFixed(2)}deg)` }} />
         <Sussurro t={t} txt="a Patrícia" x={110} base={520} size={120} cor={TINTA} ini={4} />
         <Grito t={t} txt="ALUGOU" x={104} cap={570} size={250} cor={VERDE} ini={9} />
         <Sussurro t={t} txt="um apartamento vazio havia" x={112} base={960} size={62} cor={TINTA} ini={18} passo={1.2} />
@@ -138,8 +138,6 @@ function Filme() {
   if (t <= 100) // 2. afirmação
     return (
       <Folha t0={t0} bg={VERDE} tinta={CLARO} n={2}>
-        {/* the phone rings in bursts while she tells everyone */}
-        <Img src={staticFile("telefone-j.png")} style={{ position: "absolute", left: 640, top: 1150 + kf(t, [56, 58, 60, 62], [300, 60, 10, 0]), width: 320, height: 265, opacity: kf(t, [56, 58], [0, 1]), transform: `rotate(${((t - 56) % 14 < 6 ? 5 * Math.sin((t - 56) * 2.6) : 0).toFixed(2)}deg)` }} />
         <Sussurro t={t} txt="e contou para" x={110} base={470} size={120} cor={CLARO} ini={55} />
         <Grito t={t} txt="TODO" x={100} cap={520} size={300} cor={AMARELO} ini={61} passo={1.2} />
         <Grito t={t} txt="MUNDO." x={100} cap={860} size={300} cor={CLARO} ini={67} />
@@ -149,6 +147,7 @@ function Filme() {
     const traco = Math.min(1, Math.max(0, 1 - Math.pow(2, -0.6 * (t - 124))));
     return (
       <Folha t0={t0} bg={ESCURO} tinta={PAPEL} n={3}>
+        <Img src={staticFile("relogio.png")} style={{ position: "absolute", left: 790, top: 1190, width: 190, height: 205, opacity: kf(t, [102, 106], [0, 1]), transform: `rotate(${((t - 102) * 0.35).toFixed(2)}deg) scale(${kf(t, [102, 108], [0.9, 1]).toFixed(3)})` }} />
         <Sussurro t={t} txt="no fim do dia," x={110} base={470} size={110} cor={PAPEL} ini={103} />
         <Grito t={t} txt="A MESMA" x={104} cap={520} size={220} cor={PAPEL} ini={109} />
         <Grito t={t} txt="HISTÓRIA" x={104} cap={780} size={220} cor={PAPEL} ini={116} />
@@ -165,7 +164,7 @@ function Filme() {
     const xm = kf(t, [163, 164, 165, 166, 168], [520, 190, 55, 12, 0]);
     return (
       <Folha t0={t0} bg={CLARO} tinta={TINTA} n={4}>
-        <Img src={staticFile("computador-j.png")} style={{ position: "absolute", left: 610 + xm, top: 990 - Math.max(0, t - 168) * 0.6, width: 360, height: 394, opacity: kf(t, [163, 165], [0, 1]), transform: `rotate(${(-xm / 20).toFixed(2)}deg)` }} />
+        <Img src={staticFile("computador.png")} style={{ position: "absolute", left: 610 + xm, top: 990 - Math.max(0, t - 168) * 0.6, width: 360, height: 394, opacity: kf(t, [163, 165], [0, 1]), transform: `rotate(${(-xm / 20).toFixed(2)}deg)` }} />
         <div style={{ position: "absolute", left: 100, top: 360 - ANTON_TOP * 520, fontFamily: "Anton", fontSize: 520, lineHeight: 1, color: VERDE, transform: mudou ? "translateY(-30px)" : undefined, filter: mudou ? "blur(8px)" : undefined }}>{v}</div>
         <Grito t={t} txt="VEZES" x={420} cap={635} size={200} cor={TINTA} ini={151} passo={0.6} />
         <Sussurro t={t} txt="o proprietário," x={112} base={930} size={80} cor={TINTA} ini={153} passo={0.8} />
