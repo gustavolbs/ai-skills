@@ -26,11 +26,12 @@ O número 4 vem do roteiro: ela contou ao proprietário, à sócia, ao marido e 
 
 ## Como rodar
 
-1. Recortes (CC0 ou domínio público, `../../colagem-simples/recortes/`, licenças em `LICENCAS.md`): `recorta2.py cor` (chave dourada sobre fundo frio), `recorta2.py escuro` (telefone sobre xadrez falso; limiar 200), `recorta.py` (fundo liso). Saída em `media/`.
+1. Recortes (CC0 ou domínio público, `../../colagem-simples/recortes/`, licenças em `LICENCAS.md`): `recorta2.py cor` (chave dourada sobre fundo frio), `recorta2.py escuro` (telefone sobre xadrez falso; limiar 200), `recorta.py` (fundo liso). Depois, `jornal.py IN OUT LARGURA` (largura = 2 × a da tela) põe a retícula de jornal. Saída em `media/`.
 2. Copie Anton e Instrument Serif (itálica e regular) de `../../colagem-simples/fontes/` para `media/`.
 3. Renderize: `raea render video.tsx --at 0,...,263 -o q/`. Codifique com ffmpeg a 24 qps.
 
 ## Versões
 
 - v1 (18/12): lógica aprovada. O Gustavo apontou: chave antiga irreconhecível, cores fora da paleta do app (laranja), todas as saídas iguais.
-- v2 (18/12): chave moderna, telefone no lugar do relógio, paleta do app, uma saída por folha.
+- v2 (18/12): chave moderna, telefone no lugar do relógio, paleta do app, uma saída por folha. O Gustavo aprovou, mas o P&B tipo jornal do v1 combinava mais.
+- v3 (18/12): os três recortes com retícula de jornal (preto `#1c1c1a` sobre papel `#f4f1ea`).

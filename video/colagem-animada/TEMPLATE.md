@@ -67,7 +67,8 @@ Todas as variáveis da Colagem, mais estas:
 9. **Ritmo apertado.** Folhas de 1 a 2 s. O vídeo fecha em laço: a prova leva de volta ao começo.
 10. **Cores só da marca.** Fundo, tinta e destaque saem dos tokens da marca ou do app. Nenhuma cor de fora (o Civitasly não tem laranja nem terracota).
 11. **Objeto que se reconhece em 1 s.** Recorte de um objeto comum, atual e de frente. Se quem vê não diz o nome do objeto na hora, troque o recorte.
-12. Valem também as regras de relação da Colagem (texto vem do roteiro, uma ênfase por folha, folhas seguidas contrastam, área segura).
+12. **Todos os recortes com o mesmo tratamento.** Foto e ilustração misturadas parecem soltas. Na amostra: retícula de jornal em preto e papel (`exemplo-patricia/jornal.py`).
+13. Valem também as regras de relação da Colagem (texto vem do roteiro, uma ênfase por folha, folhas seguidas contrastam, área segura).
 
 ## Formato
 
