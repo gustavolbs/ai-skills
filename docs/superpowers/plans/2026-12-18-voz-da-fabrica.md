@@ -84,9 +84,9 @@
   - `test_cache`: com a chamada HTTP substituída por um falso, a segunda `gera` igual não chama a API e volta `de_cache=True`.
   - `test_erro_api_nao_grava`: falso que devolve 429 levanta erro e o cache fica vazio.
 - [ ] **Step 2:** rodar; esperado FAIL.
-- [ ] **Step 3:** implementar. Corpo da chamada: `text`, `model_id`, `voice_settings` (ajustes do perfil), `language_code`, `seed`; endpoint `with-timestamps`, `output_format=mp3_44100_128`, cabeçalho `User-Agent`. Pronúncias aplicadas ao texto enviado, não ao roteiro.
-- [ ] **Step 4:** rodar; esperado PASS.
-- [ ] **Step 5:** commit.
+- [x] **Step 3:** implementar. Corpo da chamada: `text`, `model_id`, `voice_settings` (ajustes do perfil), `language_code`, `seed`; endpoint `with-timestamps`, `output_format=mp3_44100_128`, cabeçalho `User-Agent`. Pronúncias aplicadas ao texto enviado, não ao roteiro.
+- [x] **Step 4:** rodar; esperado PASS.
+- [x] **Step 5:** commit.
 
 ### Task 4: Portões (Sonnet)
 
