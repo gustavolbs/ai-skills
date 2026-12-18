@@ -1,0 +1,44 @@
+/* Condensado: geometria medida no original (BrandsDecoded "Maquina", 1080x1350).
+   Cor e fonte vem do marca.css de cada projeto. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; }
+.s { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--escuro); color: var(--texto-escuro); }
+.s.claro { background: var(--claro); color: var(--texto-claro); }
+/* cabecalho: handle, marca, direito */
+.topo { position: absolute; z-index: 5; top: 44px; left: 52px; right: 52px; height: 20px; font: 600 15px/20px var(--f-sans); }
+.topo span:nth-child(2) { position: absolute; left: 675px; }
+.topo span:nth-child(3) { position: absolute; right: 0; }
+.seta { display: none; }
+.pesado { font-family: var(--f-pesado); font-weight: var(--w-pesado); text-transform: uppercase; letter-spacing: var(--ls-pesado); }
+.img { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; object-fit: cover; }
+/* capa: foto no alto, degrade para o escuro, texto embaixo */
+.capa .img { top: 0; bottom: auto; height: 60%; }
+.capa::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, transparent 38%, var(--escuro) 58%); }
+.capa .bloco { position: absolute; z-index: 3; left: 46px; right: 110px; top: 690px; }
+.pilula { display: flex; align-items: center; gap: 14px; height: 40px; font: 500 26px/1 var(--f-sans); }
+.pilula i { width: 30px; height: 30px; border-radius: 50%; background: var(--texto-escuro); opacity: .85; }
+.capa h1 { margin-top: 26px; font-size: 116px; line-height: .94; }
+.capa .sub { margin-top: 34px; font: 400 38px/1.3 var(--f-serif-corpo); }
+/* ponto: titulo leve condensado e texto serif em cima; imagem embaixo */
+.ponto .bloco { position: absolute; left: 52px; right: 52px; top: 210px; }
+.ponto h2 { font: var(--w-leve) 154px/.88 var(--f-leve); text-transform: uppercase; letter-spacing: -.01em; }
+.ponto p { margin-top: 56px; max-width: 900px; font: 400 43px/51px var(--f-serif-corpo); }
+.ponto .img { top: 778px; height: 572px; }
+/* erro: claro, centralizado, titulo pesado no acento */
+.erro .bloco { position: absolute; left: 52px; right: 52px; top: 372px; text-align: center; }
+.erro h2 { font-size: 200px; line-height: .835; color: var(--acento-claro); }
+.erro p { max-width: 820px; margin-left: auto; margin-right: auto; font: 600 36px/48px var(--f-sans); letter-spacing: -.01em; }
+.erro h2 + p { margin-top: 64px; }
+.erro p + p { margin-top: 48px; }
+/* tese: frase serif grande; texto leve condensado */
+.tese .bloco { position: absolute; left: 52px; right: 52px; top: 222px; }
+.tese h2 { max-width: var(--larg-tese, 640px); font: 400 var(--tam-tese, 176px)/1.0 var(--f-serif-tese); letter-spacing: -.01em; }
+.tese h2 em { font-style: normal; color: var(--acento-escuro); }
+.tese p { margin-top: 64px; font: 400 62px/70.5px var(--f-leve); }
+/* cta: titulo pesado no acento; recap em setas numa faixa sobre a imagem */
+.cta .bloco { position: absolute; left: 52px; right: 52px; top: 118px; }
+.cta h2 { font-size: 152px; line-height: 142px; color: var(--acento-claro); }
+.cta .img { top: 576px; height: 774px; }
+.cta ul { position: absolute; z-index: 3; left: 0; right: 0; top: 576px; height: 228px; padding: 26px 46px 0; list-style: none; background: var(--faixa); }
+.cta li { font: 400 44px/54px var(--f-serif-corpo); }
+.cta li::before { content: "\2192  "; }

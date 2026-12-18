@@ -1,0 +1,19 @@
+{
+  "handle": "@brandsdecoded", "marca": "BrandsDecoded", "direito": "© Copyright 2026",
+  "slides": [
+    {"tipo": "capa", "imagem": "media/capa.png", "foco": "50% 0",
+     "titulo": "3 coisas que você precisa entender sobre publicar no Instagram",
+     "sub": "A terceira é o que transforma post em cliente."},
+    {"tipo": "ponto", "titulo": "Pense em quem não te conhece.",
+     "texto": "A maioria cria conteúdo pensando em quem já segue. Só que o Instagram entrega seu post pra gente nova o tempo todo.",
+     "imagem": "media/ponto.png", "foco": "50% 0"},
+    {"tipo": "erro", "titulo": "O erro da maioria",
+     "texto": ["As pessoas publicam pouco, pensam só em quem já segue e não colocam oferta no final. O post até vai bem, mas não gera nada.",
+               "Não gera seguidor novo, não gera lead, não gera caixa. É alcance desperdiçado."]},
+    {"tipo": "tese", "titulo": "Post sem oferta é post incompleto.",
+     "texto": "Você pode ter o melhor conteúdo do mundo, mas se não disser o que a pessoa deve fazer depois, você está deixando dinheiro na mesa."},
+    {"tipo": "cta", "titulo": "Salva esse post pra não esquecer.",
+     "itens": ["Publique mais, cada post é alcance gratuito.", "Pense em quem não te conhece ainda.", "Sempre termine com uma chamada pra ação."],
+     "imagem": "media/cta.png", "foco": "50% 0"}
+  ]
+}

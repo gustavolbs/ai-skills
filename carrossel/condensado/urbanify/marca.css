@@ -1,0 +1,48 @@
+/* Urbanify sobre o Condensado: a estrutura e do modelo; a pele e a do grid atual do @urbanifybr
+   (Urbanify marketing/instagram/pinned.html): Space Grotesk 700 em caixa normal nos titulos, Inter no texto,
+   marinho com brilho azul no alto, menta como destaque no escuro e azul no claro, linha em onda.
+   Regras com "html" vencem as do base.css. */
+@font-face { font-family: "Space Grotesk"; src: url("fontes/space-grotesk-300-700.woff2"); font-weight: 300 700; }
+@font-face { font-family: "Inter"; src: url("fontes/InterVariable.woff2"); font-weight: 100 900; }
+:root {
+  --escuro: #000E2E; --claro: #F6F8FC; --texto-escuro: #FFFFFF; --texto-claro: #0B1220;
+  --acento-escuro: #10FF8D; --acento-claro: #034EFF; --faixa: rgb(246 248 252 / .92);
+  --mudo-escuro: #B9C3DD; --mudo-claro: #5B6680;
+  --f-pesado: "Space Grotesk", sans-serif; --w-pesado: 700; --ls-pesado: -.03em;
+  --f-leve: "Inter", sans-serif; --w-leve: 400;
+  --f-serif-corpo: "Inter", sans-serif; --f-serif-tese: "Space Grotesk", sans-serif; --f-sans: "Inter", sans-serif;
+  --tam-tese: 120px; --larg-tese: 920px; --m: 92px;
+}
+/* fundo escuro com o brilho azul do grid */
+html .s:not(.claro) { background: radial-gradient(1100px 760px at 50% -10%, #0A2A8A 0%, var(--escuro) 62%); }
+/* titulos: Space Grotesk 700 em caixa normal */
+html .s .pesado, html .s.ponto h2, html .s.tese h2 { font-family: var(--f-pesado); font-weight: 700; text-transform: none; letter-spacing: -.03em; }
+html .s.capa h1 { font-size: 96px; line-height: 1.0; }
+html .s.ponto h2 { font-size: 112px; line-height: 1.0; }
+html .s.erro h2 { font-size: 136px; line-height: 1.0; }
+html .s.cta h2 { font-size: 104px; line-height: 1.04; }
+html .s.tese h2 { line-height: 1.02; }
+html .s.tese h2 em { display: block; font-style: normal; color: var(--acento-escuro); }
+/* texto: Inter, cor suave */
+html .s.capa .sub, html .s.ponto p, html .s.tese p { font: 400 38px/1.38 var(--f-sans); color: var(--mudo-escuro); }
+html .s.erro p { font: 400 36px/1.38 var(--f-sans); letter-spacing: 0; color: var(--mudo-claro); }
+html .s.cta li { font: 500 36px/58px var(--f-sans); }
+html .s.cta li::before { color: var(--acento-claro); }
+html .s .bloco p, html .s .bloco h1, html .s .bloco h2 { text-wrap: balance; }
+/* margens da marca */
+html .s .bloco { left: var(--m); right: var(--m); }
+html .s.cta ul { padding: 28px var(--m) 0; }
+html .s.cta .bloco { top: 176px; }
+/* cabecalho: "Urbanify" em menta a esquerda (como o eyebrow dos posts), rotulo a direita; sem handle nem pilula */
+html .s .topo { top: 72px; left: var(--m); right: var(--m); height: 40px; font: 600 22px/40px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--mudo-escuro); }
+html .s .topo span:nth-child(1), html .s .pilula { display: none; }
+html .s .topo span:nth-child(2) { left: 0; font: 600 34px/40px var(--f-pesado); letter-spacing: .02em; text-transform: none; color: var(--acento-escuro); }
+html .s .topo span:nth-child(3) { top: 0; }
+html .s.claro .topo { color: var(--mudo-claro); }
+html .s.claro .topo span:nth-child(2) { color: var(--acento-claro); }
+/* capa: degrade marinho no alto e embaixo da foto */
+html .s.capa::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(to bottom, rgb(0 14 46 / .85), rgb(0 14 46 / 0)); }
+/* linha em onda, assinatura do grid, nos slides escuros sem foto */
+html .s.tese { background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 1350'%3E%3Cpath d='M-40 1080 C 300 990 620 1200 1120 1100' fill='none' stroke='%2310FF8D' stroke-opacity='.55' stroke-width='5'/%3E%3Cpath d='M-40 1120 C 300 1030 620 1240 1120 1140' fill='none' stroke='%23034EFF' stroke-opacity='.7' stroke-width='3'/%3E%3C/svg%3E") no-repeat,
+  radial-gradient(1100px 760px at 50% -10%, #0A2A8A 0%, var(--escuro) 62%); }

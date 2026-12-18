@@ -1,0 +1,53 @@
+/* Civitasly sobre o Condensado: a estrutura e do modelo; a pele e a do grid atual do @civitasly
+   (deedscope marketing/templates/_shared/foto.css): DM Serif Display em caixa normal nos titulos,
+   DM Sans no texto, verde-floresta e creme, dourado no escuro e verde no claro, logo no topo,
+   rotulo em caixa alta e seta redonda. Sem vermelho. Regras com "html" vencem as do base.css. */
+@font-face { font-family: "DM Serif Display"; src: url("fontes/DMSerifDisplay_400Regular.ttf"); }
+@font-face { font-family: "DM Serif Display"; src: url("fontes/DMSerifDisplay_400Italic.woff2"); font-style: italic; }
+@font-face { font-family: "DM Sans"; src: url("fontes/DMSans_400Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "DM Sans"; src: url("fontes/DMSans_500Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "DM Sans"; src: url("fontes/DMSans_600SemiBold.ttf"); font-weight: 600; }
+:root {
+  --escuro: #1f3a2e; --claro: #f3f1ea; --texto-escuro: #f3f1ea; --texto-claro: #171a19;
+  --acento-escuro: #c6a77b; --acento-claro: #1f3a2e; --faixa: rgb(243 241 234 / .9);
+  --mudo-escuro: #c9cfc8; --mudo-claro: #55625c;
+  --f-pesado: "DM Serif Display", serif; --w-pesado: 400; --ls-pesado: -.02em;
+  --f-leve: "DM Sans", sans-serif; --w-leve: 400;
+  --f-serif-corpo: "DM Sans", sans-serif; --f-serif-tese: "DM Serif Display", serif;
+  --f-sans: "DM Sans", sans-serif;
+  --tam-tese: 132px; --larg-tese: 900px; --m: 72px;
+}
+/* titulos: uma voz so, serif em caixa normal */
+html .s .pesado, html .s.ponto h2 { font-family: var(--f-pesado); font-weight: 400; text-transform: none; letter-spacing: -.02em; }
+html .s.capa h1 { font-size: 100px; line-height: 1.0; }
+html .s.ponto h2 { font-size: 120px; line-height: 1.0; }
+html .s.erro h2 { font-size: 150px; line-height: 1.0; }
+html .s.cta h2 { font-size: 112px; line-height: 1.04; }
+html .s.tese h2 em { font-style: italic; }
+/* texto: DM Sans, cor suave */
+html .s.capa .sub, html .s.ponto p { font: 400 40px/1.3 var(--f-sans); color: var(--mudo-escuro); }
+html .s.erro p { font: 400 38px/1.32 var(--f-sans); letter-spacing: 0; color: var(--mudo-claro); }
+html .s.tese p { font: 400 42px/1.3 var(--f-sans); color: var(--mudo-escuro); }
+html .s.cta li { font: 500 38px/58px var(--f-sans); }
+html .s.cta li::before { color: var(--acento-claro); }
+/* margens da marca */
+html .s .bloco { left: var(--m); right: var(--m); }
+html .s.cta ul { padding: 28px var(--m) 0; }
+/* cabecalho: logo a esquerda, rotulo a direita; sem handle nem pilula */
+html .s .topo { top: 64px; left: var(--m); right: var(--m); height: 38px; font: 600 22px/38px var(--f-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--acento-escuro); }
+html .s .topo span:nth-child(1) { display: block; width: 152px; height: 38px; font-size: 0; background: url("fontes/civitasly-wordmark.png") left center / contain no-repeat; }
+html .s .topo span:nth-child(2), html .s .pilula { display: none; }
+html .s.claro .topo { color: var(--acento-claro); }
+html .s.claro .topo span:nth-child(1) { filter: brightness(0); opacity: .9; }
+/* seta redonda no canto, como nos posts */
+html .s .seta { display: grid; place-items: center; position: absolute; z-index: 6; right: var(--m); bottom: 64px; width: 68px; height: 68px; border: 2px solid var(--acento-escuro); border-radius: 50%; color: var(--acento-escuro); font: 500 34px/1 var(--f-sans); font-style: normal; }
+html .s.claro .seta { border-color: var(--acento-claro); color: var(--acento-claro); }
+html .s.ponto .seta { border-color: var(--claro); color: var(--claro); background: rgb(31 58 46 / .55); }
+html .s .topo span:nth-child(3) { top: 0; }
+/* fotos no tom da marca, como no foto.css (warm) */
+html .s .img { filter: saturate(.85) contrast(1.04) brightness(1.02); }
+/* capa: degrade no alto para o cabecalho ler sobre a foto; filete dourado acima do titulo */
+html .s.capa::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(to bottom, rgb(18 36 28 / .8), rgb(18 36 28 / 0)); }
+html .s.capa h1::before { content: ""; display: block; width: 72px; height: 4px; margin-bottom: 30px; background: var(--acento-escuro); }
+html .s .bloco p, html .s .bloco h1, html .s .bloco h2 { text-wrap: balance; }
+html .s.cta .bloco { top: 176px; }

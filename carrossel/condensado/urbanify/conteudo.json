@@ -1,0 +1,45 @@
+{
+ "handle": "@urbanifybr",
+ "marca": "Urbanify",
+ "direito": "Zeladoria",
+ "slides": [
+  {
+   "tipo": "capa",
+   "titulo": "3 motivos para o buraco da sua rua nunca ser consertado",
+   "sub": "O terceiro não é falta de verba.",
+   "imagem": "media/capa.jpg",
+   "foco": "50% 60%"
+  },
+  {
+   "tipo": "ponto",
+   "titulo": "Ninguém registrou.",
+   "texto": "Todo mundo vê o buraco. Quase ninguém registra. Sem registro, ele não entra em nenhuma fila.",
+   "imagem": "media/ponto.jpg",
+   "foco": "50% 55%"
+  },
+  {
+   "tipo": "erro",
+   "titulo": "O erro mais comum",
+   "texto": [
+    "Reclamar no grupo do bairro e esperar que alguém da prefeitura leia.",
+    "A mensagem some em um dia. O buraco fica."
+   ]
+  },
+  {
+   "tipo": "tese",
+   "titulo": "Problema sem registro *não tem prazo.*",
+   "texto": "Com foto e local, o pedido chega à secretaria certa e alguém responde por ele."
+  },
+  {
+   "tipo": "cta",
+   "titulo": "Salva para mostrar no grupo do bairro.",
+   "itens": [
+    "Registre com foto e local.",
+    "Acompanhe o prazo até resolver.",
+    "Avalie quando fechar."
+   ],
+   "imagem": "media/cta.jpg",
+   "foco": "95% 75%"
+  }
+ ]
+}

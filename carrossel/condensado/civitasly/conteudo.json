@@ -1,0 +1,45 @@
+{
+ "handle": "@civitasly",
+ "marca": "Civitasly",
+ "direito": "Retorno de cliente",
+ "slides": [
+  {
+   "tipo": "capa",
+   "imagem": "media/capa.jpg",
+   "foco": "68% 45%",
+   "titulo": "3 coisas que fazem o corretor perder cliente sem perceber",
+   "sub": "A terceira parece detalhe. Não é."
+  },
+  {
+   "tipo": "ponto",
+   "titulo": "Confiar na memória.",
+   "texto": "Você atende, promete ligar depois e segue o dia. Na correria, o retorno some junto com o cliente.",
+   "imagem": "media/ponto.jpg",
+   "foco": "45% 25%"
+  },
+  {
+   "tipo": "erro",
+   "titulo": "O erro da maioria",
+   "texto": [
+    "Responde o lead no mesmo dia e acha que fez a parte dele. Mas não marca quando volta a falar.",
+    "Uma semana depois, o cliente já visitou imóvel com outro corretor."
+   ]
+  },
+  {
+   "tipo": "tese",
+   "titulo": "Lead sem *data de retorno* é lead perdido.",
+   "texto": "Não falta cliente. Falta saber, hoje, com quem você precisa falar e por quê."
+  },
+  {
+   "tipo": "cta",
+   "titulo": "Salva esse post pra não esquecer.",
+   "itens": [
+    "Anote o retorno no lead, não na cabeça.",
+    "Todo lead sai da conversa com uma data.",
+    "Comece o dia pelo que está atrasado."
+   ],
+   "imagem": "media/cta.jpg",
+   "foco": "72% 55%"
+  }
+ ]
+}
