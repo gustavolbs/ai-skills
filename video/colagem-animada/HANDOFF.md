@@ -11,6 +11,9 @@
 
 ## Onde parou
 
+Gustavo aprovou a lógica (18/12, "É isso") com o vídeo de teste da Patrícia (`exemplo-patricia/`, 11 s, mp4 fora do git em `C:\Users\gusta\raea-teste\patricia32\patricia-v1.mp4`).
+
+
 Réplica parada em v5 de propósito. Esperando o Gustavo ler o `TEMPLATE.md`.
 
 ## Próximos passos
