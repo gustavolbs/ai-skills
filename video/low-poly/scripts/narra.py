@@ -3,25 +3,13 @@ Uso: python3 narra.py <pasta> [--audio gravacao.wav]
 Sem --audio gera a voz gratuita. Com --audio usa uma narracao pronta (ElevenLabs, voz humana) e so descobre os tempos.
 roteiro.json: {"voz":6,"vel":1.1,"pronuncia":{"Pix":"Pícs"},"blocos":[{"fala":"...","pausa":0.2}]}"""
 import sys,json,re,unicodedata,difflib,pathlib,numpy as np,soundfile as sf
-sys.path.insert(0,str(pathlib.Path(__file__).parent));from voz import fala,ouve
+sys.path.insert(0,str(pathlib.Path(__file__).parent));sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[2]/'transcricao'))
+from voz import fala
+from transcricao import normaliza as n,NUM,alinha as tempos,ouve,confere
 pasta=pathlib.Path(sys.argv[1]);C=json.load(open(pasta/'roteiro.json'));R=C['blocos'];PR=C.get('pronuncia',{});SR=44100
-n=lambda s:re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode())
-NUM={'dez':'10','cinquenta':'50','quatro':'4','tres':'3','mil':'000','pra':'para','pro':'para','ta':'esta','to':'estou'}
 def dita(s):
     for k,v in PR.items():s=re.sub(r'\b'+re.escape(k)+r'\b',v,s)
     return s
-def tempos(alvo,W,fim):
-    """encaixa as palavras do roteiro nas palavras ouvidas"""
-    x=[n(w) for w in alvo];y=[n(w[0]) for w in W];T=[None]*len(x)
-    for tag,i1,i2,j1,j2 in difflib.SequenceMatcher(None,x,y,False).get_opcodes():
-        if tag=='equal':
-            for d in range(i2-i1):T[i1+d]=W[j1+d][1]
-        elif tag=='replace':
-            a0=W[j1][1];a1=W[j2][1] if j2<len(W) else fim;L=[len(q)+1 for q in x[i1:i2]];c=0
-            for d in range(i2-i1):T[i1+d]=a0+(a1-a0)*c/sum(L);c+=L[d]
-    for d in range(len(T)):
-        if T[d] is None:T[d]=T[d-1]+.12 if d else 0
-    return T
 def salva(a,out):
     sf.write(pasta/'narra.wav',a,SR);json.dump(out,open(pasta/'fala.json','w'),ensure_ascii=False)
     open(pasta/'fala.js','w').write('window.FALA='+json.dumps(out,ensure_ascii=False)+';window.DURVOZ='+str(round(len(a)/SR,3)));print('duracao',round(len(a)/SR,2),'s')
@@ -40,10 +28,10 @@ if '--audio' in sys.argv:
     salva(a,out);sys.exit()
 out=[];A=[np.zeros(int(.15*SR))];t=.15
 for i,b in enumerate(R):
-    alvo=b['fala'].split();x=[n(w) for w in alvo];melhor=None
+    alvo=b['fala'].split();melhor=None
     for tent in range(6):   # gera ate a transcricao bater com o texto
-        a,sr=fala(dita(b['fala']),C.get('voz',6),C.get('vel',1.1)+.01*(tent%3));k=np.nonzero(np.abs(a)>.01)[0];a=a[max(k[0]-300,0):k[-1]+1500];txt,W=ouve(a,sr);z={n(w[0]) for w in W};junto=''.join(n(w[0]) for w in W)
-        erros=[w for w in x if len(w)>2 and w not in z and NUM.get(w,w) not in z and w not in junto]
+        a,sr=fala(dita(b['fala']),C.get('voz',6),C.get('vel',1.1)+.01*(tent%3));k=np.nonzero(np.abs(a)>.01)[0];a=a[max(k[0]-300,0):k[-1]+1500];txt,W=ouve(a,sr)
+        erros=confere(alvo,W,PR)
         if melhor is None or len(erros)<len(melhor[0]):melhor=(erros,a,txt,W)
         if not erros:break
     erros,a,txt,W=melhor;T=tempos(alvo,W,len(a)/SR);out.append(dict(ini=round(t,3),fim=round(t+len(a)/SR,3),pal=[[w,round(t+q,3)] for w,q in zip(alvo,T)]))
