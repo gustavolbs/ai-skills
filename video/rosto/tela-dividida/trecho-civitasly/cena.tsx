@@ -1,6 +1,6 @@
 // Trecho de 10 s: Tela dividida com o roteiro "O cliente que sumiu" (Civitasly), primeiras frases.
 // Lógica: ../TEMPLATE.md. Escolhas e motivos: ESCOLHAS.md. Fotos: LICENCAS.md.
-// 1080x1920, 30 qps, 300 quadros. Sem voz (não há fala gravada deste roteiro): o tempo das frases é estimado.
+// 1080x1920, 30 qps, 310 quadros. Voz: Kokoro pf_dora (voz.py); cortes e legenda seguem tempos.json.
 import { AbsoluteFill, Composition, Img, Video, interpolate, registerRoot, staticFile, useCurrentFrame } from "raea";
 import { loadFont } from "raea/text";
 
@@ -63,7 +63,7 @@ const Nomes = ({ f0 }: { f0: number }) => {
   const f = useCurrentFrame() - f0;
   const nomes = [["AL", "Ana Lima"], ["BC", "Bruno Costa"], ["CM", "Carla Mendes"], ["DR", "Diego Rocha"], ["EP", "Elisa Prado"]];
   const sobe = interpolate(f, [0, 8], [60, 0], c);
-  const acende = interpolate(f, [8, 11], [0, 1], c);
+  const acende = interpolate(f, [12, 15], [0, 1], c); // acende em "nome" (quadro 282)
   return (
     <AbsoluteFill style={{ width: W, height: H, background: FUNDO, overflow: "hidden" }}>
       <div style={{ position: "absolute", left: 110, width: 860, top: 236 + sobe, background: CARTAO, borderRadius: 32, padding: "18px 0", boxShadow: "0 10px 30px rgba(0,0,0,0.08)" }}>
@@ -83,12 +83,12 @@ const Nomes = ({ f0 }: { f0: number }) => {
 
 // legenda sobre a divisa: [início, fim, texto, palavra em destaque]
 const FALA: [number, number, string, string?][] = [
-  [0, 18, "O cliente"], [18, 36, "adorou", "adorou"], [36, 69, "o apartamento"],
-  [69, 87, "prometeu"], [87, 105, "dar uma resposta", "resposta"],
-  // 105-141: "na segunda-feira" fica só na prova (um canal por informação)
-  [141, 180, "e desapareceu", "desapareceu"],
-  [180, 198, "Se você"], [198, 222, "é corretor", "corretor"],
-  [222, 246, "provavelmente"], [246, 264, "já pensou"], [264, 300, "em um nome", "nome"],
+  [6, 26, "O cliente"], [26, 43, "adorou", "adorou"], [43, 69, "o apartamento"],
+  [69, 87, "prometeu"], [87, 117, "dar uma resposta", "resposta"],
+  // 117-147: "na segunda-feira" fica só na prova (um canal por informação)
+  [147, 182, "e desapareceu", "desapareceu"],
+  [182, 199, "Se você"], [199, 227, "é corretor", "corretor"],
+  [227, 253, "provavelmente"], [253, 271, "já pensou"], [271, 310, "em um nome", "nome"],
 ];
 
 const Legenda = () => {
@@ -113,12 +113,12 @@ const Prova = () => {
   return (
     <AbsoluteFill style={{ width: W, height: H, overflow: "hidden", background: FUNDO }}>
       {f < 69 && <Foto src="sala.jpg" w={1920} h={1280} f0={0} f1={69} fx={0.45} />}
-      {f >= 69 && f < 105 && <Foto src="mao.jpg" w={1920} h={1729} f0={69} f1={105} fx={0.4} fy={0.55} />}
-      {f >= 105 && f < 141 && <Segunda f0={105} />}
-      {f >= 141 && f < 180 && <Foto src="vazia.jpg" w={1920} h={1281} f0={141} f1={180} fx={0.35} />}
-      {f >= 180 && f < 222 && <Foto src="chave.jpg" w={1851} h={1095} f0={180} f1={222} fx={0.55} />}
-      {f >= 222 && f < 264 && <Foto src="celular.jpg" w={1920} h={1280} f0={222} f1={264} fx={0.3} />}
-      {f >= 264 && <Nomes f0={264} />}
+      {f >= 69 && f < 119 && <Foto src="mao.jpg" w={1920} h={1729} f0={69} f1={119} fx={0.4} fy={0.55} />}
+      {f >= 119 && f < 147 && <Segunda f0={119} />}
+      {f >= 147 && f < 180 && <Foto src="vazia.jpg" w={1920} h={1281} f0={147} f1={180} fx={0.35} />}
+      {f >= 180 && f < 225 && <Foto src="chave.jpg" w={1851} h={1095} f0={180} f1={225} fx={0.55} />}
+      {f >= 225 && f < 269 && <Foto src="celular.jpg" w={1920} h={1280} f0={225} f1={269} fx={0.3} />}
+      {f >= 269 && <Nomes f0={269} />}
       {f < 69 && <Titulo />}
     </AbsoluteFill>
   );
@@ -132,4 +132,4 @@ const Trecho = () => (
   </AbsoluteFill>
 );
 
-registerRoot(() => <Composition id="trecho" component={Trecho} width={1080} height={1920} fps={30} durationInFrames={300} />);
+registerRoot(() => <Composition id="trecho" component={Trecho} width={1080} height={1920} fps={30} durationInFrames={310} />);
