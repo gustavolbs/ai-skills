@@ -36,4 +36,5 @@ Leitura da diferença (minha, a confirmar com o Gustavo):
 - Réplica v3: PSNR de cima 35,2 dB; painéis refeitos 23,6 dB; trechos copiados do template 41,1 dB (teto do recodificar). Números em `tela-dividida/replica/metricas/`.
 - Render: `C:\Users\gusta\raea-replica\rosto` (template em `media/`, saídas em `out/`). Estudo interno, nunca publicar.
 - Fotos de conteúdo: Openverse CC0 ou Pexels. App Openverse registrado; credencial em `~/.config/openverse/registro.json`; falta o Gustavo clicar no link de verificação. Pexels: falta a chave em `~/.config/pexels/key`.
-- Próximo: decidir se o painel de 23,6 dB basta ou se continuo (fundo com foto escura, borda dos glifos); depois `TEMPLATE.md` e troca de conteúdo.
+- Feito depois: `tela-dividida/TEMPLATE.md` (camadas, paleta, fontes, curvas, linha do tempo, regras e parâmetros). Gustavo escolheu seguir sem afinar mais o painel.
+- Próximo: trocar conteúdo (roteiro Civitasly + fotos Openverse CC0/Pexels) no template.
