@@ -1,0 +1,168 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Colagem logic test: first stretch of the approved script "O poste do seu Jorge" (Urbanify), no sound.
+     Choices and reasons: LEIA.md. Raea (Blitz): keep images static, never move nodes; JS fills containers and sets styles. -->
+<style>
+@font-face{font-family:G;src:url(fontes/Anton-Regular.ttf)}
+@font-face{font-family:M;src:url(fontes/IBMPlexMono-Medium.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+.abs{position:absolute;left:0;top:0}
+.folha{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0}
+.claro{background:#f1ede3}
+.claro .pauta{background:repeating-linear-gradient(0deg,rgba(20,40,75,.07) 0 2px,transparent 2px 64px)}
+.escuro{background:#14284b}
+.borda{position:absolute;left:0;top:-36px;width:1080px;height:36px;background:linear-gradient(0deg,rgba(0,0,0,.28),rgba(0,0,0,0))}
+.pauta{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.fita{position:absolute;width:230px;height:62px;background:rgba(236,226,196,.72)}
+.escuro .fita{background:rgba(236,226,196,.55)}
+.line{position:absolute;white-space:nowrap;line-height:1}
+.line span{display:inline-block}
+.g{font-family:G}.m{font-family:M}
+</style>
+</head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1080" data-height="1920" data-fps="24">
+  <div id="F0" class="folha claro"><div class="pauta"></div>
+    <div class="fita" style="left:-30px;top:70px;transform:rotate(-9deg)"></div>
+    <div class="fita" style="left:880px;top:1380px;transform:rotate(-12deg)"></div>
+    <div id="disco0" class="abs" style="left:500px;top:150px;width:520px;height:520px;border-radius:50%;background:#f5c21b"></div>
+    <img id="rec0" class="abs" src="recortes/fone.png" style="left:530px;top:200px;width:470px">
+    <div id="marca0" class="abs" style="background:#f5c21b"></div>
+    <div id="T0" class="abs"></div>
+  </div>
+  <div id="F1" class="folha escuro"><div class="borda"></div>
+    <div class="fita" style="left:820px;top:40px;transform:rotate(8deg)"></div>
+    <div class="fita" style="left:-40px;top:1400px;transform:rotate(6deg)"></div>
+    <div id="T1" class="abs"></div>
+  </div>
+  <div id="F2" class="folha claro"><div class="borda"></div><div class="pauta"></div>
+    <div class="fita" style="left:60px;top:40px;transform:rotate(4deg)"></div>
+    <div class="fita" style="left:860px;top:1420px;transform:rotate(-5deg)"></div>
+    <div id="T2" class="abs"></div>
+    <img id="rec2" class="abs" src="recortes/dedo.png" style="left:-40px;top:605px;width:560px">
+  </div>
+  <div id="F3" class="folha escuro"><div class="borda"></div>
+    <div class="fita" style="left:-20px;top:60px;transform:rotate(-6deg)"></div>
+    <div class="fita" style="left:850px;top:1380px;transform:rotate(10deg)"></div>
+    <div id="T3" class="abs"></div>
+    <div id="stamp" class="abs g">NÃO ERA COM ELES.</div>
+  </div>
+</div>
+<script>
+const FPS = 24, NAVY = '#14284b', PAPER = '#f1ede3', LAMP = '#f5c21b', INK = '#14284b';
+// one sheet per stretch of speech, words in speech order: [sheet, voice, size (g lines: target width px), x, y, color, text]
+// g = heavy voice (meaning), m = light voice (links). Heavy lines are fitted to a target width.
+const LINES = [
+  [0, 'm', 46, 70, 760, INK, 'seu Jorge passou'],
+  [0, 'g', 600, 70, 830, INK, 'DOIS MESES'],
+  [0, 'm', 46, 70, 1060, INK, 'ligando para o'],
+  [0, 'g', 940, 70, 1130, INK, 'LUGAR ERRADO.'],
+  [1, 'g', 330, 70, 170, PAPER, 'TODA'],
+  [1, 'g', 940, 70, 400, LAMP, 'SEXTA-FEIRA,'],
+  [1, 'm', 46, 76, 700, PAPER, 'ele pegava a'],
+  [1, 'g', 940, 70, 770, PAPER, 'CONTA DE LUZ,'],
+  [1, 'm', 46, 76, 1020, PAPER, 'procurava o telefone'],
+  [1, 'm', 46, 76, 1080, PAPER, 'da companhia'],
+  [2, 'm', 46, 510, 250, INK, 'e reclamava do'],
+  [2, 'g', 470, 500, 320, INK, 'POSTE'],
+  [2, 'g', 470, 500, 560, INK, 'APAGADO'],
+  [2, 'm', 46, 510, 800, INK, 'na frente de casa.'],
+  [3, 'm', 46, 70, 200, PAPER, 'e toda sexta-feira'],
+  [3, 'm', 46, 70, 260, PAPER, 'ouvia que aquela'],
+  [3, 'g', 940, 70, 400, PAPER, 'LÂMPADA'],
+];
+const STAMP_WORDS = ['NÃO', 'ERA', 'COM', 'ELES.'];   // last words of sheet 3: they slam in as the stamp
+
+const $ = id => document.getElementById(id);
+// build lines (words as spans), then fit heavy lines to their target width
+const html = {};
+LINES.forEach(([sh, v, size, x, y, color, text], li) => {
+  const words = text.split(' ').map((w, wi) => `<span id="w${li}_${wi}">${w}</span>`).join(v === 'g' ? '<span>&nbsp;</span>' : ' ');
+  const fs = v === 'g' ? 200 : size;
+  html[sh] = (html[sh] || '') + `<div id="L${li}" class="line ${v}" style="left:${x}px;top:${y}px;font-size:${fs}px;color:${color}">${words}</div>`;
+});
+for (const sh in html) $('T' + sh).innerHTML = html[sh];
+function fitLines() {   // Raea lays out innerHTML content only after a frame: fit inside the frame loop
+LINES.forEach(([sh, v, size], li) => {
+  if (v !== 'g') return;
+  const sp = $('L' + li).querySelectorAll('span');   // line box is not shrink-to-fit in Raea: measure the words
+  const w = sp[sp.length - 1].getBoundingClientRect().right - sp[0].getBoundingClientRect().left;
+  $('L' + li).style.fontSize = (200 * size / w).toFixed(1) + 'px';
+});
+}
+
+// speech timing without audio: a read-aloud pace (~2.7 words/s), pauses at commas and full stops
+const words = [];   // [sheet, element|null, text]
+LINES.forEach(([sh, , , , , , text], li) => text.split(' ').forEach((w, wi) => words.push([sh, $(`w${li}_${wi}`), w])));
+STAMP_WORDS.forEach(w => words.push([3, null, w]));
+const ENTER = 8, EXIT = 0, HOLD = Math.round(0.8 * FPS), LEAD = 5;
+const sheets = [];  // {start, exit} in frames
+let t = 0, cur = -1;
+const start = [];
+for (const [sh, el, w] of words) {
+  if (sh !== cur) {
+    if (cur >= 0) { sheets[cur].exit = Math.round(t * FPS) + HOLD; t = (sheets[cur].exit + EXIT) / FPS; }
+    sheets[sh] = {start: Math.round(t * FPS)}; t += LEAD / FPS; cur = sh;
+  }
+  start.push(Math.round(t * FPS));
+  t += 0.10 + 0.06 * w.replace(/[^\p{L}]/gu, '').length + (/,$/.test(w) ? 0.2 : /\.$/.test(w) ? 0.35 : 0);
+}
+sheets[cur].exit = Math.round(t * FPS) + Math.round(1.2 * FPS);
+const STAMP_AT = start[words.length - STAMP_WORDS.length];
+const END = sheets[cur].exit;
+
+// marker behind "ERRADO." (sheet 0): measured from the word box
+const mk = $('marca0').style;
+let MARK_W = 0;
+function placeMarker() {
+  const err = $(`w3_1`).getBoundingClientRect();
+  Object.assign(mk, {left: (err.left - 14) + 'px', top: (err.top + err.height * 0.52) + 'px', height: (err.height * 0.36) + 'px', transform: 'rotate(-1.5deg)'});
+  MARK_W = err.width + 28;
+}
+const MARK_AT = start[words.findIndex(w => w[2] === 'ERRADO.')] + 4;
+
+const st = $('stamp').style;
+Object.assign(st, {left: '70px', top: '800px', width: '940px', height: '230px', border: `8px solid ${LAMP}`, boxSizing: 'border-box',
+  color: LAMP, fontSize: '118px', lineHeight: '214px', textAlign: 'center', letterSpacing: '2px', whiteSpace: 'nowrap'});
+const STAMP = [[1.5, 0.2], [1.15, 0.7], [0.95, 0.83], [0.95, 0.9], [1, 1]];   // per frame: scale, opacity (overshoot, then rests)
+
+const ease = dt => 1 - Math.pow(2, -2 * dt);
+function render(f) {
+  sheets.forEach((s, i) => {
+    const next = sheets[i + 1];
+    const on = f >= s.start && (next ? f < next.start + ENTER : true);
+    const el = $('F' + i); el.style.opacity = on ? 1 : 0;   // opacity, not display: hidden sheets keep their layout for measuring
+    if (!on) return;
+    // the next sheet is laid over the previous one, coming up from below and braking (first sheet is already there)
+    let y = 0;
+    if (i > 0 && f < s.start + ENTER) y = 1920 * Math.pow(1 - (f - s.start) / ENTER, 3);
+    el.style.transform = `translateY(${y.toFixed(1)}px) rotate(0.01deg)`;
+  });
+  words.forEach(([sh, el], i) => {
+    if (!el) return;
+    const dt = f - start[i], a = dt < 0 ? 0 : ease(dt);
+    el.style.opacity = a.toFixed(3);
+    el.style.transform = `translateY(${(40 * (1 - a)).toFixed(2)}px) rotate(0.01deg)`;
+  });
+  // marker grows left to right after the word lands
+  const m = Math.max(0, Math.min(1, (f - MARK_AT) / 6));
+  mk.width = (MARK_W * (1 - Math.pow(1 - m, 2))).toFixed(1) + 'px';
+  // recorte on sheet 0 and pointing hand on sheet 2: arrive last-ish, rising
+  const r0 = Math.max(0, Math.min(1, (f - sheets[0].start - 3) / 7));
+  $('rec0').style.opacity = r0; $('rec0').style.transform = `translateY(${(30 * (1 - r0)).toFixed(1)}px)`;
+  const hand = start[words.findIndex(w => w[2] === 'APAGADO')] + 3;
+  const r2 = Math.max(0, Math.min(1, (f - hand) / 6));
+  $('rec2').style.opacity = r2 > 0 ? 1 : 0; $('rec2').style.transform = `translateX(${(-300 * Math.pow(1 - r2, 3)).toFixed(1)}px)`;
+  const k = f - STAMP_AT, sp = k < 0 ? [1, 0] : STAMP[Math.min(k, 4)];
+  st.transform = `rotate(-6deg) scale(${sp[0]})`; st.opacity = sp[1];
+}
+window.__END = END;
+let phase = 0;
+function tick() {
+  if (phase === 1) fitLines();
+  if (phase === 3) placeMarker();
+  phase++;
+  render(Math.min(Math.round(performance.now() * FPS / 1000), END - 1)); requestAnimationFrame(tick); }
+requestAnimationFrame(tick);
+</script>
+</body></html>
