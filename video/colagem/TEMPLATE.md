@@ -26,7 +26,7 @@ Sem qualquer um destes, não é Colagem.
 
 | Variável | Exemplos de escolha |
 |---|---|
-| Paleta | cores da marca, do tema, da época, do lugar; 2 a 4 cores |
+| Paleta | parte das cores da marca do projeto; se elas não bastam, some cores que combinem com elas (do tema, da época, do lugar); 2 a 4 cores no total |
 | Superfície | papel liso, kraft, jornal, papelão, cartolina, tecido |
 | Sinal de montagem | marca de corte, fita, grampo, clipe, guia, rasgo, sombra |
 | Vozes de texto | qualquer par com contraste forte: condensada × itálica, serifa × mono, mão × máquina |
