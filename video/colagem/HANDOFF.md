@@ -25,7 +25,7 @@ Não está igual. O piso do próprio codec é ~41–48 dB (trecho B vazio).
 
 ## Onde parou
 
-Réplica parada em 29,8 dB (Gustavo 18/12: entender a estrutura e extrair conceitos, não clonar). `TEMPLATE.md` escrito, com a seção Conceito. Esperando o Gustavo ler.
+Réplica parada em 29,8 dB (Gustavo 18/12: entender a estrutura e extrair conceitos, não clonar). `TEMPLATE.md` reescrito como layout único (23 Colagem + 31 Colagem simples: mesma amostra), só gramática visual e regras de encaixe; o roteiro vem da skill `gestao-de-conteudo`.
 
 ## Próximos passos
 
@@ -60,5 +60,9 @@ python3 mede_cena.py <ref.npy>  # assets/marcas.png
 - `ajustes.json` recalibrado de um render errado piora o trecho B (IMAGEM5 tem que ser −1).
 
 ## Propostas para arquivos compartilhados (não editados)
+
+- `referencias/modelos-de-video.md`: juntar as linhas 23 **Colagem** e 31 **Colagem simples** num modelo só, **Colagem** (mesma amostra `colagem.mp4`).
+- Skill `gestao-de-conteudo`, `formatos/motion-de-texto.md` e `formatos/animacao-narrada.md`: trocar "Colagem simples" e "Colagem" por um só nome, **Colagem**.
+- `video/colagem-simples/` (branch `claude/video-tipografia-f8beeb`): a réplica TSX de lá (34,3 dB) é a melhor base de código; ao integrar, mover para `video/colagem/` e apagar a pasta duplicada.
 
 - `referencias/modelos-de-video.md`: trocar "vox-explainer (Apache 2.0)" por "per-simmons/vox-explainer-skill (MIT)"; o de Apache não foi achado.
