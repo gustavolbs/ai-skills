@@ -23,3 +23,13 @@ Portão: cenas paradas, à espera do Gustavo.
 ## Riscos
 - V6 usa tela do assistente **desenhada e provisória**. O formato pede a tela real e atual: falta o print do assistente com o áudio e o rascunho do aluguel.
 - `quadros.py` lê as fontes de `video/low-poly/exemplos/civitasly-marcos/` (DM Serif Display e DM Sans, OFL).
+
+## 18/12, 11:20: cenas v1 RECUSADAS
+Gustavo: "ai-slop. Fugiu totalmente da qualidade dos vídeos modelo."
+Diagnóstico (do Claude, a confirmar):
+- Paleta apagada (bege, sálvia, verde). A referência vive de contraste forte: laranja vivo, azul cobalto, preto, creme.
+- Cena vazia: céu grande sem nada. A referência enche o quadro de camadas e detalhe (janelas, nuvens, árvores, adereços).
+- Celular com bolhas de chat e cartões como herói: é o clichê de vídeo feito por IA. A referência mostra a tela abstrata e pequena.
+- Letra: serifa com marca-texto parece modelo pronto. A referência usa grotesca pesada condensada em caixa alta.
+- Bonecos toscos (busto, cara feia), sem acabamento nem granulado.
+- Causa de fundo: formas primitivas desenhadas à mão em SVG pelo modelo não chegam ao nível de ilustrador.
