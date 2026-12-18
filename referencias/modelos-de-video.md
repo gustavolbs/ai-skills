@@ -39,9 +39,9 @@ Os números são os do catálogo numerado dos 56 modelos do site.
 - **onetake: não usar.** Licença proíbe uso comercial.
 
 ## Como um modelo fica pronto
-
-1. Referência escolhida e desmontada.
-2. Roteiro aprovado.
-3. Cenas paradas aprovadas.
-4. Trecho de 10 s aprovado.
-5. Vídeo completo aprovado. Só aí vira skill.
+Método decidido pelo Gustavo em 18/12/2026: primeiro copiar o template igual, depois entender, só então trocar o conteúdo. Não adivinhar o estilo.
+1. Baixar o vídeo do template (OK do Gustavo: arquivo, fonte e tamanho).
+2. Loop de réplica: renderizar no Raea, extrair os quadros dos dois vídeos na mesma resolução e fps, comparar quadro a quadro (diferença por pixel, PSNR, SSIM), corrigir o pior trecho e repetir até ficar igual. Métricas em `video/<modelo>/replica/`.
+3. Destrinchar a montagem em `video/<modelo>/TEMPLATE.md`: camadas, tempos, curvas, fontes, cores e o que é parâmetro.
+4. Trocar roteiro e conteúdo no template. Trecho de 10 s aprovado, depois vídeo completo aprovado. Só aí vira skill.
+A réplica é estudo interno: nunca publicar. O vídeo final usa só o nosso conteúdo, sem marca, pessoa ou imagem da referência.
