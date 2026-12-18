@@ -59,7 +59,10 @@ for (const [id, box, font, size, left, top, color, text] of LINES) {
 }
 for (const box in html) $(box).innerHTML = html[box];
 const letters = [];
-for (const [id, , , , , , , text] of LINES) [...text].forEach((_, i) => letters.push([id + i, $(id + i)]));
+for (const [id, , , , , , , text] of LINES) [...text].forEach((_, i) => letters.push([id + i, $(id + i), id]));
+// Raea snaps text to whole pixels; rotate(0.01deg) in the letter transform turns snapping off, so these sub-pixel
+// line offsets (measured vs template with a sub-pixel shift fit) take effect
+const LINE_DY = {SUA: 1.35, IMAGEM: 1.25, INEGOCIAVEL: 1.65, IDENT: -0.45, FALTA: 1};
 $('Cclip').style.height = (window.CONHECA_CLIP + 1) + 'px';
 $('tarja').style.background = ORANGE;
 const st = $('stamp').style;
@@ -90,9 +93,9 @@ function render(f) {
   $('A').style.transform = `translateX(${-at(EXIT_A, f, 0, 300)}px)`;
   $('B').style.transform = `translateX(${at(ENTRY_B, f, 0, 0) - at(EXIT_B, f, 0, 300)}px)`;
   $('C').style.transform = `translateX(${at(ENTRY_C, f, 0, 0)}px)`;
-  for (const [key, s] of letters) {
+  for (const [key, s, id] of letters) {
     const [dy, b, a] = letter(key, f);
-    s.style.transform = `translate(${(window.AJUSTE || {})[key] || 0}px, ${dy}px)`; s.style.opacity = a;
+    s.style.transform = `translate(${(window.AJUSTE || {})[key] || 0}px, ${dy + (LINE_DY[id] || 0)}px) rotate(0.01deg)`; s.style.opacity = a;
     s.style.filter = b > 3 ? `blur(${(b / 6.9).toFixed(2)}px)` : 'none';   // shortcut: isotropic blur stands in for the vertical smear
   }
   const [sc, op] = at(window.CARIMBO, f, [1, 0], [1, 1]);

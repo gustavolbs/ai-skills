@@ -13,24 +13,24 @@
 
 | Trecho | PSNR | SSIM |
 |---|---|---|
-| Média 0–119 | 29.32 dB | 0.960 |
-| A 0–7 | 25.25 | 0.934 |
-| B vazio 8–12 | 41.43 | 0.998 |
-| B letras 13–71 | 30.01 | 0.969 |
-| Carimbo 72–95 | 26.97 | 0.946 |
-| Saída B 96–101 | 29.65 | 0.959 |
-| C 102–119 | 28.51 | 0.953 |
+| Média 0–119 | 29.82 dB | 0.964 |
+| A 0–7 | 25.54 | 0.939 |
+| B vazio 8–12 | 41.48 | 0.998 |
+| B letras 13–71 | 30.58 | 0.972 |
+| Carimbo 72–95 | 27.82 | 0.955 |
+| Saída B 96–101 | 30.32 | 0.965 |
+| C 102–119 | 28.52 | 0.953 |
 
 Não está igual. O piso do próprio codec é ~41–48 dB (trecho B vazio).
 
 ## Onde parou
 
-Réplica em ~29 dB. Esperando o Gustavo ver o lado a lado e os números.
+Réplica em 29,8 dB. Esperando o Gustavo ver o lado a lado e os números.
 
 ## Próximos passos
 
-1. Traço do texto: o template tem ~0,5 px a mais de cada lado. Testar glifo como contorno SVG com `stroke` (o Raea não aplica `-webkit-text-stroke`; `text-shadow` piorou).
-2. Itálico (parece, é, conheça): ajuste por letra como já feito no Anton (`ajustes.json`); o Raea arredonda o avanço do glifo.
+1. Deslocamento horizontal sub-pixel por letra (resíduo de ±0,25 a 1,75 px; maior em parece, FALTA e IDENT). O ajuste vertical por linha (`LINE_DY`) já está feito.
+2. Itálico (parece, é, conheça): mesmo ajuste por letra.
 3. Cena C: busto e "conheça" (linhas 160–207 dos quadros 116–119).
 4. Entrada do carimbo (q73) e marcas de canto um pouco claras no creme.
 5. Com a réplica igual: `TEMPLATE.md` (camadas, tempos, curvas, fontes, cores, parâmetros).
@@ -46,6 +46,12 @@ python3 mede_cena.py <ref.npy>  # assets/marcas.png
 ```
 
 `ref.npy` = quadros do template (120×512×288×3). Hoje fica no scratchpad da sessão; refaça com ffmpeg a partir de `colagem.mp4`.
+
+## Aprendido
+
+- A espessura do traço NÃO é o problema: a área de tinta da réplica bate com o template (−0,4 a +0,07 px por lado).
+- O erro do texto é posição sub-pixel. O Raea arredonda texto para pixel inteiro (no `top` e no `transform`). `rotate(0.01deg)` no `transform` da letra desliga o arredondamento.
+- Medida: `replica/subpixel.py` acha o melhor deslocamento sub-pixel de cada letra por FFT; `replica/peso.py` mede a espessura do traço.
 
 ## Riscos
 
