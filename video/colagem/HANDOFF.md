@@ -29,10 +29,10 @@ Réplica parada em 29,8 dB (Gustavo 18/12: entender a estrutura e extrair concei
 
 ## Próximos passos
 
-1. Feito 18/12: lógica aprovada pelo vídeo teste Seu Jorge; paleta parte da marca do projeto (TEMPLATE atualizado); `SKILL.md` rascunhado (commit b1e407a).
-2. Gustavo revisar o `SKILL.md`. Depois, na integração, mover a skill para onde as outras skills de vídeo ficam.
-3. Réplica: parada de propósito. Os ajustes finos só voltam se o Gustavo pedir.
-4. "O cliente que sumiu" (`cliente-sumiu/`) é Demonstração do app: pela skill de conteúdo usa Maquete ou Chapado, não Colagem.
+1. Feito 18/12: `SKILL.md` testada num roteiro novo ("O saco do pão", Urbanify, 41,5 s) por um agente sem contexto. Gustavo: "passa". As falhas achadas estão em `saco-do-pao/FALHAS-DA-SKILL.md`; as principais já entraram no `SKILL.md` (commit d2db7a3).
+2. Na integração: ligar a skill em `~/.claude_personal_home/skills` como as outras de vídeo (só quem cuida da `main`).
+3. Falhas menores ainda abertas (pontos B e alguns M de `FALHAS-DA-SKILL.md`): critério de aprovação das 6 perguntas, curvas de peças novas (rasgo, círculo à mão), recorte compartilhado entre pastas.
+4. Réplica: parada de propósito.
 
 ## Como rodar
 
