@@ -25,7 +25,7 @@ Não está igual. O piso do próprio codec é ~41–48 dB (trecho B vazio).
 
 ## Onde parou
 
-Réplica parada em 29,8 dB (Gustavo 18/12: entender a estrutura e extrair conceitos, não clonar). `TEMPLATE.md` reescrito como layout único (23 Colagem + 31 Colagem simples: mesma amostra), só gramática visual e regras de encaixe; o roteiro vem da skill `gestao-de-conteudo`.
+Réplica parada em 29,8 dB (Gustavo 18/12: entender a estrutura e extrair conceitos, não clonar). `TEMPLATE.md` = a lógica do layout (elementos obrigatórios, variáveis, regras de relação, formato, checagem). `MEDIDAS.md` = como a amostra fez, só exemplo. 23 e 31 viraram um modelo só. O roteiro vem da skill `gestao-de-conteudo`.
 
 ## Próximos passos
 
