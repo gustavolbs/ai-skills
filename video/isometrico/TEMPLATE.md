@@ -20,7 +20,7 @@ Diferença para a Maquete: na Maquete, uma ação conta a história. No Isométr
 | 5 | Cartão de dado | Cartão branco plantado no tabuleiro numa haste. Tem barra de destaque à esquerda, rótulo pequeno, número grande e um gráfico pequeno. | PEÇAS +2.600, SEGUIDORES 325 MIL |
 | 6 | Plano único | Sem corte. A câmera gira devagar e chega mais perto. A cada cartão novo, ela dá um avanço rápido. | 3 avanços em 5 s |
 | 7 | Legenda | Caixa-alta, letra grossa, abaixo do tabuleiro, palavra por palavra. Números e palavra-chave na cor de destaque. | DE **+2.600** PEÇAS |
-| 8 | Monocromia mais um destaque | Tudo numa família neutra. Uma só cor de destaque, usada apenas em dado e foco. | bege e areia; vermelho-laranja |
+| 8 | Cores da marca mais um destaque | O mundo tem cor: cada tipo de objeto tem a sua (telhado, prédio, árvore, rua), em tons suaves tirados da marca do projeto. Uma só cor de destaque, forte, usada apenas em dado e foco. | referência: bege e areia com vermelho-laranja; Urbanify: telhados e árvores coloridos com laranja no dado |
 
 ## O que é variável
 
@@ -28,8 +28,8 @@ Diferença para a Maquete: na Maquete, uma ação conta a história. No Isométr
 |---|---|
 | O que cresce | prédios, casas, árvores, caixas, gente, carros, moedas, plantação |
 | Ponto focal | buraco vazio, terreno com placa, uma casa, um prédio, uma pessoa |
-| Família neutra | bege, cinza, areia, azul-claro, verde-menta (o fundo, o tabuleiro e os objetos) |
-| Cor de destaque | qualquer cor que salte da família neutra |
+| Paleta do mundo | parte das cores da marca do projeto; se não bastam, some cores que combinem. Tons suaves, menos saturados que o destaque (fundo, tabuleiro e objetos) |
+| Cor de destaque | a cor mais forte da marca, ou outra que salte da paleta do mundo |
 | Cartões | quantos, rótulo, número, unidade, tipo de gráfico (barras, linha, pizza) |
 | Forma do tabuleiro | quadrado, retângulo, em camadas; terra, grama, água na lateral |
 | Vida | nuvens, pássaros, carros, gente (sempre pequenos) |
@@ -45,7 +45,7 @@ Diferença para a Maquete: na Maquete, uma ação conta a história. No Isométr
 5. **O fim é o ponto focal.** O último quadro centra o ponto focal, sem cartão. A última palavra da fala diz o que é esse ponto ("agora", "você", "aqui").
 6. **Nada cobre o foco nem o cartão.** Objetos não nascem no ponto focal, nem entre a câmera e o cartão.
 7. **Legenda e cartão dizem o mesmo número.** Na legenda, o número aparece com o valor final e com a cor de destaque, no mesmo instante em que o cartão chega a ele.
-8. **A vida é pequena e calma.** Nuvens e pássaros ficam nas bordas, em cor neutra, e se movem devagar.
+8. **A vida é pequena e calma.** Nuvens e pássaros ficam nas bordas, em cor suave, e se movem devagar.
 
 ## Formato fixo
 
@@ -60,7 +60,7 @@ Diferença para a Maquete: na Maquete, uma ação conta a história. No Isométr
 ## Como montar um vídeo
 
 1. Pegue o roteiro da skill de conteúdo. Marque cada número da fala e a última palavra.
-2. Defina as variáveis: o que cresce, o ponto focal, a família neutra e a cor de destaque.
+2. Defina as variáveis: o que cresce, o ponto focal, a paleta do mundo e a cor de destaque.
 3. Monte o tabuleiro e o ponto focal com as peças de `video/maquete/motor/maquete.js`.
 4. Faça um cartão por número. Escolha um ponto do tabuleiro para cada cartão.
 5. Ligue o crescimento à contagem: a altura e a quantidade de objetos seguem a mesma curva do número.
