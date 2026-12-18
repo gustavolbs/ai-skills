@@ -9,6 +9,8 @@ Minhas skills para agentes de IA. Cada skill é uma pasta com `SKILL.md`, separa
 | [`video/legenda`](video/legenda/SKILL.md) | Legenda palavra por palavra em qualquer vídeo com fala |
 | [`video/maquete`](video/maquete/SKILL.md) | Vídeos verticais em que a ideia vira um mundo em miniatura de brinquedo, visto de cima. Usa o motor do low-poly |
 | [`video/isometrico`](video/isometrico/SKILL.md) | Vídeos verticais em que os números da fala fazem um mundo em grade crescer em isométrico. Usa o motor da Maquete |
+| [`engenharia/entrega`](engenharia/entrega/SKILL.md) | Entrega uma feature ou ticket sem babá: dúvidas, design, plano, TDD, revisão, portão de pronto e evidência por papel |
+| [`engenharia/fila`](engenharia/fila/SKILL.md) | Orquestra tickets do Jira em lanes, com uma sessão `/entrega` por ticket, integração, QA da sprint, auditorias de segurança e liberação para stg e produção |
 
 **Comece por aqui:** [`CONTINUAR.md`](CONTINUAR.md), com o estado de tudo e o próximo passo.
 

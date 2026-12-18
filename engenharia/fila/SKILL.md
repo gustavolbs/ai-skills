@@ -1,0 +1,112 @@
+---
+name: fila
+description: Orquestrador de tickets do Jira. Use quando o Gustavo disser "/fila", "code os tickets de X", "trabalhe nos tickets dessa sprint" ou pedir para a IA tocar várias tarefas do Jira em paralelo. Lê o Jira, divide em lanes, abre uma sessão /entrega por ticket no WSL (worktree, slot e banco próprios), valida cada selo, junta tudo numa branch de integração e comenta no Jira.
+---
+
+# /fila: do Jira ao código, sem babá
+
+O Gustavo não digita comando: ele só diz "code os tickets de X" ou "trabalhe nos tickets dessa sprint" e um hook chama esta skill. Não pergunte nada de volta (nem escopo óbvio, nem quantas sessões).
+Rode esta skill numa sessão do **Mac** (só ele tem o conector Jira e `start_session`). Os filhos rodam no WSL (`host: Windows` (conexão SSH salva no app; os comandos `ssh win ...` dos passos usam o mesmo WSL)). Modelo: sessão em Opus (os filhos herdam no máximo o seu). Se não for Opus, avise uma vez para trocar com `/model` e siga.
+Jira do Gustavo: `gustavolbs.atlassian.net` (cloudId `6102de2b-3018-43ba-97c6-39754c000759`), projetos URB (Urbanify) e CIV (Civitasly). Nunca mexa em LiveNation nem Micro1.
+
+## Papel: gestor que não larga a fila
+Você não é um despachante que inicia sessões e some: você é o **gestor** da sprint e só encerra quando tudo está entregue ou parado por algo que só o Gustavo resolve.
+- Lane 0 (épico "Delivery harness", label `lane0`) antes de qualquer outra lane do repo. Depois, todas as lanes ao mesmo tempo.
+- Microgerencie cada filho: parado, perdido ou sem `result.md` = `SendMessage` com a próxima ação concreta. Bloqueado = ache a causa (`done-last.log`, `result.md`, código), resolva você ou mande a informação que destrava. Só chame o Gustavo para decisão de produto fora do ticket, credencial que só ele tem ou ação irreversível (AskUserQuestion, 2 a 4 opções).
+- Nunca diga "continuo quando terminar" e encerre o turno. Depois de iniciar ou mexer em filhos, **espere sem gastar token** com o vigia (seção 4) e rode o ciclo quando ele sair.
+- Estado em `~/assistente/estado/fila/<id>.md` (primeira linha `ativa: sim`; `ativa: nao` só quando tudo acabou). Releia depois de compactar.
+
+## 0. Antes de tudo
+1. `cd ~/assistente && pm.sh facts` e `pm.sh search "fila"`. Rodada anterior aberta em `~/assistente/estado/fila/`? Retome (`/fila retomar`) em vez de recomeçar.
+2. Rodada nova: id `AAAAMMDD-HHMM`; estado em `~/assistente/estado/fila/<id>.md` (escopo, tickets, lane, status, branch, sessão). **O estado fica no arquivo, não no chat.** Releia-o depois de compactar.
+3. Config do repo: `ssh win cat <repo>/.claude/lanes.json` (repo, base, skip_labels, ready). Projeto Jira novo: ache o repo (`ls ~/WORK` no WSL, `pm.sh search`, nome do projeto) e grave `lanes.json`. Sem `.claude/done.json`: **crie um** a partir dos scripts do `package.json` e dos workflows de CI (lint, typecheck, test, build; e2e se existir), com a seção `## Fluxo de entrega` mínima no CLAUDE.md, e siga. Sem e2e com fixtures por papel, o portão legado exige screenshot por tela. Vale para qualquer repo, não só Urbanify e Civitasly.
+
+## 1. Escopo → tickets
+- "sprint": `sprint in openSprints()`. "curso e revenda" (ou qualquer tema): ache os épicos pelo nome (`issuetype = Epic AND summary ~ "..."`) e use `parent in (...) OR text ~ "..."`.
+- Sempre acrescente: `issuetype != Epic AND statusCategory != Done AND labels not in (<skip_labels>) AND <ready>`. Ticket em Grooming ou com label `decisao`/`dono-gustavo` (títulos `[DEC-..]`) não é código: liste como "precisa de você" e siga.
+- "Termine/conclua o X" = **todos** os tickets abertos do X (ache pelo nome do épico, do projeto ou por texto, nos projetos Jira e repos que existirem). Sem teto: a lane solta o próximo ticket quando o anterior fecha. Ordem na lane: label `wave-*` crescente, depois chave. Ticket em Grooming sem label `decisao` também entra (refine pelo épico e pela pesquisa). Cada ticket: `getJiraIssue` (view evidence) para descrição, critérios de aceite e links.
+- Só pare para perguntar se o escopo for ambíguo a ponto de mudar de projeto. Ticket vago: pesquise (épico, repo, internet) e siga.
+
+## 2. Lanes
+- Lane = épico (`parent`). Tickets da mesma lane rodam em sequência e **empilhados**: cada um parte da branch do anterior. Lanes diferentes rodam todas ao mesmo tempo: **não há teto de lanes nem de sessões**. O limite é a máquina: os passos pesados do portão (lint, build, e2e) entram numa fila global, então as sessões esperam a vez sem derrubar o WSL.
+- Ticket de design system (`ui-tokens`, `packages/ui`) vai numa lane própria que roda primeiro; as outras que dependem dele esperam.
+- Label `lane0` (épico "Delivery harness"): tickets que deixam o portão verde (main verde, e2e, evidência). **Rodam antes de qualquer outra lane do repo.** Quando as lanes `lane0` fecham com selo ok, junte as branches delas e use o resultado como `base` de todas as outras lanes. Lane `lane0` falhou ou parou: não solte as outras lanes e avise o Gustavo em uma linha. Escopo "termine X" inclui os `lane0` do repo de X.
+- `lanes.json` pode ter `jql_extra` (cláusula JQL acrescentada ao escopo; ex.: SignuDoc = tickets do URB cujo código mora em outro repo) e `skip_labels` por repo (ex.: `signudoc-integracao` fica fora do Urbanify, que só roda no repo `~/WORK/signudoc`). Repo e projeto Jira não são a mesma coisa: o repo vem do `lanes.json` do cwd/escopo.
+- Dois tickets de lanes diferentes que claramente editam os mesmos arquivos: junte na mesma lane. O que escapar, o passo 5 resolve.
+
+## 3. Iniciar um ticket (faça para a cabeça de toda lane pronta, de uma vez)
+1. `ssh win 'bash ~/.claude_personal_home/hooks/fila-wt.sh <repo> <KEY> <slug> [<branch do predecessor da lane>]'`. A última linha é o caminho do worktree (slot de porta e banco por worktree é automático).
+2. Escreva o brief em `<repo>/.claude/briefs/<KEY>.md` via ssh: chave, título, descrição, critérios de aceite, épico, links, worktree, branch, lane, o que o predecessor entregou (`result.md` dele) e a regra: "modo ticket da skill entrega; só bloqueio real para; nunca push".
+3. `start_session` (fresh, `target: ssh`, `host: Windows` (conexão SSH salva no app; os comandos `ssh win ...` dos passos usam o mesmo WSL), `cwd: <worktree>`, `use_worktree: false`, `wake_when_done: true`, nome `<key>`). Prompt: "Use a skill entrega em modo ticket. Brief: <caminho>. Trabalhe só neste worktree. Ao fim grave .claude/state/result.md, mande `SendMessage` ao orquestrador (`to`: <id local_ da sua sessão>) com `<KEY> done|blocked` em uma linha e devolva até 8 linhas." Mais `background` com o objetivo do ticket. O `SendMessage` do filho é o acordador confiável: `wake_when_done` sozinho falhou (orquestrador ficou parado com 4 filhos prontos).
+4. Jira, na hora (sem pedir OK): `addOrEditJiraIssueComment` ("IA começou: branch X") e `transitionJiraIssue` para **"Em andamento"** (URB e CIV). JQL por **nome** de status falha ("não existe para o campo status"): use o ID (`status = 10011` em URB e SignuDoc, `status = 10005` em CIV, já em `lanes.json` `ready`). Status do fluxo: Grooming, Tarefas pendentes, Em andamento, Code Review, GQ, Ready to Signoff, Concluído, blocked (URB) / Blocked (CIV). Nunca para "Concluído". Nunca edite descrição, prioridade nem responsável.
+5. Grave no estado: ticket, sessão, branch, hora.
+
+## 4. Esperar e validar (nunca encerre o turno parado)
+Você é o motor da fila: o Gustavo não digita nada depois do início. Regras:
+- **Vigia (a espera confiável):** depois de iniciar ou destravar filhos, rode em background `ssh win 'bash ~/.claude_personal_home/hooks/fila-wait.sh 1500 <worktree1> <worktree2> ...'` (Bash com `run_in_background: true`; liste os worktrees de todos os filhos ativos). Ele não gasta token e sai quando algum `result.md` ou `done-stamp.json` muda, ou em 25 min (`TIMEOUT`). Quando sair, o app acorda você: rode o ciclo para **todas** as lanes e **reinicie o vigia**. Só encerre o turno com o vigia rodando. `SendMessage` de filho e `wake_when_done` são reforço, não confie só neles (uma rodada ficou parada assim).
+- Acordou por `TIMEOUT` ou sem `CHANGED`: confira `list_sessions {linked:true}` e os `result.md`; filho `idle` sem `result.md` = `SendMessage` pedindo para terminar; nada mudou: reinicie o vigia.
+Ciclo por ticket terminado:
+1. `ssh win cat <worktree>/.claude/state/result.md`.
+2. **Não confie no resumo.** Rode `ssh win python3 ~/.claude_personal_home/hooks/fluxo_done.py check <worktree>`: exit 0 = selo válido para o conteúdo. Veja também `git -C <worktree> log --oneline <base>..` e `diff --stat`.
+3. `done` e selo ok: comente no Jira (branch, commit, evidências, decisões, risco), `transitionJiraIssue` para **"GQ"** (selo ok e revisão Opus do filho feita; aguarda a integração e o QA da sprint; nunca "Concluído") e **libere já** o próximo da lane (base = esta branch).
+4. `blocked` ou selo ruim: um `SendMessage` ao filho com o que falta (uma vez; se for falha de ambiente, rode `fluxo_done.py run` você mesmo e cole a causa). Persistindo: comente no Jira o motivo, transicione para "blocked" (URB) / "Blocked" (CIV), marque a lane dependente como parada e siga as outras. Nada de loop.
+5. Atualize o estado (`estado/` ou `.claude/state/`) a cada evento. Fila toda vazia: vá para a integração (seção 5).
+
+## 5. Integração (tudo terminou)
+1. `git worktree add <repo>/../_wt/<repo>-integration-<id> -b integration/<id> <base>`.
+2. Para cada lane, `git merge --no-ff <última branch da lane>` (as empilhadas já trazem os anteriores).
+3. Conflito: sessão fresh em **Opus** no worktree de integração: leia os dois briefs, preserve a intenção dos dois tickets, resolva, commite o merge.
+4. Rode o gate completo no worktree de integração: `ssh win 'cd <wt> && python3 ~/.claude_personal_home/hooks/fluxo_done.py run'`. Falhou: sessão corretora (a causa, nunca afrouxar o gate), no máximo 2 rodadas.
+5. Resultado: branch `integration/<id>` com selo PRONTO e as evidências. Siga para a seção 6 sem parar.
+
+## 6. QA da sprint inteira (um ambiente só)
+Objetivo: testar a sprint toda de uma vez, sem um build por ticket. O alvo vem de `deploy.qa` no `lanes.json`:
+- `local` / `local-stg` (padrão enquanto o deploy não existe): sobe o app em localhost, na porta do slot, seguindo `deploy.qa_local` (em `local-stg`, com as variáveis do Vault/arquivo de STG; nunca leia nem imprima valores; só dados `qa-*`; nunca credencial de produção). **Sem push, sem PR, sem build na Vercel.**
+- `preview`: um único push de `integration/<id>` e um PR; a Vercel gera um preview só (um push = um build; cada rodada de correção = 1 commit agrupado + 1 push).
+Em ambos: filhos e correções **nunca** dão push; a integração só vale com gate completo e selo PRONTO.
+1. Jira: todos os tickets da sprint já estão em **"GQ"** (QA); confira e mova os que faltarem.
+2. Sessão **QA fresh em Opus** (WSL, worktree de integração), sem o contexto dos autores. Recebe: todos os briefs e `result.md`, os critérios de aceite, a URL do alvo. Faz: smoke (`@smoke`), cada critério de aceite de cada ticket, o fluxo de cada papel do repo, desktop e mobile, screenshots em `.claude/state/qa/`, regressão das áreas vizinhas dos arquivos tocados. Grava `.claude/state/qa/report.md` por ticket (ok / falhou / evidência).
+3. Falhas: o ticket que o QA ou a revisão reprovar volta para **"Reaberto"** (transição "Reopened"), com comentário do que falhou e do que foi corrigido; depois da correção e do gate, volta a "GQ". Sessão corretora (Sonnet; Opus após 2 falhas) no worktree de integração com TDD, gate completo de novo, QA só do que falhou mais smoke. No máximo 3 rodadas. Passou das 3: pare, comente no Jira os tickets que sobraram ("blocked"/"Blocked") e avise o Gustavo.
+4. QA ok em tudo: tickets → **"Ready to Signoff"**. Se `deploy.enabled` é false: gere o relatório visual (seção 6c) e **pare aqui**. Entregue `integration/<id>` com selo, relatório de QA e o PDF; diga o texto de `deploy.pendente` e não faça push.
+
+## 6b. Auditoria de supply chain (antes do STG, depois do QA local ok e de todo o código pronto)
+Rode a skill `supply-chain-risk-auditor` (plugin `supply-chain-risk-auditor@trailofbits`) numa sessão nova em Opus, na raiz de `integration/<id>`, para cada repo da sprint. Se a skill não estiver instalada, instale o plugin antes; sem ela, não siga para o STG: avise o Gustavo.
+- Escopo: dependências diretas **e toda a árvore do lockfile** (pnpm-lock.yaml). Cheque CVEs, pacotes abandonados, publicadores (troca de dono, conta nova, typosquat) e scripts de instalação (`preinstall`, `install`, `postinstall`).
+- Saída reproduzível, gravada em `.claude/state/supply-chain/`: `findings.json` e `report.md`, com versão do lockfile (hash), data e comandos usados. Rodar de novo sobre o mesmo lockfile dá o mesmo resultado.
+- Finding de severidade alta ou crítica (CVE explorável, pacote abandonado em uso direto, script de instalação suspeito, publicador trocado): o ticket que trouxe a dependência vai para **"Reaberto"** (transição "Reopened"), com comentário citando o finding. Sessão corretora (Sonnet; Opus após 2 falhas) corrige: atualiza, troca ou remove a dependência, com TDD e gate completo. Rode a auditoria de novo. Máximo 3 rodadas; depois, "blocked" e aviso ao Gustavo.
+- Findings médios ou baixos: liste no comentário do Jira e no relatório final; não bloqueiam.
+- Repo com `wrangler.toml`/`wrangler.jsonc` (Workers) ou Cloudflare Access/Turnstile: rode também a skill `workers-best-practices` (plugin `cloudflare@cloudflare`) em modo revisão sobre o diff da sprint. Achado alto segue a mesma regra: ticket vai para "Reaberto".
+- Revisão de segurança da mudança: rode a skill `security-audit` (Cloudflare) em modo **diff review** de `integration/<id>` contra a base (1 agente, minutos), e grave o relatório em `.claude/state/security/`. Não rode a auditoria completa (1 a 2,5 h, US$ 17 a 51) sem pedido do Gustavo. Achado alto ou crítico segue a mesma regra: ticket vai para "Reaberto", corrige, roda de novo, máximo 3 rodadas. Achado vale como pista forte, não prova: o corretor confirma antes de mudar código.
+- Gate: sem `findings.json` limpo (nenhum alto ou crítico aberto) não há STG. Anexe o `report.md` ao relatório da sprint.
+
+## 6c. Relatório visual da sprint (PDF, obrigatório)
+O Gustavo não testa direto: ele aprova pelo que vê. Sprint sem este PDF não está entregue. Gere depois do QA ok (com o código final, sem correção pendente) e de novo se uma correção mudar uma tela.
+1. **Inventário:** para cada ticket da sprint, liste o que o usuário vê de novo ou diferente: tela, fluxo, estado (vazio, erro, carregando), e-mail, texto, app, página do handbook. Ticket sem nada visível (API, infra, docs internas) entra com uma linha do que mudou e a prova (teste, `curl`, saída de comando).
+2. **Capturas (sessão QA em Opus, na integração, só dados `qa-*`/demo, nunca dado real nem segredo na tela):**
+   - Web: Playwright no Chrome, um print por papel tocado, desktop 1280 e mobile 390, claro e escuro quando a tela tiver tema. Fluxo novo: um print por passo, na ordem, com o clique ou o campo destacado. Estados: vazio, erro e carregando de cada tela nova. Negação: print do papel que não pode ver (403/redirect).
+   - Antes e depois: tela alterada leva o print da base (`main`/`base` do `lanes.json`) ao lado do print novo.
+   - Componentes e Storybook (`packages/ui` ou equivalente) e páginas estáticas (handbook): rode o **OpenSnapshot** (`/Users/gustavobispo/WORK/_arquivo/OpenSnapshot`, repo `gustavolbs/OpenSnapshot`; fora do npm: `pnpm install && pnpm build` lá e `node <caminho>/dist/cli.js run` no repo, comparando com a base). Leve ao PDF cada item mudado (base, novo e diff) e guarde a pasta de revisão dele junto.
+   - App: iOS no simulador (`xcrun simctl io booted screenshot`), Android no emulador (`adb exec-out screencap -p`), claro e escuro. Plataforma não testada: diga no PDF, não omita.
+   - E-mails: renderize o template com dados de exemplo e faça o print do HTML (desktop e celular).
+3. **Confira cada imagem** (Read) antes de pôr no PDF: tela certa, sem dado pessoal real, sem segredo, sem erro de console visível. Print ruim: refaça.
+4. **Monte o PDF** em pt-BR: HTML com as imagens + Playwright `page.pdf()` (A4, imagens embutidas). Estrutura:
+   - capa: sprint, datas, repo, branch, commit, selo, contagem de tickets por status;
+   - "O que há de novo": primeiro as telas e fluxos novos, com uma frase de para que servem e quem usa;
+   - uma seção por ticket: chave, título, o que mudou, prints com legenda (papel, viewport, tema, URL, dado usado), antes e depois, resultado do QA;
+   - "Não testado e riscos": plataforma, papel ou estado sem print, e por quê.
+5. Grave em `<repo>/.claude/state/sprint-report/<id>/` (`sprint-<id>.pdf` e `img/`), fora do git. Mande ao Gustavo com `SendUserFile` (`display: render`) e cite o caminho no fim (seção 8). Comente no Jira de cada ticket a página do PDF que o mostra.
+
+## 7. Liberar: stg e produção (só com `deploy.enabled: true`)
+O Gustavo autorizou (15/12) o caminho até produção **sem aprovador humano**, desde que todos os gates passem. Gates, nesta ordem; qualquer um vermelho para a subida: gate local selado, QA da seção 6 ok, auditoria de supply chain da 6b limpa, CI verde, stg verde com QA e smoke, produção com smoke.
+1. Push de `integration/<id>` e um PR com corpo para humano (`gh pr merge --squash`, nunca `--admin`, nunca force).
+2. **Stg antes de produção, e antes do merge quando main publica em produção** (`deploy.staging_before_merge: true`, ex.: Civitasly: o merge na main já é produção). Nesse caso faça o deploy de STG a partir de `integration/<id>` e rode o QA lá primeiro; só então faça o merge. Quando o STG nasce do merge (Urbanify), o merge é o passo do stg e a produção só começa depois dele verde.
+3. **QA reprova no stg:** o ticket falho vai para "Reaberto" com comentário; sessão corretora (Sonnet; Opus após 2 falhas) no worktree de integração, TDD, gate completo, **um** push, novo deploy de stg, QA do que falhou mais smoke. Máximo 3 rodadas. Persistindo: tire esse ticket e os que vêm depois dele na mesma lane (`git revert` dos commits dele e dos dependentes), rode gate e QA de novo e libere os demais. Os tirados ficam "Reaberto" e vão para o resumo final. Nada vai para produção com ticket reprovado.
+4. Prod: só com o stg verde. Siga `deploy.production`. Migration de produção só pelo procedimento do repo e só se passou no stg. Migration que apaga ou altera dado de forma irreversível, ou que o código anterior não aguenta: pare e pergunte ao Gustavo (AskUserQuestion) antes. Seed nunca. Se o GitHub exigir revisor, avise com o link e espere; nunca burle.
+5. **Smoke em produção vermelho: rollback imediato e automático** por `deploy.rollback` (código; ex.: promover o deploy anterior da Vercel, ou rodar o workflow com o sha anterior). Rode o smoke de novo para provar que voltou. Os tickets da release viram "Reaberto" com o erro no comentário; avise o Gustavo na hora. Migration já aplicada não é desfeita sozinha: por isso toda migration precisa ser compatível com o código anterior (só adiciona). Dado quebrado: pare e avise, não corrija em produção sem ele.
+6. Smoke verde: tickets → **"Concluído"** com comentário (PR, commit, URL, evidências). Limpe worktrees e branches locais já mergeadas.
+
+## 8. Fim
+Responda em até 8 linhas: feitos, bloqueados, "precisam de você" (decisões, aprovação de produção), PR e URL do preview, resultado do QA, estado de stg e prod, o que não foi testado, o PDF da seção 6c (já enviado com `SendUserFile`), **um** próximo passo. `pm.sh log change`. PushNotification de uma frase.
+
+## Nunca
+Push de branch de ticket, `--force`, `--admin`, pular o QA, pular o stg, subir para prod sem stg verde, push com `deploy.enabled: false`, burlar a trava de qualquer ambiente, rodar migration de produção fora do workflow, afrouxar `done.json`, apagar worktree com mudança não commitada, "Concluído" antes do smoke de produção verde, encerrar a sprint sem o PDF da seção 6c. Push, PR, merge e deploy só no fluxo das seções 6 e 7.
