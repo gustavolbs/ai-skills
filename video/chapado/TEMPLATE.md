@@ -86,7 +86,7 @@ O roteiro vem da skill `gestao-de-conteudo`. Este modelo só dá a forma.
 A legenda entra depois, com a skill `legenda` sobre o vídeo com voz:
 
 ```bash
-python3 video/legenda/scripts/legenda.py entrada.mp4 saida.mp4 --texto fala.txt --y 0.76 --cor <destaque da marca>
+python3 video/legenda/scripts/legenda.py entrada.mp4 saida.mp4 --texto fala.txt --estilo pilula --y 0.76 --cor <destaque da marca>
 ```
 
 - `--y 0.76`: logo abaixo da linha da mesa (y ≈ 0,71), acima do limite de 0,8.

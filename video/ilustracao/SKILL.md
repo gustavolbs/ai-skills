@@ -45,8 +45,8 @@ A legenda **não vai no vídeo**. Depois que o vídeo tem voz, a skill `video/le
 
 | Layout | Comando |
 |---|---|
-| Chapado | `legenda.py entrada.mp4 saida.mp4 --texto fala.txt --y 0.76 --cor <destaque>` (logo abaixo da mesa) |
-| Viagem | `legenda.py ... --y 0.47 --cor <destaque>` (céu, entre o título e o sol) |
+| Chapado | `legenda.py entrada.mp4 saida.mp4 --texto fala.txt --estilo pilula --y 0.76 --cor <destaque>` (logo abaixo da mesa) |
+| Viagem | `legenda.py ... --estilo pilula --y 0.47 --cor <destaque>` (céu, entre o título e o sol) |
 
 Na Viagem, o título e o carimbo são desenho, não legenda: eles ficam no vídeo.
 
