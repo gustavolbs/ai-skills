@@ -6,7 +6,7 @@
 
 **Architecture:** duas peças. `video/transcricao/` (extraída do low-poly) ouve o áudio e alinha com o texto. `video/voz/` gera versões pela API do ElevenLabs, roda os portões (texto, tom, ritmo, áudio) e escolhe. Os limites dos portões vêm da calibração com os vereditos do Gustavo.
 
-**Tech Stack:** Python 3 no WSL; venv `~/WORK/_ferramentas/voz-venv` com `numpy librosa soundfile scipy sherpa-onnx pytest`; ElevenLabs API; `ffmpeg`.
+**Tech Stack:** Python 3.12 no WSL; venv `~/WORK/_ferramentas/voz-venv` (já criado) com `faster-whisper numpy librosa soundfile scipy pytest`; modelo Whisper `large-v3-turbo` no cache do Hugging Face; ElevenLabs API (`eleven_v4`, forced alignment).
 
 **Spec:** `docs/superpowers/specs/2026-12-18-voz-da-fabrica-design.md`
 
@@ -54,7 +54,7 @@
   - `alinha(alvo: list[str], ouvidas: list[tuple[str, float]], fim: float) -> list[float]` (o `tempos` de `narra.py`)
   - `confere(alvo: list[str], ouvidas: list[tuple[str, float]], pronuncia: dict[str, str]) -> list[str]` (palavras do roteiro com mais de 2 letras que não foram ouvidas, aceitando `NUM` e pronúncias)
 
-- [ ] **Step 0:** criar o venv e pedir OK ao Gustavo para baixar só o modelo de reconhecimento Parakeet (`voz.py instalar` baixa ~620 MB com o de fala; baixar só a parte `asr-models`).
+- [x] **Step 0:** venv criado e modelo Whisper `large-v3-turbo` baixado (Gustavo escolheu turbo no lugar do Parakeet em 18/12).
 - [ ] **Step 1: testes que falham** em `test_transcricao.py`:
   - `test_alinha_igual`: `alinha(["tem","um"], [("tem",0.1),("um",0.4)], 1.0) == [0.1, 0.4]`
   - `test_alinha_troca`: palavra trocada recebe tempo entre as vizinhas.
@@ -62,7 +62,7 @@
   - `test_confere_pulada`: palavra do roteiro ausente aparece na lista.
   - `test_ouve_real` (pula se o modelo não existir): `site-real-v4.mp3` ouvido contém "buraco".
 - [ ] **Step 2:** rodar `pytest video/transcricao -q`; esperado FAIL (módulo não existe).
-- [ ] **Step 3:** mover o código, sem mudar comportamento.
+- [ ] **Step 3:** mover `n`, `tempos` e a conferência para `transcricao.py`. `ouve` passa a usar faster-whisper: `WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=max(1, os.cpu_count()//2))`, carregado uma vez (cache no módulo); `transcribe(a, language="pt", word_timestamps=True, vad_filter=True)`; áudio reamostrado para 16 kHz mono float32. Palavras vêm de `segment.words` (`w.word.strip()`, `w.start`). No low-poly só `ouve` muda de fonte; o resto fica igual.
 - [ ] **Step 4:** rodar os testes; esperado PASS. Rodar `narra.py` num exemplo do low-poly com `--audio` e comparar `fala.json` com o anterior: idêntico.
 - [ ] **Step 5:** commit.
 
