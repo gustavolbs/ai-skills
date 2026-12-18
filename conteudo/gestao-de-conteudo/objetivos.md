@@ -61,7 +61,7 @@ A informação é descoberta dentro da história. Explicação direta envolve me
 - **Dúvida que distrai:** se o assunto faz a pessoa pensar em outra coisa ("mas isso não é com a companhia de luz?"), troque o assunto ou faça dessa dúvida o vídeo.
 - **Notícia:** confira em pelo menos duas fontes, uma delas oficial, e mostre a data. Ela envelhece: publique logo ou não publique.
 - **Informativo:** regra ou lei com fonte. O assunto abre pela situação da pessoa, nunca pela lei.
-- **Captação e anúncio:** nada que a página de destino não confirme. Sem prazo falso nem promessa de ganho.
+- **Captação e anúncio:** nada que a página de destino não confirme. Sem prazo falso nem promessa de ganho. Anúncio pago: formato, storyboard e produção na skill [`conteudo/anuncio`](../anuncio/SKILL.md).
 - **Prova:** cliente real, com autorização, ou um **teste feito na frente da câmera**, sem corte e com o resultado que der. Sem um dos dois, não há prova.
 - **Tutorial e novidade:** só função que já está no ar.
 - **Tutorial:** precisa interessar a quem nunca ouviu falar do app. Passo a passo de uma tela é material de ajuda para quem já usa, e não Reel.

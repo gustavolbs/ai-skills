@@ -5,6 +5,7 @@ Minhas skills para agentes de IA. Cada skill é uma pasta com `SKILL.md`, separa
 | Skill | O que faz |
 |---|---|
 | [`conteudo/gestao-de-conteudo`](conteudo/gestao-de-conteudo/SKILL.md) | Escolhe o tema, escreve e revisa roteiros de vídeo para qualquer projeto. 11 objetivos, 6 formatos e 14 exemplos |
+| [`conteudo/anuncio`](conteudo/anuncio/SKILL.md) | Anúncio pago em vídeo: pesquisa na Biblioteca da Meta, ângulos, storyboard aprovado antes de gastar, duas famílias feitas com IA e variações de gancho |
 | [`video/low-poly`](video/low-poly/SKILL.md) | Vídeos verticais em 3D low-poly, com personagens, narração e legenda |
 | [`video/legenda`](video/legenda/SKILL.md) | Legenda palavra por palavra em qualquer vídeo com fala |
 | [`video/maquete`](video/maquete/SKILL.md) | Vídeos verticais em que a ideia vira um mundo em miniatura de brinquedo, visto de cima. Usa o motor do low-poly |
