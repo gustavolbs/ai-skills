@@ -153,6 +153,8 @@
 - [x] **Step 4:** rodar; esperado PASS.
 - [x] **Step 5:** commit.
 
+**Regras padrão de texto (decisão de 18/12):** `video/voz/regras.py` + `video/voz/perfis/padrao.json` (dinheiro, %, horas, datas, abreviaturas, símbolos, domínios) valem para todo projeto, rodam em `gera` e no portão de texto; `pronuncia` do perfil vence em conflito.
+
 ### Task 5: Calibração (REMOVIDA em 18/12)
 
 Removida: o Gustavo decidiu não ter regras de entonação nem de ritmo ("deixa a criatividade do ElevenLabs agir"); ajuste por projeto só via pronúncias no perfil.

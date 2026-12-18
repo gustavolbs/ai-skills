@@ -1,0 +1,35 @@
+{
+ "mapa": {
+  "Dr.": "doutor",
+  "Dra.": "doutora",
+  "Sr.": "senhor",
+  "Sra.": "senhora",
+  "nº": "número",
+  "etc.": "etcétera",
+  "&": "e"
+ },
+ "remover": "[←-⇿⌀-⏿■-➿⬀-⯿️‍🀀-🫿]",
+ "dominios": [
+  "com.br",
+  "com",
+  "br",
+  "org",
+  "net",
+  "app",
+  "io"
+ ],
+ "meses": [
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro"
+ ]
+}

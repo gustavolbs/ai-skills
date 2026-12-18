@@ -68,3 +68,9 @@ def test_confere_decimal_reais():
     ouvidas = [("noventa", 0.0), ("e", 0.2), ("sete", 0.4), ("reais", 0.6)]
     assert confere(["R$", "97,00."], ouvidas, {}) == []
     assert confere(["R$", "97,00."], [("noventa", 0.0), ("reais", 0.6)], {}) == ["97,00."]
+
+def test_extenso_mil_sem_e():
+    from transcricao import _extenso
+    assert _extenso(1250) == "mil duzentos e cinquenta"
+    assert _extenso(1020) == "mil e vinte"
+    assert _extenso(1100) == "mil e cem"

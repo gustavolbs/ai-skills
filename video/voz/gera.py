@@ -5,6 +5,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI.parent / "som"))
 import voz_elevenlabs as el
+import regras
 
 
 def _celulas(l):
@@ -73,9 +74,7 @@ def _grava(caminho, dados):
 
 
 def gera(texto, perfil, semente, cache):
-    enviado = texto
-    for de, para in perfil["pronuncia"].items():
-        enviado = re.sub(rf"(?<!\w){re.escape(de)}(?!\w)", lambda m: para, enviado, flags=re.I)
+    enviado = regras.fala(texto, perfil["pronuncia"])
     corpo = {"text": enviado, "model_id": perfil["modelo"], "voice_settings": perfil["ajustes"],
              "language_code": perfil["idioma"], "seed": semente}
     h = hashlib.sha256(json.dumps([corpo, perfil["voz"]], sort_keys=True).encode()).hexdigest()[:16]

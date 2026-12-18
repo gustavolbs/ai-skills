@@ -79,7 +79,7 @@ def _extenso(n):
     if n < 1000:
         return _C[n // 100] + (' e ' + _extenso(n % 100) if n % 100 else '')
     m, r = divmod(n, 1000)
-    return ('mil' if m == 1 else _extenso(m) + ' mil') + (' e ' + _extenso(r) if r else '')
+    return ('mil' if m == 1 else _extenso(m) + ' mil') + ((' e ' if r < 100 or r % 100 == 0 else ' ') + _extenso(r) if r else '')
 
 
 def confere(alvo, ouvidas, pronuncia):

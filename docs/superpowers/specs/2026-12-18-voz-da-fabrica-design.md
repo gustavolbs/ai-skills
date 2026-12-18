@@ -70,6 +70,8 @@ Antes de construir o resto: 3 versões pela API com os mesmos ajustes de `site-r
 | Áudio | pico e corte | pico até -1 dBFS e sem clipping, medido após loudnorm a -16 LUFS |
 | Alinhamento | palavras do ElevenLabs | mesma contagem de palavras do texto enviado |
 
+Regras padrão de texto para todo projeto ficam em `video/voz/perfis/padrao.json` e `video/voz/regras.py`; rodam antes das pronúncias do perfil, que vencem em conflito, e valem também para o portão de texto.
+
 **Ponto cego conhecido:** timbre, entonação, ritmo e jeito artificial. Nenhum portão mede isso; fica com o ouvido do Gustavo.
 
 ### Rodada de teste

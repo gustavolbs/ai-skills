@@ -68,3 +68,11 @@ def test_texto_errado_reprova(tmp_path, monkeypatch):
     monkeypatch.setattr(portoes, "ouve", lambda a, sr: ("", []))
     r = portoes.avalia(versao(tmp_path, tom(4.0), palavras(10)), TEXTO, PERFIL, LIM)
     assert not r["passou"] and r["erros_texto"]
+
+
+def test_texto_usa_forma_falada(tmp_path, monkeypatch):
+    ouvido = [(w, 0.0) for w in "custa noventa e sete reais".split()]
+    monkeypatch.setattr(portoes, "ouve", lambda a, sr: ("", ouvido))
+    v = versao(tmp_path, tom(2.0), palavras(5))
+    r = portoes.avalia(v, "Custa R$ 97,00", PERFIL, LIM)
+    assert r["passou"], r
