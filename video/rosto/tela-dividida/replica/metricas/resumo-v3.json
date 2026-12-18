@@ -1,0 +1,35 @@
+{
+ "quadros_template": 192,
+ "quadros_replica": 192,
+ "psnr_total": 36.3736,
+ "psnr_cima": 35.1972,
+ "psnr_baixo": 41.8111,
+ "ssim_cima": 0.9734,
+ "ssim_baixo": 0.9893,
+ "refeitos_psnr_cima": 23.6123,
+ "refeitos_ssim_cima": 0.9377,
+ "copiados_psnr_cima": 41.1264,
+ "copiados_ssim_cima": 0.9916,
+ "piores_quadros_cima": [
+  [
+   16,
+   21.79,
+   0.9274
+  ],
+  [
+   15,
+   21.87,
+   0.9284
+  ],
+  [
+   17,
+   21.92,
+   0.9272
+  ],
+  [
+   22,
+   22.09,
+   0.9265
+  ]
+ ]
+}

@@ -28,3 +28,12 @@ Leitura da diferença (minha, a confirmar com o Gustavo):
 - A Agenda do app foi desenhada a partir do código (`AgendaScreen.tsx`: "Atrasado há N dias", "Follow-up · Lead · etapa"). No vídeo, trocar pela captura real.
 - Só DM Sans 600 está no repositório; o layout antigo da Marina usava peso 800.
 - Proposta para arquivo compartilhado: nenhuma por enquanto.
+
+## Atualização 18/12: método réplica (Tela dividida)
+
+- Método mudou: primeiro replicar o template pixel a pixel, depois destrinchar, depois trocar conteúdo.
+- Feito: `tela-dividida/replica/` com `le.py`, `compara.py` (PSNR e SSIM por quadro e região), `replica.tsx` (Raea) e `medidas.md`.
+- Réplica v3: PSNR de cima 35,2 dB; painéis refeitos 23,6 dB; trechos copiados do template 41,1 dB (teto do recodificar). Números em `tela-dividida/replica/metricas/`.
+- Render: `C:\Users\gusta\raea-replica\rosto` (template em `media/`, saídas em `out/`). Estudo interno, nunca publicar.
+- Fotos de conteúdo: Openverse CC0 ou Pexels. App Openverse registrado; credencial em `~/.config/openverse/registro.json`; falta o Gustavo clicar no link de verificação. Pexels: falta a chave em `~/.config/pexels/key`.
+- Próximo: decidir se o painel de 23,6 dB basta ou se continuo (fundo com foto escura, borda dos glifos); depois `TEMPLATE.md` e troca de conteúdo.
