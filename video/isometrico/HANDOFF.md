@@ -20,7 +20,7 @@ Data: 18/12/2026. Branch: `claude/video-3d-87f73f`.
 
 ## Próximos passos
 1. Primeiro vídeo real: roteiro bom da skill de conteúdo, cores da marca (Urbanify: destaque `#034EFF`).
-2. Render 3D pelo mesmo método. Precisa de OK para baixar os addons do Three.js (MIT) e um HDRI (CC0).
+2. Render 3D (modelo 21): estacionado. Gustavo, 18/12: nenhum vídeo nosso precisa dele.
 
 ## Riscos
 - Tempos da fala estimados, sem voz. Trocar pelos tempos de `video/transcricao` quando houver áudio.
