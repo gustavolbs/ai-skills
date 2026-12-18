@@ -6,10 +6,16 @@
 - Tela dividida: 7 quadros parados do roteiro "O cliente que sumiu" (`tela-dividida/quadros/q1..q7.png`, `folha.png`, gerador `gera.py`).
 
 ## Onde parou
-Portão: aprovação dos quadros parados da Tela dividida pelo Gustavo.
+Quadros da Tela dividida **recusados** em 18/12: "AI-slop. Fugiu totalmente da qualidade apresentada nos vídeos modelo".
+
+Leitura da diferença (minha, a confirmar com o Gustavo):
+- Na referência a prova ocupa a metade de cima inteira, sangrando até a borda, e é foto ou vídeo real. Aqui são cartões pequenos num campo escuro vazio (sinal já recusado no Civitasly: "objetos pequenos num campo vazio").
+- Fundo escuro com brilho verde: cara de "modo escuro premium".
+- Conversa, planta e agenda desenhadas com o mesmo cartão: parece modelo pronto, não prova.
+- Caixa preta atrás de toda frase pesa sobre a Marina.
 
 ## Próximos passos
-1. Ajustar os quadros pelo retorno, uma coisa por vez.
+1. Refazer só a metade de cima com prova real em tela cheia (fonte das imagens a decidir com o Gustavo) e mostrar 1 quadro antes dos 7.
 2. Com os quadros aprovados, trecho de 10 s (Raea), com a fala da Marina já gravada ou sem som.
 3. Com o trecho aprovado, rascunhar `video/rosto/SKILL.md`.
 
