@@ -1,40 +1,37 @@
 # Handoff: modelos com rosto (18/12/2026)
 
 ## Feito
-- Rosto decidido: Marina (HeyGen) + voz Roberta; gravação do Gustavo quando os créditos HeyGen acabarem ou se o avatar não ficar bom.
-- Cinco referências desmontadas (`*/REFERENCIA.md`); base comum em `README.md`.
-- Tela dividida: 7 quadros parados do roteiro "O cliente que sumiu" (`tela-dividida/quadros/q1..q7.png`, `folha.png`, gerador `gera.py`).
+- Rosto decidido: Marina (HeyGen) + voz Roberta. A gravação do Gustavo entra quando os créditos da HeyGen acabarem ou se o avatar não ficar bom.
+- Os 5 modelos têm lógica e exemplo medido. Decisão do Gustavo em 18/12: fixar a **lógica** (elementos obrigatórios, variáveis, regras, formato), não clonar a aparência.
+  - `<modelo>/TEMPLATE.md`: a lógica. Elementos obrigatórios, variáveis, regras de relação, formato, quando não usar, como não repetir a amostra, como conferir.
+  - `<modelo>/MEDIDAS.md`: como a amostra resolveu cada variável. Exemplo, não molde.
+  - Modelos: `tela-dividida/`, `explicador/`, `estudio/`, `documentario/`, `editorial/`.
+- `CONCEITOS.md`: o que os 5 têm em comum (9 regras), como escolher o modelo pelo que o roteiro tem para mostrar e o passo a passo de um vídeo novo.
+- Descoberta: as 5 amostras contam a mesma história (Liquid Death). O modelo é a forma, não o conteúdo.
+- Réplicas (estudo interno, nunca publicar):
+  - Tela dividida v3: PSNR da metade de cima 35,2 dB. Render em `C:\Users\gusta\raea-replica\rosto`.
+  - Explicador v2: PSNR do painel 23,47 dB, SSIM 0,929. Render em `C:\Users\gusta\raea-replica\rosto-explicador`.
+  - Estúdio, Documentário e Editorial: sem réplica, só medidas (decisão de 18/12).
+  - Comparador: `tela-dividida/replica/compara.py` (variáveis `CORTE` e `REFEITOS`).
 
 ## Onde parou
-Quadros da Tela dividida **recusados** em 18/12: "AI-slop. Fugiu totalmente da qualidade apresentada nos vídeos modelo".
-
-Leitura da diferença (minha, a confirmar com o Gustavo):
-- Na referência a prova ocupa a metade de cima inteira, sangrando até a borda, e é foto ou vídeo real. Aqui são cartões pequenos num campo escuro vazio (sinal já recusado no Civitasly: "objetos pequenos num campo vazio").
-- Fundo escuro com brilho verde: cara de "modo escuro premium".
-- Conversa, planta e agenda desenhadas com o mesmo cartão: parece modelo pronto, não prova.
-- Caixa preta atrás de toda frase pesa sobre a Marina.
+A lógica dos 5 modelos está pronta e aguarda a revisão do Gustavo. Nenhum vídeo com conteúdo nosso foi feito ainda.
 
 ## Próximos passos
-1. Refazer só a metade de cima com prova real em tela cheia (fonte das imagens a decidir com o Gustavo) e mostrar 1 quadro antes dos 7.
-2. Com os quadros aprovados, trecho de 10 s (Raea), com a fala da Marina já gravada ou sem som.
-3. Com o trecho aprovado, rascunhar `video/rosto/SKILL.md`.
+1. Gustavo revisa `CONCEITOS.md` e os 5 `TEMPLATE.md`.
+2. Escolher um roteiro Civitasly (skill `gestao-de-conteudo`) e o modelo pela tabela do `CONCEITOS.md`.
+3. Montar um trecho de 10 s pela lógica, com fotos Openverse CC0 ou Pexels, e mostrar ao Gustavo.
+4. Com o trecho aprovado, rascunhar `video/rosto/SKILL.md`.
 
-## Arquivos
-- Rosto provisório: cena bruta `marina-cliente-parado/marina-raw-leve.mp4` do bucket `civitasly-media` (público). Quadros em 4, 9, 14, 22 e 33 s, gerados no scratchpad (fora do git). Para refazer: baixar a cena, extrair `m4.jpg ...` com ffmpeg e rodar `python3 gera.py <pasta>`.
-- Fontes: `video/low-poly/exemplos/civitasly-marcos/sans600.woff2` e `serif.woff2` (DM Sans 600 e DM Serif Display).
+## Pendências do Gustavo
+- Openverse: clicar no link de verificação enviado ao e-mail `+openverse`. Credencial em `~/.config/openverse/registro.json`.
+- Pexels: pôr a chave em `~/.config/pexels/key` (o cadastro exige formulário no site).
 
 ## Riscos
-- A assinatura HeyGen foi cancelada em 12/12. Vídeo novo da Marina exige reassinar (Creator ~US$ 29/mês, 600 créditos; uso comercial do Creator a conferir nos termos).
-- A Agenda do app foi desenhada a partir do código (`AgendaScreen.tsx`: "Atrasado há N dias", "Follow-up · Lead · etapa"). No vídeo, trocar pela captura real.
-- Só DM Sans 600 está no repositório; o layout antigo da Marina usava peso 800.
-- Proposta para arquivo compartilhado: nenhuma por enquanto.
+- A assinatura HeyGen foi cancelada em 12/12. Vídeo novo da Marina exige reassinar (Creator ~US$ 29/mês; uso comercial a conferir nos termos).
+- O Explicador da amostra usa texto de 38 px a 1080, abaixo do piso de 40 px. O `TEMPLATE.md` corrige isso.
+- Só DM Sans 600 está no repositório (`video/low-poly/exemplos/civitasly-marcos/sans600.woff2`).
+- Os quadros antigos da Tela dividida (`tela-dividida/quadros/`) foram recusados em 18/12 ("AI-slop"). Não reaproveite.
 
-## Atualização 18/12: método réplica (Tela dividida)
-
-- Método mudou: primeiro replicar o template pixel a pixel, depois destrinchar, depois trocar conteúdo.
-- Feito: `tela-dividida/replica/` com `le.py`, `compara.py` (PSNR e SSIM por quadro e região), `replica.tsx` (Raea) e `medidas.md`.
-- Réplica v3: PSNR de cima 35,2 dB; painéis refeitos 23,6 dB; trechos copiados do template 41,1 dB (teto do recodificar). Números em `tela-dividida/replica/metricas/`.
-- Render: `C:\Users\gusta\raea-replica\rosto` (template em `media/`, saídas em `out/`). Estudo interno, nunca publicar.
-- Fotos de conteúdo: Openverse CC0 ou Pexels. App Openverse registrado; credencial em `~/.config/openverse/registro.json`; falta o Gustavo clicar no link de verificação. Pexels: falta a chave em `~/.config/pexels/key`.
-- Feito depois: `tela-dividida/TEMPLATE.md` (camadas, paleta, fontes, curvas, linha do tempo, regras e parâmetros). Gustavo escolheu seguir sem afinar mais o painel.
-- Próximo: trocar conteúdo (roteiro Civitasly + fotos Openverse CC0/Pexels) no template.
+## Proposta para arquivo compartilhado
+Nenhuma.

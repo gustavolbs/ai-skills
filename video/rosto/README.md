@@ -2,6 +2,8 @@
 
 Cinco modelos: [Tela dividida](tela-dividida/REFERENCIA.md), [Explicador](explicador/REFERENCIA.md), [Estúdio](estudio/REFERENCIA.md), [Documentário](documentario/REFERENCIA.md) e [Editorial](editorial/REFERENCIA.md).
 
+Lógica de cada modelo em `<modelo>/TEMPLATE.md`; regras comuns e guia de escolha em [CONCEITOS.md](CONCEITOS.md).
+
 **Rosto (decidido em 18/12/2026):** a Marina (avatar HeyGen) com a voz Roberta, como no perfil do Civitasly. A gravação do Gustavo entra quando os créditos da HeyGen acabarem ou se o avatar não ficar bom. A voz Will não serve para rosto feminino.
 
 ## O que os cinco têm em comum
