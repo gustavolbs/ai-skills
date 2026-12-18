@@ -95,6 +95,29 @@ Ritmo: a cena B tem 94 quadros (3,9 s): montagem 69 quadros (até o carimbo firm
 
 Fixos do modelo: guias, marcas de corte, curvas, margem esquerda, saída para a esquerda, corte seco.
 
+## Conceito (o que levar para outros vídeos)
+
+**A ideia:** uma frase de venda por cena, dita em duas vozes tipográficas. O grito carrega a palavra que importa; o sussurro só liga. Papel, recorte e carimbo dão cara de peça feita à mão, não de slide.
+
+**Quando usar:** mensagem curta de posicionamento, com uma tese clara e um nome no fim. Cabe em 3 a 5 frases.
+Não serve para tutorial, lista longa ou história com personagem.
+
+**Princípios que valem fora deste template:**
+
+1. **Uma frase por cena; a cena acaba quando a frase acaba.** Depois da última palavra, nada se mexe por ~0,8 s. Só então a cena sai.
+2. **Duas vozes.** Grotesca condensada pesada, caixa-alta, para a palavra forte. Serifa itálica fina, minúscula, para a ligação. Quem lê só o grito já entende.
+3. **Um destaque de cor por frase.** Uma palavra troca de cor. Nunca duas.
+4. **O texto entra no ritmo da fala.** Letra a letra (1 a 1,2 quadro entre letras), com pausas entre palavras.
+5. **O abstrato ganha um carimbo concreto.** Palavra vaga ("imagem") recebe um carimbo que diz o que ela é na prática ("logo · site · rótulo"). O carimbo bate com escala que passa e volta.
+6. **A cor vem do bloco, nunca da foto.** Recorte P&B sobre disco ou bloco chapado.
+7. **O nome ganha o único bloco de cor.** A marca entra por último, dentro do bloco que cresce da esquerda.
+8. **Transição é um empurrão, não um fade.** A cena sai para a esquerda acelerando e corta seco.
+
+**O que pode variar sem quebrar o modelo:** cores (papel + cor da marca), fontes (desde que grito condensado + sussurro itálico), textos, número de cenas, duração das pausas, recorte, texto do carimbo.
+**O que não pode variar:** duas vozes, um destaque por frase, recorte P&B sobre cor chapada, entrada letra a letra, leitura parada depois da frase, saída lateral com corte seco, nome no bloco no fim.
+
+Outra sessão estudou o mesmo vídeo como modelo 23 (`video/colagem/TEMPLATE.md`, branch `claude/video-colagem-fa5ab7`) e chegou aos mesmos princípios. Vale juntar os dois num modelo só.
+
 ## O que a réplica ainda não reproduz
 
 - Arquivo 101 (26 dB): na saída rápida, as bordas das letras ficam meio pixel fora.

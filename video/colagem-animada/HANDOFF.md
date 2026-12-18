@@ -1,3 +1,25 @@
-# Colagem animada: handoff
+# Colagem animada (32): handoff
 
-Veja `../colagem-simples/HANDOFF.md`. As duas colagens dividem fontes, recortes e o código `colagem.py`.
+18/12/2026. Branch `claude/video-tipografia-f8beeb`. Método novo (Gustavo, 18/12): réplica do template antes de qualquer conteúdo. Depois, também do Gustavo: entender a estrutura e extrair conceitos, não clonar.
+
+## Feito
+
+- Réplica no Raea em `replica/` (v1 a v5). Média v5: 28,85 dB PSNR, 0,948 SSIM. Não está igual.
+- Transição medida: glitch por fatias horizontais (desfoque, brilho x1,036, um quadro repetido).
+- `TEMPLATE.md`: camadas, paleta, fontes, curvas, linha do tempo, parâmetros e seção Conceito.
+
+## Onde parou
+
+Réplica parada em v5 de propósito. Esperando o Gustavo ler o `TEMPLATE.md`.
+
+## Próximos passos
+
+1. Gustavo lê os dois TEMPLATE.md (31 e 32).
+2. Encaixar o roteiro do Civitasly no modelo 31 ou 32. O 32 pede um número verdadeiro do roteiro aprovado.
+3. Juntar 31 com o modelo 23 da sessão `claude/video-colagem-fa5ab7` (mesmo vídeo).
+
+## Riscos
+
+- `replica.tsx` ainda tem o texto e a marca da referência. É só estudo: nunca use no vídeo final.
+- Recortes e `consola.ttf` ficam fora do git (ver `replica/README.md`).
+- Para mais dB: `rotate(0.01deg)` na letra desliga o arredondamento de texto do Raea (achado da outra sessão, não testado aqui).
