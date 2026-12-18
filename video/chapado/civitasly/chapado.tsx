@@ -1,7 +1,7 @@
 // Chapado, Civitasly: "A boa notícia da Patrícia" (approved script), the assistant step.
 // Follows video/chapado/TEMPLATE.md: neighborhood, dive into one window, Patrícia at home,
 // the app's real "Novo aluguel" screen fills piece by piece, result, cut to dark.
-// Coordinates in a 288x512 space, rendered at 1080x1920, 24 fps, 120 frames.
+// Coordinates in a 288x512 space, rendered at 1080x1920, 24 fps, 240 frames (10 s).
 import { AbsoluteFill, Composition, registerRoot, useCurrentFrame } from "raea";
 import { DMSANS } from "./fontes.gen";
 
@@ -125,7 +125,7 @@ function Result({ f }: { f: number }) {
 
 function AppScreen({ f }: { f: number }) {
   const summary = clamp((f - 102) / 4);
-  const shake = f >= 113 && f <= 117 ? [0, 1.6, -1.4, 0.9, -0.5][f - 113] : 0;
+  const shake = f >= 113 && f < 118 ? [0, 1.6, -1.4, 0.9, -0.5][Math.floor(f) - 113] : 0;
   return (<g transform={`translate(${52 + shake} 34)`}>
     <rect x={-6} y={-6} width={196} height={240} rx={16} fill={C.ink} />
     <clipPath id="scr"><rect x={0} y={0} width={184} height={228} rx={11} /></clipPath>
@@ -197,19 +197,21 @@ function Interior({ f }: { f: number }) {
 }
 
 // ---------- Caption: short phrases, word by word, keyword in the accent ----------
+// Timed on output frames: about 2 s per phrase, a new word every 6 frames.
 const PHRASES: { at: number; words: string[]; key: number }[] = [
   { at: 0, words: ["Alugou", "um", "imóvel?"], key: 2 },
-  { at: 26, words: ["Mande", "um", "áudio"], key: 2 },
-  { at: 52, words: ["para", "o", "assistente."], key: 2 },
-  { at: 74, words: ["Ele", "prepara", "o", "rascunho."], key: 3 },
-  { at: 98, words: ["Confira", "e", "confirme."], key: 2 },
+  { at: 46, words: ["Mande", "um", "áudio"], key: 2 },
+  { at: 92, words: ["para", "o", "assistente."], key: 2 },
+  { at: 138, words: ["Ele", "prepara", "o", "rascunho."], key: 3 },
+  { at: 190, words: ["Confira", "e", "confirme."], key: 2 },
 ];
+const WORD_GAP = 6;
 // shortcut: width from a per-character estimate for DM Sans 600 at 11 px; measure the font if a word clips.
 const charW = (w: string) => [...w].reduce((s, ch) => s + (/[mwMW]/.test(ch) ? 9.4 : /[il.,?]/.test(ch) ? 3.2 : /[A-Z]/.test(ch) ? 7.6 : 6.3), 0);
 
 function Caption({ f, dark }: { f: number; dark: boolean }) {
   const ph = [...PHRASES].reverse().find((p) => f >= p.at)!;
-  const n = ph.words.filter((_, j) => f >= ph.at + j * 4).length;
+  const n = ph.words.filter((_, j) => f >= ph.at + j * WORD_GAP).length;
   const shown = ph.words.slice(0, n);
   const space = 3.4;
   const width = shown.reduce((s, w) => s + charW(w), 0) + space * (n - 1);
@@ -217,7 +219,7 @@ function Caption({ f, dark }: { f: number; dark: boolean }) {
   return (<g>
     {dark ? null : <rect x={144 - width / 2 - 9} y={375} width={width + 18} height={19} rx={9.5} fill={C.ink} />}
     {shown.map((w, j) => {
-      const age = f - (ph.at + j * 4);
+      const age = f - (ph.at + j * WORD_GAP);
       const s = j === n - 1 ? 0.6 + 0.4 * outBack(age / 3) : 1;
       const cx = x + charW(w) / 2;
       x += charW(w) + space;
@@ -235,8 +237,20 @@ function dive(f: number) {
   return t < 0.6 ? 0.6 * Math.pow(t / 0.6, 2.2) : 0.6 + 0.4 * outCubic((t - 0.6) / 0.4);
 }
 
+// 10 s cut: output frame -> the 5 s template timeline. Outside and the dive keep their speed;
+// "inside, still" and the pieces stretch, as TEMPLATE.md allows for longer videos.
+const WARP: [number, number][] = [[0, 0], [18, 9], [34, 26], [130, 72], [172, 91], [200, 105], [216, 113], [224, 117.9], [230, 118], [240, 120]];
+function warp(o: number) {
+  for (let k = 1; k < WARP.length; k++) {
+    const [o0, g0] = WARP[k - 1], [o1, g1] = WARP[k];
+    if (o <= o1) return g0 + ((o - o0) / (o1 - o0)) * (g1 - g0);
+  }
+  return 120;
+}
+
 function Scene() {
-  const f = useCurrentFrame();
+  const out = useCurrentFrame();
+  const f = warp(out);
   const e = dive(f);
   const s = Math.pow(S_END, e);
   const c = { x: TARGET.x + TARGET.w / 2, y: TARGET.y + TARGET.h / 2 };
@@ -254,9 +268,9 @@ function Scene() {
             <g clipPath="url(#win)"><Interior f={f} /></g>
           </g>
         </g>)}
-      <Caption f={f} dark={cut} />
+      <Caption f={out} dark={cut} />
     </svg>
   </AbsoluteFill>);
 }
 
-registerRoot(() => <Composition id="chapado" component={Scene} width={1080} height={1920} fps={24} durationInFrames={120} />);
+registerRoot(() => <Composition id="chapado" component={Scene} width={1080} height={1920} fps={24} durationInFrames={240} />);

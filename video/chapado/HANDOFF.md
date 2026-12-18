@@ -45,3 +45,4 @@ Diagnóstico (do Claude, a confirmar):
 - Dentro: parede dourada, Patrícia manda o áudio pelo celular; tela-herói = "Novo aluguel" do app (campos reais de `option-rows.ts`: Inquilino, Imóvel, Aluguel, Endereço do boleto; botão "Cadastrar aluguel"; cores de `lib/theme.ts`), dados fictícios. Esqueleto → 4 peças → textos → anel fecha no botão → tela treme → corte escuro.
 - Legenda: 5 frases curtas, palavra a palavra, palavra-chave em dourado.
 - Riscos: a tela é redesenhada a partir do código do app (deedscope d5ff2c7ce), não é print. Mesa em ardósia pode parecer verde demais. Largura da legenda é estimada por letra.
+- 13:00 h2 (Gustavo: layout certo, legenda rápida demais): vídeo vai a 10 s (240 quadros). Fora e mergulho mantêm a velocidade; "dentro, parado" e as peças esticam (tabela WARP). Legenda em quadros de saída: ~2 s por frase, palavra nova a cada 6 quadros.
