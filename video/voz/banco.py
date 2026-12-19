@@ -1,0 +1,179 @@
+"""Banco SQLite do banco de voz: indexa takes em unidades, busca por texto e CLI."""
+import argparse
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from corte import entonacao, normaliza, pausas, rotulo, unidades, vence  # noqa: E402
+
+CARGA = Path(__file__).resolve().parent / "banco-carga.json"
+CACHE = Path.home() / "WORK" / "_ferramentas" / "voz-cache"
+
+ESQUEMA = """
+create table if not exists take(id integer primary key, hash text unique, mp3 text, projeto text, marca text,
+  modelo text, voz text, passou integer, aprovado integer default 0, criado text default current_timestamp);
+create table if not exists unidade(id integer primary key, take_id integer references take(id), ordem integer,
+  texto text, norm text, palavras_json text, ini real, fim real, pausa_antes real, pausa_depois real,
+  pontuacao text, posicao text, frase_id integer, contorno text, wps real, energia_db real, f0_ini real,
+  f0_fim real, rotulo text, vence integer default 0, embedding blob);
+create table if not exists frase(id integer primary key, take_id integer references take(id), texto text,
+  norm text, unidade_ini integer, unidade_fim integer, embedding blob);
+create table if not exists emenda(id integer primary key, narracao text, tempo_s real, unidade_a integer,
+  unidade_b integer, salto_db real, salto_st real, pausa_s real, modelo_a text, modelo_b text, ruim integer default 0);
+create index if not exists unidade_take on unidade(take_id);
+create virtual table if not exists unidade_fts using fts5(norm, content='unidade', content_rowid='id');
+create virtual table if not exists frase_fts using fts5(norm, content='frase', content_rowid='id');
+"""
+
+
+def abre(caminho=None):
+    p = Path(caminho or os.environ.get("VOZ_BANCO") or Path.home() / "WORK" / "_ferramentas" / "voz-banco.sqlite")
+    p.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(p)
+    con.executescript(ESQUEMA)
+    return con
+
+
+def _hash(mp3):
+    return hashlib.sha256(Path(mp3).read_bytes()).hexdigest()[:16]
+
+
+def indexa(con, mp3, palavras, *, projeto, marca, modelo, voz, passou, alias=None):
+    import librosa
+    mp3 = Path(mp3)
+    h = _hash(mp3)
+    achou = con.execute("select id from take where hash=?", (h,)).fetchone()
+    if achou:
+        return achou[0]
+    a, sr = librosa.load(str(mp3), sr=None, mono=True)
+    us = unidades(palavras, pausas(a, sr), len(a) / sr)
+    with con:
+        tid = con.execute("insert into take(hash, mp3, projeto, marca, modelo, voz, passou) values(?,?,?,?,?,?,?)",
+                          (h, str(mp3), projeto, marca, modelo, voz, int(passou))).lastrowid
+        # frases: da unidade que abre até a que termina em . ? ! (ou a última do take)
+        grupos, atual = [], []
+        for i, u in enumerate(us):
+            atual.append(i)
+            if u["pontuacao"] in (".", "?", "!") or i == len(us) - 1:
+                grupos.append(atual)
+                atual = []
+        ids = {}
+        for ordem, u in enumerate(us):
+            ent = entonacao(a, sr, u["ini"], u["fim"], len(u["palavras"]))
+            norm = " ".join(normaliza(u["texto"], alias))
+            cur = con.execute(
+                "insert into unidade(take_id, ordem, texto, norm, palavras_json, ini, fim, pausa_antes, pausa_depois,"
+                " pontuacao, contorno, wps, energia_db, f0_ini, f0_fim, rotulo, vence) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (tid, ordem, u["texto"], norm, json.dumps(u["palavras"], ensure_ascii=False), u["ini"], u["fim"],
+                 u["pausa_antes"], u["pausa_depois"], u["pontuacao"], ent["contorno"], ent["wps"], ent["energia_db"],
+                 ent["f0_ini"], ent["f0_fim"],
+                 rotulo(u["pontuacao"], ent["contorno"], ordem == len(us) - 1, u["texto"]), int(vence(u["texto"]))))
+            ids[ordem] = cur.lastrowid
+            con.execute("insert into unidade_fts(rowid, norm) values(?,?)", (cur.lastrowid, norm))
+        for g in grupos:
+            texto = " ".join(us[i]["texto"] for i in g)
+            norm = " ".join(normaliza(texto, alias))
+            fid = con.execute("insert into frase(take_id, texto, norm, unidade_ini, unidade_fim) values(?,?,?,?,?)",
+                              (tid, texto, norm, ids[g[0]], ids[g[-1]])).lastrowid
+            con.execute("insert into frase_fts(rowid, norm) values(?,?)", (fid, norm))
+            for k, i in enumerate(g):
+                pos = "fecha" if k == len(g) - 1 else "abre" if k == 0 else "meio"
+                con.execute("update unidade set posicao=?, frase_id=? where id=?", (pos, fid, ids[i]))
+    return tid
+
+
+def carrega(con, cache_dir, mapa):
+    cache_dir = Path(cache_dir)
+    r = {"indexados": 0, "pulados": 0}
+    for mp3 in sorted(cache_dir.glob("*.mp3")):
+        meta = mapa["takes"].get(mp3.stem)
+        pj = mp3.with_suffix(".palavras.json")
+        if not meta or not pj.exists():
+            r["pulados"] += 1
+            continue
+        indexa(con, mp3, json.loads(pj.read_text()), alias=mapa.get("alias"), **meta)
+        r["indexados"] += 1
+    return r
+
+
+def busca(con, texto, marca=None, limite=10):
+    toks = normaliza(texto)
+    if not toks:
+        return []
+    q = " ".join(f'"{t}"' for t in toks)
+    sql = ("select u.id, t.mp3, u.texto, u.ini, u.fim, u.posicao, u.rotulo, u.vence, u.contorno, t.marca, t.passou, t.aprovado "
+           "from unidade_fts f join unidade u on u.id=f.rowid join take t on t.id=u.take_id where unidade_fts match ?")
+    args = [q]
+    if marca:
+        sql += " and t.marca=?"
+        args.append(marca)
+    sql += " order by bm25(unidade_fts), u.id limit ?"
+    args.append(limite)
+    cols = ("id", "take", "texto", "ini", "fim", "posicao", "rotulo", "vence", "contorno", "marca", "passou", "aprovado")
+    out = []
+    for row in con.execute(sql, args):
+        d = dict(zip(cols, row))
+        d["take"] = Path(d["take"]).stem
+        out.append(d)
+    return out
+
+
+def aprova(con, hashes):
+    quer = set(hashes)
+    with con:
+        for tid, h, mp3 in con.execute("select id, hash, mp3 from take").fetchall():
+            if h in quer or Path(mp3).stem in quer:
+                con.execute("update take set aprovado=1 where id=?", (tid,))
+
+
+def marca_vence(con, unidade_id):
+    with con:
+        con.execute("update unidade set vence=1 where id=?", (unidade_id,))
+
+
+def emenda_ruim(con, emenda_id):
+    with con:
+        con.execute("update emenda set ruim=1 where id=?", (emenda_id,))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="voz-banco")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("carrega")
+    b = sub.add_parser("busca")
+    b.add_argument("texto")
+    b.add_argument("--marca")
+    b.add_argument("--limite", type=int, default=10)
+    for nome in ("parecido", "monta", "embute"):
+        sub.add_parser(nome).add_argument("args", nargs="*")
+    sub.add_parser("aprova").add_argument("hashes", nargs="+")
+    sub.add_parser("vence").add_argument("unidade", type=int)
+    sub.add_parser("emenda-ruim").add_argument("emenda", type=int)
+    a = ap.parse_args(argv)
+    if a.cmd in ("parecido", "monta", "embute"):
+        print(f"voz-banco {a.cmd}: ainda não implementado", file=sys.stderr)
+        return 2
+    con = abre()
+    if a.cmd == "carrega":
+        r = carrega(con, CACHE, json.loads(CARGA.read_text()))
+        print(f"indexados {r['indexados']}, pulados {r['pulados']}")
+    elif a.cmd == "busca":
+        for r in busca(con, a.texto, a.marca, a.limite):
+            print(f"{r['take']}  {r['ini']:.2f}-{r['fim']:.2f}  {r['posicao']}/{r['rotulo']}"
+                  f"{'  VENCE' if r['vence'] else ''}  {r['texto']}")
+    elif a.cmd == "aprova":
+        aprova(con, a.hashes)
+    elif a.cmd == "vence":
+        marca_vence(con, a.unidade)
+    elif a.cmd == "emenda-ruim":
+        emenda_ruim(con, a.emenda)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

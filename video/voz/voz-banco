@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec "$HOME/WORK/_ferramentas/voz-venv/bin/python" "$(dirname "$(readlink -f "$0")")/banco.py" "$@"

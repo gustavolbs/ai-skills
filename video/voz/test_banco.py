@@ -1,0 +1,132 @@
+import json
+import subprocess
+
+import numpy as np
+import pytest
+import soundfile as sf
+
+from banco import abre, aprova, busca, carrega, emenda_ruim, indexa, main, marca_vence
+
+SR = 16000
+KW = dict(projeto="t", marca="civitasly", modelo="m", voz="v", passou=True)
+
+
+def tom(dur, amp=0.5, f=200):
+    t = np.arange(int(SR * dur)) / SR
+    return (amp * np.sin(2 * np.pi * f * t)).astype(np.float32)
+
+
+def zeros(dur):
+    return np.zeros(int(SR * dur), dtype=np.float32)
+
+
+def faz_mp3(caminho, audio):
+    wav = caminho.with_suffix(".wav")
+    sf.write(str(wav), audio, SR)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), str(caminho)], check=True)
+    wav.unlink()
+    return caminho
+
+
+@pytest.fixture
+def banco(tmp_path):
+    return abre(tmp_path / "banco.sqlite")
+
+
+@pytest.fixture
+def take_sintetico(tmp_path):
+    mp3 = faz_mp3(tmp_path / "a.mp3", np.concatenate([tom(0.5), zeros(0.12), tom(0.7)]))
+    pal = [["Agora,", 0.0, 0.45], ["é", 0.65, 0.8], ["só", 0.8, 1.0], ["conferir.", 1.0, 1.25]]
+    return mp3, pal
+
+
+@pytest.fixture
+def take_ciivitasli(tmp_path):
+    mp3 = faz_mp3(tmp_path / "b.mp3", tom(1.0))
+    return mp3, [["Baixe", 0.0, 0.3], ["o", 0.3, 0.4], ["Ciivitas-lí.", 0.4, 0.95]]
+
+
+@pytest.fixture
+def take_preco(tmp_path):
+    mp3 = faz_mp3(tmp_path / "c.mp3", tom(1.0))
+    return mp3, [["Custa", 0.0, 0.2], ["noventa", 0.2, 0.5], ["e", 0.5, 0.6], ["sete", 0.6, 0.8], ["reais.", 0.8, 0.95]]
+
+
+def test_indexa_cria_unidades_e_frases(banco, take_sintetico):
+    tid = indexa(banco, *take_sintetico, **KW)
+    us = banco.execute("select texto, posicao, rotulo from unidade where take_id=? order by ordem", (tid,)).fetchall()
+    assert [u[0] for u in us] == ["Agora,", "é só conferir."]
+    assert us[-1][1] == "fecha"
+    assert us[0][1] == "abre"
+    assert banco.execute("select count(*) from frase").fetchone()[0] == 1
+
+
+def test_indexa_e_idempotente(banco, take_sintetico):
+    a = indexa(banco, *take_sintetico, **KW)
+    assert indexa(banco, *take_sintetico, **KW) == a
+    assert banco.execute("select count(*) from take").fetchone()[0] == 1
+    assert banco.execute("select count(*) from unidade").fetchone()[0] == 2
+
+
+def test_busca_por_texto_ignora_acento(banco, take_sintetico):
+    indexa(banco, *take_sintetico, **KW)
+    r = busca(banco, "e so conferir")[0]
+    assert r["texto"] == "é só conferir."
+    assert r["take"] == "a"
+
+
+def test_busca_filtra_marca(banco, take_sintetico):
+    indexa(banco, *take_sintetico, **KW)
+    assert busca(banco, "e so conferir", marca="urbanify") == []
+
+
+def test_alias_casa_grafia_antiga(banco, take_ciivitasli):
+    indexa(banco, *take_ciivitasli, **KW, alias={"ciivitasli": "civitasly"})
+    assert busca(banco, "Baixe o Civitasly")[0]["texto"] == "Baixe o Ciivitas-lí."
+
+
+def test_preco_marcado_como_vence(banco, take_preco):
+    indexa(banco, *take_preco, **KW)
+    r = busca(banco, "noventa e sete reais")
+    assert r and all(x["vence"] for x in r)
+
+
+def test_aprova_vence_e_emenda_ruim(banco, take_sintetico):
+    tid = indexa(banco, *take_sintetico, **KW)
+    h = banco.execute("select hash from take where id=?", (tid,)).fetchone()[0]
+    aprova(banco, [h])
+    assert banco.execute("select aprovado from take where id=?", (tid,)).fetchone()[0] == 1
+    uid = banco.execute("select id from unidade where take_id=? limit 1", (tid,)).fetchone()[0]
+    marca_vence(banco, uid)
+    assert banco.execute("select vence from unidade where id=?", (uid,)).fetchone()[0] == 1
+    banco.execute("insert into emenda(narracao, unidade_a, unidade_b) values('n', ?, ?)", (uid, uid))
+    eid = banco.execute("select id from emenda").fetchone()[0]
+    emenda_ruim(banco, eid)
+    assert banco.execute("select ruim from emenda where id=?", (eid,)).fetchone()[0] == 1
+
+
+def test_carga_pula_hash_fora_do_mapa(banco, tmp_path, take_sintetico):
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    for nome in ("aaaa", "bbbb"):
+        (cache / f"{nome}.mp3").write_bytes(take_sintetico[0].read_bytes() + nome.encode())
+        (cache / f"{nome}.palavras.json").write_text(json.dumps(take_sintetico[1]))
+    mapa = {"alias": {}, "takes": {"aaaa": {"projeto": "t", "marca": "civitasly", "modelo": "m", "voz": "v", "passou": True}}}
+    assert carrega(banco, cache, mapa) == {"indexados": 1, "pulados": 1}
+
+
+def test_cli_busca(tmp_path, monkeypatch, capsys, take_sintetico):
+    monkeypatch.setenv("VOZ_BANCO", str(tmp_path / "cli.sqlite"))
+    indexa(abre(), *take_sintetico, **KW)
+    assert main(["busca", "e so conferir"]) == 0
+    assert "é só conferir." in capsys.readouterr().out
+
+
+@pytest.mark.xfail(strict=True, reason="Task 4")
+def test_monta_banco_vazio(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("VOZ_BANCO", str(tmp_path / "nao-existe.sqlite"))
+    roteiro = tmp_path / "r.txt"
+    roteiro.write_text("Baixe o Civitasly.")
+    assert main(["monta", str(roteiro), "--perfil", "civitasly"]) == 0
+    out = capsys.readouterr().out
+    assert "0 de" in out and "créditos" in out
