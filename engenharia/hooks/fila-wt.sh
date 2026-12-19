@@ -10,7 +10,9 @@ fi
 base="${base:-main}"
 extra=""; [ "${base#*,}" != "$base" ] && { extra="${base#*,}"; base="${base%%,*}"; }  # varias bases: a 1a e o ponto de partida, as outras entram por merge
 name="$(basename "$repo")"; wt="$(dirname "$repo")/_wt/$name-$key"; br="feat/$(echo "$key" | tr 'A-Z' 'a-z')-$slug"
+mt() { mkdir -p "$repo/.claude/state" 2>/dev/null; python3 "$(dirname "$(readlink -f "$0")")/fila-metricas.py" add "$repo/.claude/state/metricas.jsonl" "$key" "$@" 2>/dev/null || true; }  # cronometro: nunca falha
 git -C "$repo" rev-parse --verify -q "$base" >/dev/null || { echo "base '$base' nao existe em $repo" >&2; exit 1; }
+mt setup inicio || true
 if [ ! -d "$wt" ]; then
   mkdir -p "$(dirname "$wt")"
   if git -C "$repo" rev-parse --verify -q "$br" >/dev/null; then git -C "$repo" worktree add "$wt" "$br" >&2
@@ -26,4 +28,5 @@ if [ -n "$extra" ] && [ -z "$(git log --oneline "$base"..HEAD 2>/dev/null | head
 fi
 if [ -f pnpm-lock.yaml ]; then pnpm install --prefer-offline --frozen-lockfile >&2
 elif [ -f package-lock.json ]; then npm ci --prefer-offline --no-audit --no-fund >&2; fi
+mt setup fim || true; mt dev inicio || true
 echo "$wt"

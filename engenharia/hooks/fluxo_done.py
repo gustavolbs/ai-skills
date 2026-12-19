@@ -266,8 +266,30 @@ def tail(text, n=45):
     return (head + '\n--- fim da saida ---\n' if head else '') + '\n'.join(l[:220] for l in lines[-12:])
 
 
+def _log_gate(root, steps, only, total):
+    """Cronometro por passo em <checkout principal>/.claude/state/metricas.jsonl. Falha em silencio."""
+    try:
+        common = git(root, 'rev-parse', '--git-common-dir').strip()
+        common = common if os.path.isabs(common) else os.path.join(root, common)
+        main = os.path.dirname(os.path.realpath(common))
+        b = os.path.basename(root.rstrip('/'))
+        key = 'integracao' if '-integration-' in b else (b[len(os.path.basename(main)) + 1:] if b.startswith(os.path.basename(main) + '-') else b)
+        pre = 'gate-rapido' if only else 'gate'
+        p = os.path.join(main, '.claude', 'state', 'metricas.jsonl')
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        now = int(time.time())
+        with open(p, 'a') as f:
+            for s in steps:
+                if s.get('secs') is not None:
+                    f.write(json.dumps({'t': now, 'k': key, 'f': '%s:%s' % (pre, s['id']), 'e': 'dur', 'd': int(s['secs'])}) + '\n')
+            f.write(json.dumps({'t': now, 'k': key, 'f': pre, 'e': 'dur', 'd': int(total)}) + '\n')
+    except Exception:
+        pass
+
+
 def run(root, only=None):
     # only = lista de ids: rodada parcial (fila, integracao rolante). Nao gera selo nem evidencia.
+    t_run = time.time()
     cfgp = find_cfg(root)
     if not cfgp:
         print('sem .claude/done.json neste repo')
@@ -349,6 +371,7 @@ def run(root, only=None):
         except Exception:
             pass
     open(os.path.join(sd, 'done-last.log' if not only else 'quick-last.log'), 'w').write('\n'.join(log))
+    _log_gate(root, steps, only, time.time() - t_run)
     if only:
         for x in steps:
             print('  %-18s %s' % (x['id'], 'pulado' if x.get('skipped') else ('ok %ss' % x['secs'] if x.get('ok') else 'FALHOU')))

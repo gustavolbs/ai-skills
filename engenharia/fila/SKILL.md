@@ -95,7 +95,8 @@ O ticket com selo ok segue na hora: dependentes andam. A revisão roda em parale
 5. Revisão aberta bloqueia só o gate final da integração (seção 5.6), nunca o desenvolvimento. Exceção: a revisão da fundação é síncrona.
 
 ## 4b. Métricas: ache o gargalo com dado
-Registre cada fase com `python3 ~/.claude_personal_home/hooks/fila-metricas.py add <repo>/.claude/state/metricas.jsonl <KEY> <fase> inicio|fim` (no WSL), na hora do evento. Fases: `espera-base`, `dev` (início da sessão ao `done`), `revisao` (selo ao `review.md`), `integracao` (merge e smoke), `correcao` ("Reaberto" ao novo selo), `qa`.
+Os hooks gravam sozinhos, em `<repo>/.claude/state/metricas.jsonl`: `setup` (`fila-wt.sh`), `admissao` (`fila-admit.sh <max> <KEY>`: sempre passe a KEY), `dev` e `revisao` (`fila-wait.sh`, pelo `done-stamp.json` e `review.md`) e `gate` com um `gate:<passo>` por passo (`fluxo_done.py run`; `quick` grava `gate-rapido:`). Você grava só `integracao`, `qa` e `correcao`, na hora do evento, com `python3 ~/.claude_personal_home/hooks/fila-metricas.py add <repo>/.claude/state/metricas.jsonl <KEY> <fase> inicio|fim` (no WSL). `dur <arquivo> <KEY> <fase> <segundos>` grava uma duração pronta.
+- **No INÍCIO de cada sprint**, renomeie o `metricas.jsonl` antigo para `metricas-<id da sprint anterior>.jsonl`, para o relatório não misturar sprints.
 - A cada 3 ciclos e no fim, rode `fila-metricas.py report <arquivo>`: mostra total, média, mediana, pior ticket e o **GARGALO**. Linha `ABERTO` = fase sem fim (ticket parado).
 - Gargalo em `espera-base`: falta fundação ou o grafo tem aresta demais. `revisao`: poucos revisores. `integracao`: conflitos demais, revise a previsão de arquivos. `correcao`: brief ou critério fraco. `dev`: ticket grande, divida.
 - No fim, cole a tabela no relatório da 6c e grave `pm.sh log note "metricas <id>: gargalo X, ..."`. Proponha ajuste só se o dado pedir.
