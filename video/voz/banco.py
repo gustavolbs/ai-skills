@@ -41,7 +41,7 @@ def banco_padrao():
 def abre(caminho=None):
     p = Path(caminho or banco_padrao())
     p.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(p)
+    con = sqlite3.connect(p, timeout=30)
     con.executescript(ESQUEMA)
     return con
 
@@ -56,9 +56,13 @@ def indexa(con, mp3, palavras, *, projeto, marca, modelo, voz, passou, alias=Non
     h = _hash(mp3)
     achou = con.execute("select id from take where hash=?", (h,)).fetchone()
     if achou:
+        with con:  # passou só sobe: take reprovado que depois passa vira elegível
+            con.execute("update take set passou=max(passou, ?) where id=?", (int(passou), achou[0]))
         return achou[0]
     a, sr = librosa.load(str(mp3), sr=None, mono=True)
     us = unidades(palavras, pausas(a, sr), len(a) / sr)
+    # pyin é lento: roda antes da transação de escrita para não segurar o lock do banco
+    ents = [entonacao(a, sr, u["ini"], u["fim"], len(u["palavras"])) for u in us]
     with con:
         tid = con.execute("insert into take(hash, mp3, projeto, marca, modelo, voz, passou) values(?,?,?,?,?,?,?)",
                           (h, str(mp3), projeto, marca, modelo, voz, int(passou))).lastrowid
@@ -71,7 +75,7 @@ def indexa(con, mp3, palavras, *, projeto, marca, modelo, voz, passou, alias=Non
                 atual = []
         ids = {}
         for ordem, u in enumerate(us):
-            ent = entonacao(a, sr, u["ini"], u["fim"], len(u["palavras"]))
+            ent = ents[ordem]
             norm = " ".join(normaliza(u["texto"], alias))
             cur = con.execute(
                 "insert into unidade(take_id, ordem, texto, norm, palavras_json, ini, fim, pausa_antes, pausa_depois,"
@@ -169,8 +173,8 @@ def _monta(roteiro, nome):
         ped = f["pedacos"][0]
         if ped["tipo"] == "banco":
             q = ",".join("?" * len(ped["unidades"]))
-            takes = [h for h, in con.execute(f"select t.hash from unidade u join take t on t.id=u.take_id where u.id in ({q})"
-                                             " group by t.hash order by min(u.id)", ped["unidades"])]
+            takes = [Path(m).stem for m, in con.execute(f"select t.mp3 from unidade u join take t on t.id=u.take_id where u.id in ({q})"
+                                             " group by t.id order by min(u.id)", ped["unidades"])]
             print(f"banco  {f['texto']}  ({' + '.join(takes)})")
         else:
             print(f"gerar  {f['texto']}  ({len(f['falado'])} caracteres)")
@@ -240,8 +244,8 @@ def main(argv=None):
         emenda_ruim(con, perto["id"])
         lados = con.execute("select unidade_a, unidade_b from emenda where id=?", (perto["id"],)).fetchone()
         if lados is None or None in lados:
-            print(f"emenda {perto['id']} ({perto['tempo_s']:.2f} s) registrada, mas não bloqueia reuso: "
-                  "um dos lados foi gerado e não vem do banco")
+            print(f"emenda {perto['id']} ({perto['tempo_s']:.2f} s) marcada como ruim: "
+                  "a unidade do banco não será mais usada, e a frase será gerada inteira")
         else:
             print(f"emenda {perto['id']} ({perto['tempo_s']:.2f} s) marcada como ruim")
     elif a.cmd == "vence":

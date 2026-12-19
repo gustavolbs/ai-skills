@@ -68,6 +68,7 @@ def main(argv=None):
                     v_banco = True
                 except Exception as e:  # montagem falhou: cai para a geracao completa
                     banco_erro = f"{type(e).__name__}: {e}"
+                    indexa_takes(list(gerados.values()), False)  # já pagos: entram no banco mesmo sem montagem
                     usa_banco, gerados, emendas, takes = False, {}, [], []
             if not v_banco:
                 v = gera(texto, perfil, n, cache)
@@ -107,7 +108,8 @@ def main(argv=None):
          "banco_resumo": relatorio_texto(plano) if usa_banco else None},
         ensure_ascii=False, indent=2, default=str))
     estado = f"versao {escolhida} passou" if escolhida else (erro or "nenhuma versao passou")
-    print(f"{estado}; {len(versoes)} tentada(s), {gasto} caracteres gastos; saida em {saida}")
+    print(f"{estado}; {len(versoes)} tentada(s), {gasto} caracteres gastos; saida em {saida}"
+          + (f"; banco_erro: {banco_erro}" if banco_erro else ""))
     return 0 if escolhida else (1 if erro else 2)
 
 

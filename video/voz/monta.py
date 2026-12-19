@@ -82,6 +82,9 @@ def planeja(con, texto, perfil, marca, alias=None):
     taxa = CREDITO_POR_CHAR[perfil["modelo"]]
     por_norm = _elegiveis(con, marca)
     ruins = set(con.execute("select unidade_a, unidade_b from emenda where ruim=1").fetchall())
+    # emenda ruim com um lado gerado (NULL): a unidade do banco sai, e a frase é gerada inteira
+    sai = {u for a, b in ruins if a is None or b is None for u in (a, b) if u is not None}
+    por_norm = {k: [u for u in us if u["id"] not in sai] for k, us in por_norm.items()}
     frases, total, gerar, prev = [], 0, 0, None
     for f in _frases(texto):
         falado = regras.fala(f, perfil["pronuncia"])

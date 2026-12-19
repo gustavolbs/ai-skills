@@ -119,6 +119,14 @@ def test_ignora_emenda_ruim(banco2):
     assert tipo(planeja(banco2, "Agora, é só conferir e confirmar.", PERFIL, "civitasly")) == "gerar"
 
 
+def test_emenda_ruim_com_lado_gerado_tira_a_unidade_do_banco(banco2):
+    u = unidade(banco2, "É só conferir e confirmar.")
+    texto = "É só conferir e confirmar."
+    assert tipo(planeja(banco2, texto, PERFIL, "civitasly")) == "banco"
+    banco2.execute("insert into emenda(narracao, unidade_a, unidade_b, ruim) values('n', ?, NULL, 1)", (u,))
+    assert tipo(planeja(banco2, texto, PERFIL, "civitasly")) == "gerar"
+
+
 def test_prefere_take_aprovado(banco2_com_copia_aprovada):
     p = planeja(banco2_com_copia_aprovada, "É só conferir e confirmar.", PERFIL, "civitasly")
     aprovado = banco2_com_copia_aprovada.execute("select hash from take where aprovado=1").fetchone()[0]

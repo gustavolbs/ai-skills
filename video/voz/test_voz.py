@@ -167,11 +167,17 @@ def test_erro_no_banco_nao_derruba(monkeypatch, api, roteiro, tmp_path):
     assert "OSError" in json.loads((tmp_path / "o/relatorio.json").read_text())["banco_erro"]
 
 
-def test_falha_na_montagem_cai_para_geracao_completa(monkeypatch, api, banco_tmp, tmp_path):
+def test_falha_na_montagem_cai_para_geracao_completa(monkeypatch, api, banco_tmp, tmp_path, capsys):
     banco_com_frase(banco_tmp, tmp_path)
     def quebra(*a, **k):
         raise RuntimeError("ffmpeg caiu")
     monkeypatch.setattr(voz, "junta", quebra)
+    indexados, real_indexa = [], voz.indexa
+
+    def espia_indexa(con, mp3, palavras, **k):
+        indexados.append((palavras, k["passou"]))
+        return real_indexa(con, mp3, palavras, **k)
+    monkeypatch.setattr(voz, "indexa", espia_indexa)
     chamadas = espia_gera(monkeypatch)
     portoes(monkeypatch, [True])
     texto = "É só conferir e confirmar. Frase nova."
@@ -180,6 +186,10 @@ def test_falha_na_montagem_cai_para_geracao_completa(monkeypatch, api, banco_tmp
     assert chamadas[-1] == (texto, 1)
     rel = json.loads((out / "relatorio.json").read_text())
     assert "RuntimeError" in rel["banco_erro"] and rel["trechos_do_banco"] == []
+    assert "banco_erro: RuntimeError: ffmpeg caiu" in capsys.readouterr().out
+    # a frase gerada já foi paga: entra no banco (passou False) antes da geração completa (passou True)
+    assert [(" ".join(p[0] for p in pal), ok) for pal, ok in indexados] == [
+        ("Frase nova.", False), (texto, True)]
 
 
 def test_montagem_reprovada_cai_para_geracao_completa(monkeypatch, api, banco_tmp, tmp_path):

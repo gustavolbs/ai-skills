@@ -198,5 +198,41 @@ def test_emenda_ruim_lado_gerado_avisa_que_nao_bloqueia(pasta_rel, capsys):
     con.commit()
     assert main(["emenda-ruim", str(pasta), "2.9"]) == 0
     out = capsys.readouterr().out
-    assert "não bloqueia reuso" in out and "marcada como ruim" not in out
+    assert "marcada como ruim" in out and "gerada inteira" in out
     assert con.execute("select ruim from emenda where id=?", (ids[0],)).fetchone()[0] == 1
+
+
+def test_indexa_hash_conhecido_sobe_passou_e_nunca_desce(banco, take_sintetico):
+    tid = indexa(banco, *take_sintetico, **{**KW, "passou": False})
+    assert banco.execute("select passou from take where id=?", (tid,)).fetchone()[0] == 0
+    assert indexa(banco, *take_sintetico, **KW) == tid
+    assert banco.execute("select passou from take where id=?", (tid,)).fetchone()[0] == 1
+    indexa(banco, *take_sintetico, **{**KW, "passou": False})
+    assert banco.execute("select passou from take where id=?", (tid,)).fetchone()[0] == 1
+
+
+def test_pyin_roda_fora_da_transacao_e_banco_espera_30s(tmp_path, monkeypatch, take_sintetico):
+    import banco as b
+    con = abre(tmp_path / "t.sqlite")
+    assert con.execute("pragma busy_timeout").fetchone()[0] == 30000
+    real, vistos = b.entonacao, []
+
+    def espia(*a, **k):
+        vistos.append(con.in_transaction)
+        return real(*a, **k)
+    monkeypatch.setattr(b, "entonacao", espia)
+    indexa(con, *take_sintetico, **KW)
+    assert vistos and not any(vistos)
+
+
+def test_cli_monta_mostra_nome_do_take_e_nao_o_hash(tmp_path, monkeypatch, capsys):
+    from test_monta import TAKE2, _take
+    monkeypatch.setenv("VOZ_BANCO", str(tmp_path / "m.sqlite"))
+    con = abre()
+    _take(con, tmp_path / "meutake.mp3", TAKE2, 1.5)
+    h = con.execute("select hash from take").fetchone()[0]
+    roteiro = tmp_path / "r.md"
+    roteiro.write_text("> É só conferir e confirmar.\n")
+    assert main(["monta", str(roteiro), "--perfil", "civitasly"]) == 0
+    out = capsys.readouterr().out
+    assert "(meutake)" in out and h not in out
