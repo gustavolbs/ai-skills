@@ -1283,3 +1283,29 @@ def test_erro_no_descarte_nao_derruba_planejado(nd, monkeypatch):
     rotina.cmd_enviar("09:00")
     assert any(e["tipo"] == "aviso" and "descarte" in e["texto"] for e in nd.eventos())
     assert "falha" not in tipos(nd) and len(nd.enviados) >= 1
+
+
+_CREDITOS_REAL = rotina.creditos_usados
+
+
+def test_creditos_usados_sem_chave_vira_runtime_error(monkeypatch):
+    import voz_elevenlabs
+
+    def sem_chave():
+        raise SystemExit("sem chave: defina ELEVENLABS_API_KEY")
+
+    monkeypatch.setattr(voz_elevenlabs, "chave", sem_chave)
+    with pytest.raises(RuntimeError, match="sem chave"):
+        rotina.creditos_usados()
+
+
+def test_noticias_sem_chave_elevenlabs_segue_com_teto_falso(nt, monkeypatch):
+    import voz_elevenlabs
+
+    def sem_chave():
+        raise SystemExit("sem chave: defina ELEVENLABS_API_KEY")
+
+    monkeypatch.setattr(voz_elevenlabs, "chave", sem_chave)
+    monkeypatch.setattr(rotina, "creditos_usados", _CREDITOS_REAL)
+    rotina.cmd_noticias(HOJE_N)
+    assert nt.claudes[0][1]["teto_ok"] is False and busca_ev(nt, "civitasly")[0]["resultado"] == "noticia"

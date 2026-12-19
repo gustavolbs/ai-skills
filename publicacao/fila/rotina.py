@@ -184,7 +184,11 @@ def cmd_noticias(dia: date) -> None:
 def creditos_usados() -> int:
     sys.path.insert(0, str(REPO / "video" / "som"))
     import voz_elevenlabs
-    req = urllib.request.Request("https://api.elevenlabs.io/v1/user/subscription", headers={"xi-api-key": voz_elevenlabs.chave()})
+    try:
+        chave = voz_elevenlabs.chave()
+    except SystemExit as e:  # chave() usa sys.exit; quem chama só captura Exception
+        raise RuntimeError(str(e.code or "sem chave")) from None
+    req = urllib.request.Request("https://api.elevenlabs.io/v1/user/subscription", headers={"xi-api-key": chave})
     with urllib.request.urlopen(req, timeout=30) as r:
         return int(json.loads(r.read())["character_count"])
 

@@ -16,6 +16,7 @@ Claude sem tela:
 - O login OAuth do perfil pessoal no WSL expira. A rotina usa um token de 1 ano (`claude setup-token`) em `~/.config/fila/claude.env` (`CLAUDE_CODE_OAUTH_TOKEN`, chmod 600).
 - Linha que funcionou:
   `systemd-run --user --wait -p WorkingDirectory=$HOME/WORK/ai-skills -p EnvironmentFile=$HOME/.config/fila/claude.env -E CLAUDE_CONFIG_DIR=$HOME/.claude_personal_home $HOME/.local/bin/claude -p "<prompt>" --allowedTools "Write"`
+- O mesmo arquivo pode ter `ELEVENLABS_API_KEY=` (ou `ELEVENLABS_ENV_FILE=`, o caminho de um arquivo com a chave). Sem uma delas, `teto_ok` fica sempre False e a voz paga nunca roda.
 - O token vence em 19/12/2027. Renovar com `claude setup-token`.
 
 ## Timers (systemd do usuário)
