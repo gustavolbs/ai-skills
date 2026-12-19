@@ -161,13 +161,17 @@ def main(argv=None):
     b.add_argument("texto")
     b.add_argument("--marca")
     b.add_argument("--limite", type=int, default=10)
-    for nome in ("parecido", "monta", "embute"):
-        sub.add_parser(nome).add_argument("args", nargs="*")
+    sub.add_parser("monta").add_argument("args", nargs="*")
+    pa = sub.add_parser("parecido")
+    pa.add_argument("ideia")
+    pa.add_argument("--marca")
+    pa.add_argument("-k", type=int, default=5)
+    sub.add_parser("embute").add_argument("--baixar", action="store_true")
     sub.add_parser("aprova").add_argument("hashes", nargs="+")
     sub.add_parser("vence").add_argument("unidade", type=int)
     sub.add_parser("emenda-ruim").add_argument("emenda", type=int)
     a = ap.parse_args(argv)
-    if a.cmd in ("parecido", "monta", "embute"):
+    if a.cmd == "monta":
         print(f"voz-banco {a.cmd}: ainda não implementado", file=sys.stderr)
         return 2
     con = abre()
@@ -178,6 +182,19 @@ def main(argv=None):
         for r in busca(con, a.texto, a.marca, a.limite):
             print(f"{r['tipo']} {r['id']} [{r['rotulo']}] {r['texto']} ({r['take']} {r['ini']:.2f}-{r['fim']:.2f})"
                   f"{' VENCE' if r['vence'] else ''}")
+    elif a.cmd in ("embute", "parecido"):
+        import sentido
+        try:
+            if a.cmd == "embute":
+                n = sentido.embute(con, sentido.embutidor(baixar=a.baixar))
+                print(f"embutidos {n}")
+            else:
+                for r in sentido.parecido(con, a.ideia, a.marca, a.k):
+                    print(f"{r['score']:.3f} {r['tipo']} {r['id']} [{r['rotulo']}] {r['texto']} "
+                          f"({r['take']} {r['ini']:.2f}-{r['fim']:.2f}){' VENCE' if r['vence'] else ''}")
+        except RuntimeError as e:
+            print(f"voz-banco {a.cmd}: {e}", file=sys.stderr)
+            return 1
     elif a.cmd == "aprova":
         aprova(con, a.hashes)
     elif a.cmd == "vence":
