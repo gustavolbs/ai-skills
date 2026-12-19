@@ -962,3 +962,11 @@ def test_executa_noticia_nunca_solta(fab):
     rotina.continuar("C2")
     assert fab.claudes[0][1]["solto"] is False
     assert fab.rascunhos == [] and etapa(fab, "C2") == "aguarda_video"
+
+
+def test_pauta_ignora_horario_de_noticia(ctx, monkeypatch):
+    registro.anota({"tipo": "horario", "codigo": "C1", "marca": "civitasly", "peca": "reel", "data": "2026-12-21",
+                    "hora": "21:00", "modelo": "Colagem, narrada", "objetivo": "Notícia", "tema": "t", "noticia": True}, rotina.ARQ)
+    monkeypatch.setattr(rotina, "claude", lambda p, v, t: preenchida(rotina.SEMANAS / "2026-12-21.json"))
+    rotina.cmd_pauta(SEG)
+    assert len([e for e in ctx.eventos() if e["tipo"] == "horario" and not e.get("noticia")]) == 18

@@ -87,7 +87,7 @@ def cmd_pauta(segunda: date) -> None:
     cfg, eventos = config(), registro.le(ARQ)
     fim = segunda + timedelta(days=6)
     for e in eventos:
-        if e.get("tipo") == "horario" and segunda <= date.fromisoformat(e["data"]) <= fim:
+        if e.get("tipo") == "horario" and not e.get("noticia") and segunda <= date.fromisoformat(e["data"]) <= fim:
             return
     arq = SEMANAS / f"{segunda.isoformat()}.json"
     try:
