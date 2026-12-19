@@ -10,7 +10,8 @@ FUSO = registro.FUSO
 
 
 def completa(itens):
-    return [{**i, "modelo": "Viagem", "objetivo": "Engajamento", "tema": "tema"} for i in itens]
+    return [{**i, "peca": "reel" if i["peca"] == "post" else i["peca"],
+             "modelo": "Viagem", "objetivo": "Engajamento", "tema": "tema"} for i in itens]
 
 
 def test_horarios_semana():
@@ -75,3 +76,35 @@ def test_proximo_livre_usa_data_do_agendado():
     assert pauta.proximo_livre(CONFIG, eventos, "urbanify", "post", agora) == ("2026-12-21", "18:00")
     agora = datetime(2026, 12, 21, 19, 0, tzinfo=FUSO)
     assert pauta.proximo_livre(CONFIG, eventos, "urbanify", "post", agora) == ("2026-12-25", "18:00")
+
+
+def _urb(itens):
+    return next(i for i in itens if i["marca"] == "urbanify")
+
+
+def test_valida_urbanify_post_nao_trocado():
+    itens = completa(pauta.horarios(CONFIG, SEG))
+    _urb(itens)["peca"] = "post"
+    assert any("peca" in e for e in pauta.valida(itens, CONFIG))
+
+
+def test_valida_urbanify_carrossel_ok():
+    itens = completa(pauta.horarios(CONFIG, SEG))
+    _urb(itens)["peca"] = "carrossel"
+    assert pauta.valida(itens, CONFIG) == []
+
+
+def test_valida_civitasly_reel_vira_carrossel_erra():
+    itens = completa(pauta.horarios(CONFIG, SEG))
+    itens[0]["peca"] = "carrossel"
+    assert pauta.valida(itens, CONFIG)
+
+
+def test_proximo_livre_urbanify_ignora_peca():
+    eventos = [
+        {"tipo": "horario", "codigo": "U1", "marca": "urbanify", "peca": "post", "data": "2026-12-21", "hora": "18:00"},
+        {"tipo": "agendado", "codigo": "U1"},
+    ]
+    agora = datetime(2026, 12, 21, 9, 0, tzinfo=FUSO)
+    assert pauta.proximo_livre(CONFIG, eventos, "urbanify", "carrossel", agora) == ("2026-12-23", "18:00")
+    assert pauta.proximo_livre(CONFIG, eventos, "urbanify", "reel", agora) == ("2026-12-23", "18:00")

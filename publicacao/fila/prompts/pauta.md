@@ -8,7 +8,8 @@ Passos:
 2. Leia o "Menu de modelos aprovados" em `conteudo/fabrica/SKILL.md`. `modelo` é um nome exato desse menu. `objetivo` é um nome exato de `objetivos.md`.
 3. Leia `publicacao/fila/registro.jsonl` (se existir). Veja os eventos `horario` das 4 semanas anteriores. Equilibre modelos e objetivos: evite repetir o que mais saiu e não repita tema.
 4. Escolha o tema de cada item sozinha. Não pergunte nada. Um tema é uma frase curta e concreta.
-5. Reel da Civitasly e carrossel: escolha modelos do menu que combinem com o objetivo. Urbanify: prefira modelos de Colagem ou Tipográfico.
+5. Itens da Urbanify chegam com `peca` igual a "post" (marcador). Troque por "reel" ou "carrossel", conforme o tema. Não mude a `peca` dos itens da Civitasly.
+6. Reel da Civitasly e carrossel: escolha modelos do menu que combinem com o objetivo. Urbanify: prefira modelos de Colagem ou Tipográfico.
 
 Regras:
 - Não use `civitasly-reels` nem skills antigas da Civitasly.

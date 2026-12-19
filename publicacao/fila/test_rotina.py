@@ -93,7 +93,7 @@ def test_ouvir_ajuste_chama_refaz(ctx):
 
 def preenchida(path, **extra):
     itens = json.loads(path.read_text())
-    out = [{**i, "modelo": "Viagem", "objetivo": "Engajamento", "tema": f"tema {n}", **extra} for n, i in enumerate(itens)]
+    out = [{**i, "peca": "reel" if i["peca"] == "post" else i["peca"], "modelo": "Viagem", "objetivo": "Engajamento", "tema": f"tema {n}", **extra} for n, i in enumerate(itens)]
     path.write_text(json.dumps(out))
 
 

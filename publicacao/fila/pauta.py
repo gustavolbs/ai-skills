@@ -22,8 +22,18 @@ def horarios(config: dict, segunda: date) -> list[dict]:
     return [s for d in range(7) for s in _slots_do_dia(config, segunda + timedelta(days=d))]
 
 
+PECAS = ("reel", "carrossel")
+
+
 def _chave(i: dict) -> tuple:
-    return (i.get("marca"), i.get("peca"), i.get("data"), i.get("hora"))
+    peca = i.get("peca")
+    if i.get("marca") == "urbanify" and peca in PECAS:
+        peca = PECA_URBANIFY  # o slot da Urbanify guarda o placeholder; a pauta escolhe reel ou carrossel
+    return (i.get("marca"), peca, i.get("data"), i.get("hora"))
+
+
+def _mesma_peca(marca: str, a: str, b: str) -> bool:
+    return marca == "urbanify" or a == b
 
 
 def valida(itens: list[dict], config: dict) -> list[str]:
@@ -42,6 +52,8 @@ def valida(itens: list[dict], config: dict) -> list[str]:
             resta.remove(c)
         else:
             erros.append(f"item {n} sobrando ou repetido: {c}")
+        if i.get("peca") not in PECAS:
+            erros.append(f"item {n}: peca deve ser reel ou carrossel: {i.get('peca')!r}")
         if i.get("modelo") not in config["modelos"]:
             erros.append(f"item {n}: modelo fora do menu: {i.get('modelo')!r}")
         if i.get("objetivo") not in config["objetivos"]:
@@ -57,12 +69,12 @@ def proximo_livre(config: dict, eventos: list[dict], marca: str, peca: str, agor
     marcas = {e["codigo"]: (e.get("marca"), e.get("peca")) for e in eventos if e.get("tipo") == "horario"}
     ocupados = set()
     for e in eventos:
-        if e.get("tipo") == "agendado" and e.get("codigo") in slots and marcas[e["codigo"]] == (marca, peca):
+        if e.get("tipo") == "agendado" and e.get("codigo") in slots and marcas[e["codigo"]][0] == marca and _mesma_peca(marca, marcas[e["codigo"]][1], peca):
             ocupados.add((e.get("data"), e.get("hora")) if e.get("data") else slots[e["codigo"]])
     for d in range(60):
         dia = agora.date() + timedelta(days=d)
         for s in _slots_do_dia(config, dia):
-            if (s["marca"], s["peca"]) != (marca, peca) or (s["data"], s["hora"]) in ocupados:
+            if s["marca"] != marca or not _mesma_peca(marca, s["peca"], peca) or (s["data"], s["hora"]) in ocupados:
                 continue
             h, m = map(int, s["hora"].split(":"))
             if datetime(dia.year, dia.month, dia.day, h, m, tzinfo=agora.tzinfo) > agora:
