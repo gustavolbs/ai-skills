@@ -899,7 +899,7 @@ def test_noticias_cria_item_extra(nt):
 def test_noticias_sem_noticia_so_registra_busca(nt):
     nt.resposta = lambda marca: {"etapa": "sem_noticia"}
     rotina.cmd_noticias(HOJE_N)
-    assert tipos(nt) == ["busca_noticias", "busca_noticias"] and nt.enviados == []
+    assert [t for t in tipos(nt) if t != "reserva"] == ["busca_noticias", "busca_noticias"] and nt.enviados == []
     assert {e["resultado"] for e in busca_ev(nt)} == {"nenhuma"}
 
 
@@ -941,7 +941,7 @@ def test_noticias_falha_de_uma_marca_nao_para_a_outra(nt):
 
 def test_noticias_passa_webfetch(nt):
     rotina.cmd_noticias(HOJE_N)
-    assert nt.kw and all("WebFetch" in k and k.startswith(rotina.FERRAMENTAS) for k in nt.kw)
+    assert nt.kw and all(k == rotina.FERRAMENTAS + " WebFetch WebSearch" for k in nt.kw)
 
 
 def test_noticias_teto_estourado(nt, monkeypatch):
@@ -1041,7 +1041,7 @@ def test_noticia_nao_envia_antes_da_janela(nd):
     rotina.cmd_ouvir()
     assert nd.enviados == []
     nd.quando(8, 0)
-    registro.anota({"tipo": "roteiro_pronto", "precisa_ok": True, "codigo": "C2"}, rotina.ARQ)  # outro código: ignorado
+    item("C2", [{"tipo": "roteiro_pronto", "precisa_ok": True, "codigo": "C2"}])  # outro código, planejado: ignorado
     rotina.cmd_ouvir()
     assert nd.enviados == []
     nd.quando(14, 0)
@@ -1058,7 +1058,7 @@ def test_noticia_sem_ok_roteiro_ate_12_descarta(nd):
     rotina.cmd_ouvir()
     rotina.cmd_ouvir()
     assert len(descartados(nd)) == 1 and etapa(nd, "C1") == "descartado"
-    assert len(nd.enviados) == 1 and nd.enviados[0][0].startswith("[fila] C1 notícia descartada: ")
+    assert len(nd.enviados) == 1 and nd.enviados[0][0].startswith("C1 notícia descartada: ")
 
 
 def test_noticia_sem_agendar_ate_20_descarta(nd):
@@ -1144,7 +1144,7 @@ def test_enviar_nao_manda_noticia_vencida(nd):
     nd.quando(9, 0)
     rotina.cmd_enviar("09:00")
     assert etapa(nd, "C1") == "descartado" and "enviado" not in tipos(nd)
-    assert len(nd.enviados) == 1 and nd.enviados[0][0].startswith("[fila] C1 notícia descartada")
+    assert len(nd.enviados) == 1 and nd.enviados[0][0].startswith("C1 notícia descartada")
 
 
 def test_ok_em_tempo_nao_e_descartado_pelo_ouvir_atrasado(nd):
@@ -1164,7 +1164,8 @@ def test_ok_do_video_em_tempo_nao_e_descartado(nd):
     t = datetime(2026, 12, 21, 20, 0, 30, tzinfo=registro.FUSO)
     rotina.agora = lambda: t
     rotina.cmd_ouvir()
-    assert descartados(nd) == [] and etapa(nd, "C1") == "agendado" or etapa(nd, "C1") != "descartado"
+    assert descartados(nd) == [] and etapa(nd, "C1") == "agendado"
+    assert [e for e in nd.eventos() if e["tipo"] == "ok"][-1]["etapa"] == "video"
 
 
 def test_resposta_tardia_ainda_descarta(nd):
@@ -1185,3 +1186,100 @@ def test_ouvir_as_09_nao_duplica_o_envio_fixo(nd):
     nd.quando(9, 5)
     rotina.cmd_ouvir()
     assert len(nd.enviados) == 1
+
+
+# ---- Revisão final (notícias) ----
+
+
+def test_noticias_carrega_site_ate_o_horario(nt):
+    nt.cand = [{**c, "site": "https://valor.globo.com"} for c in CAND]
+    rotina.cmd_noticias(HOJE_N)
+    c1 = [e for e in nt.eventos() if e["tipo"] == "horario"][0]
+    n = [e for e in nt.eventos() if e["tipo"] == "noticia"][0]
+    assert c1["site"] == "https://valor.globo.com" and n["site"] == "https://valor.globo.com"
+
+
+def test_noticias_reserva_codigo_durante_o_claude(nt, monkeypatch):
+    antes = rotina.claude
+
+    def com_pauta(prompt, vars, timeout, ferramentas=rotina.FERRAMENTAS):
+        if vars["marca"] == "civitasly":  # cmd_pauta roda enquanto o claude pensa
+            registro.anota({"tipo": "horario", "codigo": registro.novo_codigo(registro.le(rotina.ARQ), "civitasly"),
+                            "marca": "civitasly", "peca": "reel", "data": "2026-12-22", "hora": "12:00",
+                            "modelo": "Viagem", "objetivo": "Engajamento", "tema": "t"}, rotina.ARQ)
+        antes(prompt, vars, timeout, ferramentas)
+
+    monkeypatch.setattr(rotina, "claude", com_pauta)
+    rotina.cmd_noticias(HOJE_N)
+    h = {e["codigo"]: e for e in nt.eventos() if e["tipo"] == "horario" and e["marca"] == "civitasly"}
+    assert sorted(h) == ["C1", "C2"] and h["C1"].get("noticia") is True and not h["C2"].get("noticia")
+
+
+def test_ouvir_sem_messages_db_segue(nd, monkeypatch):
+    boa, chamadas = whats.respostas, []
+
+    def quebra(eventos):
+        chamadas.append(1)
+        if len(chamadas) == 1:
+            raise OSError("unable to open database file")
+        return boa(eventos)
+
+    monkeypatch.setattr(whats, "respostas", quebra)
+    noticia(extra=[ROT_PRONTO, ENV_R, {"tipo": "ajuste", "etapa": "roteiro", "texto": "a", "msg": "m2"}, ROT_PRONTO])
+    nd.pronto()
+    nd.quando(10, 30)
+    rotina.cmd_ouvir()
+    assert len(nd.enviados) == 1 and "roteiro novo" in nd.enviados[0][0]  # _noticias_prontas rodou
+
+
+def test_roteiro_de_noticia_leva_fonte(nd):
+    noticia(extra=[ROT_PRONTO])
+    registro.anota({"tipo": "horario", "codigo": "C3", "marca": "civitasly", "peca": "reel", "data": "2026-12-21", "hora": "21:00",
+                    "modelo": "Colagem, narrada", "objetivo": "Notícia", "tema": "t", "publico": False, "noticia": True,
+                    "link": "https://n/9", "fonte": "Valor", "site": "https://valor.globo.com", "titulo": "t"}, rotina.ARQ)
+    registro.anota({"tipo": "roteiro_pronto", "precisa_ok": True, "codigo": "C3"}, rotina.ARQ)
+    nd.pronto("C1")
+    nd.pronto("C3")
+    nd.quando(9, 0)
+    rotina.cmd_enviar("09:00")
+    textos = {t for t, _ in nd.enviados}
+    assert any("Fonte: G1 https://n/1" in t for t in textos)
+    assert any("Fonte: Valor (https://valor.globo.com) https://n/9" in t for t in textos)
+
+
+def test_envia_item_pula_se_etapa_ja_foi_enviada(nd, monkeypatch):
+    noticia(extra=[ROT_PRONTO])
+    nd.pronto()
+    nd.quando(9, 0)
+    it = registro.situacao(rotina.registro.le(rotina.ARQ))["C1"]
+    eventos = registro.le(rotina.ARQ)
+    antes = rotina._pacote_do
+
+    def outro_enviou(i):  # o outro processo marca enviado enquanto este monta a mensagem
+        registro.anota({"tipo": "enviado", "codigo": "C1", "etapa": "roteiro"}, rotina.ARQ)
+        return antes(i)
+
+    monkeypatch.setattr(rotina, "_pacote_do", outro_enviou)
+    rotina._envia_item("C1", it, "roteiro", eventos)
+    assert nd.enviados == [] and tipos(nd).count("enviado") == 1
+
+
+def test_noticia_video_de_ajuste_reenvia_na_hora(nd):
+    noticia(extra=[ROT_PRONTO, ENV_R, OK_R, {"tipo": "video_pronto"}, ENV_V,
+                   {"tipo": "ajuste", "etapa": "video", "texto": "troca", "msg": "m3"}, {"tipo": "video_pronto"}])
+    nd.pronto()
+    nd.quando(16, 0)
+    rotina.cmd_ouvir()
+    assert len(nd.enviados) == 1 and nd.enviados[0][1].name == "v.mp4" and etapa(nd, "C1") == "aguarda_video"
+    rotina.cmd_ouvir()
+    assert len(nd.enviados) == 1
+
+
+def test_erro_no_descarte_nao_derruba_planejado(nd, monkeypatch):
+    item("C1", [ROT_PRONTO | {"codigo": "C1"}])
+    nd.pronto()
+    nd.quando(9, 0, d=22)
+    monkeypatch.setattr(rotina, "_descarta_vencidas", lambda *a: (_ for _ in ()).throw(KeyError("noticias")))
+    rotina.cmd_enviar("09:00")
+    assert any(e["tipo"] == "aviso" and "descarte" in e["texto"] for e in nd.eventos())
+    assert "falha" not in tipos(nd) and len(nd.enviados) >= 1

@@ -128,3 +128,12 @@ def test_situacao_descartado_e_final():
           {"tipo": "descartado", "codigo": "C1", "motivo": "m"}, {"tipo": "video_pronto", "codigo": "C1"},
           {"tipo": "agendado", "codigo": "C1"}, {"tipo": "falha", "codigo": "C1"}]
     assert r.situacao(ev)["C1"]["etapa"] == "descartado"
+
+
+def test_novo_codigo_pula_reservado(tmp_path):
+    arq = tmp_path / "r.jsonl"
+    r.anota({"tipo": "horario", "codigo": "C1", "marca": "civitasly"}, arq)
+    r.anota({"tipo": "reserva", "codigo": "C2", "marca": "civitasly"}, arq)
+    ev = r.le(arq)
+    assert r.novo_codigo(ev, "civitasly") == "C3" and r.novo_codigo(ev, "urbanify") == "U1"
+    assert "C2" not in r.situacao(ev)

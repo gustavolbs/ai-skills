@@ -28,8 +28,10 @@ def le_rss(xml: str, termo: str) -> list[dict]:
             continue
         if data.tzinfo is None:
             continue
+        src = it.find("source")
         itens.append({"titulo": (it.findtext("title") or "").strip(),
                       "fonte": (it.findtext("source") or "").strip(),
+                      "site": ((src.get("url") if src is not None else "") or "").strip(),
                       "link": (it.findtext("link") or "").strip(),
                       "data": data.isoformat()})
     return itens
@@ -47,7 +49,7 @@ def busca(termos: list[str], agora: datetime, baixa=None) -> list[dict]:
     for termo in termos:
         try:
             itens += le_rss(baixa(url(termo)), termo)
-        except (OSError, ET.ParseError):
+        except Exception:  # um termo ruim (decode, leitura parcial) não custa o dia da marca
             falhas += 1
     if termos and falhas == len(termos):
         raise RuntimeError("busca de notícias falhou")

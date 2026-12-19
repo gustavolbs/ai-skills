@@ -97,3 +97,20 @@ def test_usadas_por_marca():
     r = noticias.usadas(ev, "civitasly", 3)
     assert [i["link"] for i in r] == ["http://2", "http://3", "http://4"]
     assert set(r[0]) == {"titulo", "fonte", "link", "data"}
+
+
+def test_le_rss_guarda_site_ou_vazio():
+    com = "<item><title>A</title><link>http://a</link><pubDate>%s</pubDate><source url=\"https://valor.globo.com\">Valor</source></item>" % D_OK
+    itens = noticias.le_rss(_rss(com, _item("B", "http://b", D_OK)), "t")
+    assert [i["site"] for i in itens] == ["https://valor.globo.com", ""]
+
+
+def test_busca_um_termo_com_erro_qualquer_nao_derruba_os_outros():
+    xml = _rss(_item("Nova", "http://n", D_OK))
+
+    def baixa(u):
+        if u == noticias.url("ruim"):
+            raise ValueError("decode")
+        return xml
+
+    assert [i["link"] for i in noticias.busca(["ruim", "bom"], AGORA, baixa=baixa)] == ["http://n"]

@@ -134,6 +134,7 @@ def _noticia_marca(marca: str, dia: date, n: dict) -> None:
             registro.anota({"tipo": "busca_noticias", "marca": marca, "data": dia.isoformat(), "resultado": "nenhuma"}, ARQ)
             return
         cod = registro.novo_codigo(eventos, marca)
+        registro.anota({"tipo": "reserva", "codigo": cod, "marca": marca}, ARQ)  # cmd_pauta não pega o mesmo código durante o claude
         try:
             teto_ok = creditos_usados() < config()["teto_elevenlabs"]
         except Exception:
@@ -146,7 +147,7 @@ def _noticia_marca(marca: str, dia: date, n: dict) -> None:
                             "candidatas": pacote / "candidatas.json",
                             "usadas": json.dumps(noticias.usadas(eventos, marca), ensure_ascii=False),
                             "modelos": ", ".join(m["modelos"]), "teto_ok": teto_ok},
-               1800, ferramentas=FERRAMENTAS + " WebFetch")
+               1800, ferramentas=FERRAMENTAS + " WebFetch WebSearch")
         r = _le_fila(pacote / "fila.json", ("aguarda_roteiro", "sem_noticia", "falha"))
         if r["etapa"] == "falha":
             raise RuntimeError(r.get("erro") or "falha sem erro")
@@ -161,10 +162,10 @@ def _noticia_marca(marca: str, dia: date, n: dict) -> None:
         registro.anota({"tipo": "horario", "codigo": cod, "marca": marca, "peca": "reel", "data": dia.isoformat(),
                         "hora": n["hora_post"], "modelo": r["modelo"], "objetivo": "Notícia", "tema": achada["titulo"],
                         "publico": False, "noticia": True, "link": achada["link"], "fonte": achada["fonte"],
-                        "titulo": achada["titulo"]}, ARQ)
+                        "site": achada.get("site", ""), "titulo": achada["titulo"]}, ARQ)
         registro.anota({"tipo": "noticia", "marca": marca, "codigo": cod, "link": achada["link"],
                         "chave": noticias.chave(achada["titulo"]), "titulo": achada["titulo"],
-                        "fonte": achada["fonte"], "data": achada["data"]}, ARQ)
+                        "fonte": achada["fonte"], "site": achada.get("site", ""), "data": achada["data"]}, ARQ)
         registro.anota({"tipo": "roteiro_pronto", "precisa_ok": True, "codigo": cod, "pacote": str(pacote),
                         "gasto": r.get("gasto"), "resumo": r.get("resumo")}, ARQ)
         registro.anota({"tipo": "busca_noticias", "marca": marca, "data": dia.isoformat(), "resultado": "noticia"}, ARQ)
@@ -244,7 +245,7 @@ def _executa(codigo: str, prompt: str, vars: dict) -> None:
         pacote.mkdir(parents=True, exist_ok=True)
         (pacote / "fila.json").unlink(missing_ok=True)
         claude(prompt, {"codigo": codigo, "pacote": pacote, "solto": solto, "teto_ok": teto_ok, **vars}, 3600)
-        _descarta_vencidas()  # render que passou do prazo descarta
+        _descarta_seguro()  # render que passou do prazo descarta
         if registro.situacao(registro.le(ARQ))[codigo]["etapa"] == "descartado":
             return
         r = _le_fila(pacote / "fila.json")
@@ -382,7 +383,10 @@ def _envia_item(cod: str, it: dict, etapa: str, eventos: list[dict]) -> None:
         if etapa == "roteiro":
             gasto = [e.get("gasto") for e in eventos if e.get("tipo") == "roteiro_pronto" and e.get("codigo") == cod][-1]
             corpo = (pacote / "roteiro.md").read_text(encoding="utf-8").strip()
-            texto = "\n".join([_linha(it), corpo, f"Gasto previsto: {gasto}" if gasto else "", resp]).replace("\n\n\n", "\n\n")
+            fonte = ""
+            if it.get("noticia"):
+                fonte = f"Fonte: {it.get('fonte', '')}" + (f" ({it['site']})" if it.get("site") else "") + f" {it.get('link', '')}"
+            texto = "\n".join([_linha(it), corpo, fonte, f"Gasto previsto: {gasto}" if gasto else "", resp]).replace("\n\n\n", "\n\n")
             arquivos = None
         else:
             arquivos = _arquivos(pacote, it["peca"])
@@ -391,6 +395,8 @@ def _envia_item(cod: str, it: dict, etapa: str, eventos: list[dict]) -> None:
     except (Exception, SystemExit) as e:
         _falha(cod, e)
         return
+    if etapa in registro.situacao(registro.le(ARQ)).get(cod, {}).get("enviado", set()):
+        return  # outro processo (enviar x ouvir) já mandou esta etapa
     _manda(cod, etapa, texto, arquivos)
 
 
@@ -401,7 +407,7 @@ def _prazo(it: dict, chave: str) -> datetime:
 def _descarta(cod: str, motivo: str) -> None:
     registro.anota({"tipo": "descartado", "codigo": cod, "motivo": motivo}, ARQ)
     try:
-        whats.envia(f"[fila] {cod} notícia descartada: {motivo}")
+        whats.envia(f"{cod} notícia descartada: {motivo}")
     except Exception as e:
         print(f"{cod}: aviso de descarte falhou ({type(e).__name__})", file=sys.stderr)
 
@@ -426,6 +432,17 @@ def _descarta_vencidas(respostas: list[dict] | None = None) -> None:
             _descarta(cod, f"sem OK do roteiro até {config()['noticias']['prazo_roteiro']}")
 
 
+def _descarta_seguro() -> None:
+    """Erro no descarte de notícia nunca derruba o fluxo dos posts planejados."""
+    try:
+        _descarta_vencidas()
+    except Exception as e:
+        try:
+            _aviso_geral(f"descarte de notícias falhou: {(str(e) or type(e).__name__)[:200]}")
+        except Exception:
+            pass  # o aviso já está no registro
+
+
 def _noticias_prontas() -> None:
     """Notícia pronta fora dos horários fixos (ajuste ou render atrasado) vai assim que fica pronta, dentro do prazo."""
     agora_, (h_roteiro, h_video) = agora(), config()["envio"]
@@ -441,7 +458,7 @@ def _noticias_prontas() -> None:
 def cmd_enviar(hora: str) -> None:
     if hora not in ("09:00", "14:00"):
         raise ValueError(f"horário de envio desconhecido: {hora}")
-    _descarta_vencidas()
+    _descarta_seguro()
     eventos = registro.le(ARQ)
     itens = registro.situacao(eventos)
     alvo, etapa = ("aguarda_roteiro", "roteiro") if hora == "09:00" else ("aguarda_video", "video")
@@ -494,7 +511,11 @@ def _enviado_antes(eventos: list[dict], it: dict, cod: str, etapa: str, ts: str)
 
 
 def cmd_ouvir() -> None:
-    _descarta_vencidas(whats.respostas(registro.le(ARQ)))
+    try:
+        pendentes = whats.respostas(registro.le(ARQ))
+    except Exception:
+        pendentes = None  # messages.db ausente ou travado: o resto do ouvir segue
+    _descarta_vencidas(pendentes)
     _retoma_esperas()
     _noticias_prontas()
     for r in whats.respostas(registro.le(ARQ)):

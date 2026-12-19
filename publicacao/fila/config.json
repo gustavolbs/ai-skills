@@ -10,7 +10,7 @@
   "modelos_heygen": ["Tela dividida"],
   "objetivos": ["Engajamento", "Explicativo", "Informativo", "Notícia", "Divulgação do app", "Novidade do produto", "Tutorial", "Captação", "Anúncio", "Prova", "Posicionamento"],
   "noticias": {
-    "busca": "07:00", "corte": "08:30", "hora_post": "21:00", "prazo_roteiro": "12:00", "prazo_video": "20:00", "limite": 30,
+    "corte": "08:30", "hora_post": "21:00", "prazo_roteiro": "12:00", "prazo_video": "20:00", "limite": 30,
     "civitasly": {
       "modelos": ["Tela dividida", "Colagem, narrada"],
       "prioridade": [],

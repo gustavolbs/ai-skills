@@ -20,9 +20,9 @@ Claude sem tela:
 
 ## Timers (systemd do usuário)
 
-Units em `publicacao/fila/systemd/`: `fila-pauta` (domingo 20:00), `fila-produzir` (todo dia 05:00, produz o dia seguinte), `fila-enviar-0900` e `fila-enviar-1400` (um serviço por horário, porque `enviar` exige `--hora`) e `fila-ouvir` (a cada 5 min). Os serviços são `Type=oneshot`: uma rodada lenta nunca abre uma segunda instância. Pauta, produzir e enviar usam `Persistent=true`, então uma rodada perdida roda após o boot.
+Units em `publicacao/fila/systemd/`: `fila-pauta` (domingo 20:00), `fila-produzir` (todo dia 05:00, produz o dia seguinte), `fila-enviar-0900` e `fila-enviar-1400` (um serviço por horário, porque `enviar` exige `--hora`) `fila-ouvir` (a cada 5 min) e `fila-noticias` (todo dia 07:00). Os serviços são `Type=oneshot`: uma rodada lenta nunca abre uma segunda instância. Pauta, produzir, noticias e enviar usam `Persistent=true`, então uma rodada perdida roda após o boot.
 
-Os serviços `pauta`, `produzir` e `ouvir` exigem `~/.config/fila/claude.env` (token do Claude, ver acima), porque rodam `claude -p`. Os dois `enviar` não rodam claude e aceitam o arquivo ausente (`EnvironmentFile=-`). Todos esperam o repo em `~/WORK/ai-skills`. Instale só depois que o branch entrar na `main`.
+Os serviços `pauta`, `produzir`, `noticias` e `ouvir` exigem `~/.config/fila/claude.env` (token do Claude, ver acima), porque rodam `claude -p`. Os dois `enviar` não rodam claude e aceitam o arquivo ausente (`EnvironmentFile=-`). Todos esperam o repo em `~/WORK/ai-skills`. Instale só depois que o branch entrar na `main`.
 
 Instalar (precisa do OK do Gustavo, é configuração persistente):
 
@@ -30,7 +30,7 @@ Instalar (precisa do OK do Gustavo, é configuração persistente):
 mkdir -p ~/.config/systemd/user
 cp publicacao/fila/systemd/* ~/.config/systemd/user/
 systemctl --user daemon-reload
-systemctl --user enable --now fila-pauta.timer fila-produzir.timer fila-enviar-0900.timer fila-enviar-1400.timer fila-ouvir.timer
+systemctl --user enable --now fila-pauta.timer fila-produzir.timer fila-enviar-0900.timer fila-enviar-1400.timer fila-ouvir.timer fila-noticias.timer
 ```
 
 Pausar tudo: `systemctl --user disable --now 'fila-*.timer'` (a pausa sobrevive a reinício do WSL). `stop` pausa só até o próximo boot. Retomar: `systemctl --user enable --now 'fila-*.timer'`. Ver próximos disparos: `systemctl --user list-timers 'fila-*'`. Log de uma rodada: `journalctl --user -u fila-ouvir -n 50`.
@@ -47,6 +47,10 @@ O que acontece a cada horário:
 - 21:00: horário do post. O horário nunca muda.
 
 Prazos: OK do roteiro até 12:00 e OK do vídeo até 20:00 (`prazo_roteiro` e `prazo_video` em `config.json`). Passou do prazo, a notícia é descartada. Um render ou uma espera de carga que passa do prazo também descarta. Se 21:00 já passou na hora de agendar, descarta. A rotina manda `[fila] C12 notícia descartada: <motivo>` e anota o evento `descartado`. Notícia descartada nunca vai para outro dia nem para o próximo horário livre. Responder a um código descartado devolve "C12 descartada".
+
+O horário da busca (07:00) fica em `systemd/fila-noticias.timer`, não no `config.json`. A busca de notícias ignora a carga da máquina: ela só escreve texto e lê páginas. Os renders mantêm o portão de carga.
+
+O Claude recebe `WebFetch` e `WebSearch` nesta etapa. O `link` do Google News é um redirecionamento e não abre. Por isso o Claude acha a matéria no site do veículo pelo título e confere lá. O roteiro enviado no WhatsApp traz a linha `Fonte:`.
 
 Editar os termos de busca: bloco `noticias` de `config.json`, lista `termos` de cada marca. Pausar só a notícia do dia: `systemctl --user disable --now fila-noticias.timer`.
 

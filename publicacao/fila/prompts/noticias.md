@@ -1,7 +1,7 @@
 Você procura a notícia do dia para a marca {marca}. Data: {data}. Código do item, se houver notícia: {codigo}.
 
 Arquivos e dados:
-- Candidatas (já filtradas: só das últimas 24h e nunca usadas): {candidatas}. Lista JSON com título, fonte, data e link.
+- Candidatas (já filtradas: só das últimas 24h e nunca usadas): {candidatas}. É o caminho de um arquivo JSON: leia o arquivo. Cada item tem título, fonte, site (domínio da fonte), data e link.
 - Já usadas pela marca (JSON): {usadas}
 - Pasta do pacote (grave aqui): {pacote}
 - Modelos permitidos para esta marca: {modelos}
@@ -9,7 +9,7 @@ Arquivos e dados:
 
 Passos:
 1. Escolha uma notícia forte ou nenhuma. Forte = muda algo concreto para o público da marca: dinheiro, regra, prazo ou risco. A fonte precisa ser confiável.
-2. Abra o link das melhores candidatas (WebFetch) e confira no texto da fonte. Não afirme nada que a fonte não diga.
+2. O `link` é um redirecionamento do Google News e não abre. Para cada uma das melhores candidatas, procure a matéria no `site` pelo título (WebSearch), abra a URL do veículo (WebFetch) e confira a afirmação no texto dela. Não afirme nada que a fonte não diga. Se não conseguir abrir a matéria do veículo, a notícia não é forte.
 3. Recuse assunto que já aparece em "usadas", mesmo com outro título ou outro veículo.
 4. Sem notícia forte: grave `fila.json` com `etapa` "sem_noticia" e pare.
 5. Com notícia: leia a ficha da marca em `conteudo/gestao-de-conteudo/fichas/{marca}.md` (inclusive "Não dizer") e o objetivo "Notícia" em `conteudo/gestao-de-conteudo/objetivos.md`.
