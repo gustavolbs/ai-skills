@@ -150,3 +150,43 @@ def test_monta_banco_vazio(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "0 de" in out and "créditos" in out
     assert not (tmp_path / "nao-existe.sqlite").exists()  # só leitura: não cria o banco
+
+
+@pytest.fixture
+def pasta_rel(tmp_path, monkeypatch, take_sintetico):
+    monkeypatch.setenv("VOZ_BANCO", str(tmp_path / "cli.sqlite"))
+    con = abre()
+    tid = indexa(con, *take_sintetico, **KW)
+    h = con.execute("select hash from take where id=?", (tid,)).fetchone()[0]
+    u = con.execute("select id from unidade where take_id=?", (tid,)).fetchone()[0]
+    ids = [con.execute("insert into emenda(narracao, tempo_s, unidade_a, unidade_b) values('n', ?, ?, ?)",
+                       (t, u, u)).lastrowid for t in (2.9, 7.0)]
+    con.commit()
+    pasta = tmp_path / "saida"
+    pasta.mkdir()
+    (pasta / "relatorio.json").write_text(json.dumps(
+        {"takes": [h], "emendas": [{"id": ids[0], "tempo_s": 2.9}, {"id": ids[1], "tempo_s": 7.0}]}))
+    return pasta, con, tid, ids
+
+
+def test_aprova_marca_takes_do_relatorio(pasta_rel):
+    pasta, con, tid, _ = pasta_rel
+    assert main(["aprova", str(pasta)]) == 0
+    assert con.execute("select aprovado from take where id=?", (tid,)).fetchone()[0] == 1
+
+
+def test_emenda_ruim_pega_a_mais_proxima(pasta_rel):
+    pasta, con, _, ids = pasta_rel
+    assert main(["emenda-ruim", str(pasta), "3.1"]) == 0
+    assert [r[0] for r in con.execute("select id from emenda where ruim=1")] == [ids[0]]
+
+
+def test_emenda_ruim_longe_de_tudo_erro(pasta_rel):
+    pasta, con, _, _ = pasta_rel
+    assert main(["emenda-ruim", str(pasta), "20"]) == 2
+    assert con.execute("select count(*) from emenda where ruim=1").fetchone()[0] == 0
+
+
+def test_aprova_sem_relatorio_erro(tmp_path, monkeypatch):
+    monkeypatch.setenv("VOZ_BANCO", str(tmp_path / "x.sqlite"))
+    assert main(["aprova", str(tmp_path)]) == 2

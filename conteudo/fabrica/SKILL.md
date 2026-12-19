@@ -49,11 +49,13 @@ Recomende pelo objetivo do pedido (`objetivos.md`, coluna "Formatos que combinam
    - não corrija em silêncio.
 5. **Aprovação 1.** Mostre o roteiro, as notas do revisor, as dúvidas de claims e a **lista de gastos e downloads**. Monte a lista pelo modelo escolhido e pela voz. Cada linha traz o que é, a fonte e o custo ou tamanho estimado:
    - crédito ElevenLabs, se o modelo usa `voz.py` (estime pelo tamanho do roteiro);
+   - economia do banco de voz (Civitasly): rode `video/voz/voz-banco monta <roteiro.md> --perfil civitasly` e copie a primeira linha da saída (frases do banco e créditos) junto do gasto;
    - crédito HeyGen, se o modelo é Tela dividida;
    - cada arquivo a baixar: fotos CC0 de recorte, fonte, modelo do `legenda.py` na primeira vez.
    Sem gasto nem download, escreva "nenhum". **Pare e espere o sim.** O sim cobre a lista. Se o Gustavo pedir ajuste, volte ao passo 4.
 6. **Produção,** só depois do sim. Siga as colunas Voz e Legenda do menu:
    1. Voz `voz.py`: `python3 video/voz/voz.py <roteiro.md> <saida> --perfil <marca>`. Perfis em `video/voz/perfis/`. Veja `video/voz/README.md`. O modelo é sempre `eleven_flash_v2_5` (vem do perfil). Antes de gerar, procure a frase em `video/voz/BANCO.md`.
+      Com o vídeo aprovado, rode `voz-banco aprova <saida>`. Se o Gustavo apontar uma emenda ruim, rode `voz-banco emenda-ruim <saida> <segundo>`.
    2. Sem voz: não rode `voz.py`.
    3. Vídeo: siga a skill do modelo escolhido.
    4. Legenda por `legenda.py`: `video/legenda/SKILL.md`, com a fala em `--texto`. Legenda "na cena" já está no vídeo: não rode `legenda.py` (legenda dupla).

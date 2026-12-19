@@ -193,9 +193,11 @@ def main(argv=None):
     pa.add_argument("--marca")
     pa.add_argument("-k", type=int, default=5)
     sub.add_parser("embute").add_argument("--baixar", action="store_true")
-    sub.add_parser("aprova").add_argument("hashes", nargs="+")
+    sub.add_parser("aprova").add_argument("pasta")
     sub.add_parser("vence").add_argument("unidade", type=int)
-    sub.add_parser("emenda-ruim").add_argument("emenda", type=int)
+    er = sub.add_parser("emenda-ruim")
+    er.add_argument("pasta")
+    er.add_argument("segundo", type=float)
     a = ap.parse_args(argv)
     if a.cmd == "monta":
         return _monta(a.roteiro, a.perfil)
@@ -220,12 +222,25 @@ def main(argv=None):
         except RuntimeError as e:
             print(f"voz-banco {a.cmd}: {e}", file=sys.stderr)
             return 1
-    elif a.cmd == "aprova":
-        aprova(con, a.hashes)
+    elif a.cmd in ("aprova", "emenda-ruim"):
+        try:
+            rel = json.loads((Path(a.pasta) / "relatorio.json").read_text())
+        except (OSError, ValueError) as e:
+            print(f"voz-banco {a.cmd}: relatorio.json ilegivel em {a.pasta}: {e}", file=sys.stderr)
+            return 2
+        if a.cmd == "aprova":
+            aprova(con, rel.get("takes") or [])
+            print(f"aprovados {len(rel.get('takes') or [])} take(s)")
+            return 0
+        em = [e for e in rel.get("emendas") or [] if e.get("id") is not None]
+        perto = min(em, key=lambda e: abs(e["tempo_s"] - a.segundo), default=None)
+        if perto is None or abs(perto["tempo_s"] - a.segundo) >= 1.0:  # shortcut: 1 s fixo, sem opção
+            print(f"voz-banco emenda-ruim: nenhuma emenda a menos de 1 s de {a.segundo:g} s", file=sys.stderr)
+            return 2
+        emenda_ruim(con, perto["id"])
+        print(f"emenda {perto['id']} ({perto['tempo_s']:.2f} s) marcada como ruim")
     elif a.cmd == "vence":
         marca_vence(con, a.unidade)
-    elif a.cmd == "emenda-ruim":
-        emenda_ruim(con, a.emenda)
     return 0
 
 

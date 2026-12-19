@@ -8,3 +8,5 @@ Saida em `<saida>`: `voz.mp3` (-16 LUFS), `palavras.json` (palavra, inicio, fim)
 
 Perfis: `video/voz/perfis/<nome>.json` (voz, modelo, ajustes, pronuncias), sobrepostos as regras de `perfis/padrao.json`. Limites dos portoes: `video/voz/limites.json`. A chave da API vem de `video/som/voz_elevenlabs.py` e nunca e impressa.
 Modelo padrão: `eleven_flash_v2_5`, que custa 0,5 crédito por caractere (metade do `eleven_v4`). Em 19/12/2026 o Gustavo ouviu v4, Flash e Turbo no mesmo trecho e não notou diferença. O Flash não lê tags de entonação, e o `gera.py` já recusa tags.
+
+Banco de voz: perfil com `"banco": true` (hoje só `civitasly`) monta a narração pelo banco. Frases já pagas voltam do banco, e `voz.py` gera só o resto. O relatório lista `trechos_do_banco`, `creditos_economizados`, `takes` e `emendas`. Veja `BANCO.md`.
