@@ -37,8 +37,10 @@ def _mesma_peca(marca: str, a: str, b: str) -> bool:
 
 
 def valida(itens: list[dict], config: dict) -> list[str]:
-    if not itens:
-        return ["pauta vazia"]
+    if not isinstance(itens, list) or not itens:
+        return ["pauta deve ser uma lista nao vazia"]
+    if not all(isinstance(i, dict) for i in itens):
+        return ["pauta deve conter so objetos"]
     try:
         primeiro = date.fromisoformat(itens[0]["data"])
     except (KeyError, ValueError, TypeError):

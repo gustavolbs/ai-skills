@@ -1,7 +1,7 @@
 Monte a pauta da semana que começa em {segunda}.
 
 O arquivo {arquivo} é uma lista JSON de horários vazios (marca, peca, data, hora).
-Preencha cada item com três campos novos: `modelo`, `objetivo` e `tema`. Opcional: `"publico": true` só se o Gustavo pediu esse Reel público.
+Preencha cada item com três campos novos: `modelo`, `objetivo` e `tema`.
 
 Passos:
 1. Leia `conteudo/gestao-de-conteudo/SKILL.md`, `pauta.md`, `objetivos.md` e a ficha da marca em `conteudo/gestao-de-conteudo/fichas/`. Use essa skill para escolher temas.

@@ -83,6 +83,8 @@ def cmd_pauta(segunda: date) -> None:
         claude("pauta", {"arquivo": arq, "segunda": segunda.isoformat()}, 1800)
         itens = json.loads(arq.read_text(encoding="utf-8"))
         erros = pauta.valida(itens, cfg)
+        if not erros and any(not segunda <= date.fromisoformat(i["data"]) <= fim for i in itens):
+            erros = ["datas fora da semana"]
         if erros:
             raise ValueError("; ".join(erros[:3]))
     except (RuntimeError, ValueError, OSError) as e:
@@ -93,7 +95,7 @@ def cmd_pauta(segunda: date) -> None:
         cod = registro.novo_codigo(registro.le(ARQ), i["marca"])
         codigos.append(cod)
         registro.anota({"tipo": "horario", "codigo": cod, **{k: i[k] for k in (
-            "marca", "peca", "data", "hora", "modelo", "objetivo", "tema")}, "publico": bool(i.get("publico", False))}, ARQ)
+            "marca", "peca", "data", "hora", "modelo", "objetivo", "tema")}, "publico": False}, ARQ)
     whats.envia(_resumo(segunda, itens, codigos))
 
 

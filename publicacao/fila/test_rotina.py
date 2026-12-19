@@ -114,10 +114,26 @@ def test_pauta_grava_horarios_e_resume(ctx, monkeypatch):
     assert len(ctx.enviados[0].splitlines()) == 19
 
 
-def test_pauta_respeita_publico(ctx, monkeypatch):
-    monkeypatch.setattr(rotina, "claude", lambda p, v, t: preenchida(rotina.SEMANAS / "2026-12-21.json", publico=True))
+@pytest.mark.parametrize("valor", [True, "false"])
+def test_pauta_nunca_publica(ctx, monkeypatch, valor):
+    monkeypatch.setattr(rotina, "claude", lambda p, v, t: preenchida(rotina.SEMANAS / "2026-12-21.json", publico=valor))
     rotina.cmd_pauta(SEG)
-    assert all(e["publico"] is True for e in ctx.eventos() if e["tipo"] == "horario")
+    hs = [e for e in ctx.eventos() if e["tipo"] == "horario"]
+    assert len(hs) == 18 and all(e["publico"] is False for e in hs)
+
+
+def test_pauta_datas_fora_da_semana(ctx, monkeypatch):
+    def fake(p, v, t):
+        arq = rotina.SEMANAS / "2026-12-21.json"
+        preenchida(arq)
+        itens = json.loads(arq.read_text())
+        for i in itens:  # semana seguinte inteira: valida passa, datas fora de 21-27/12
+            i["data"] = (date.fromisoformat(i["data"]) + __import__("datetime").timedelta(days=7)).isoformat()
+        arq.write_text(json.dumps(itens))
+
+    monkeypatch.setattr(rotina, "claude", fake)
+    rotina.cmd_pauta(SEG)
+    assert [e["tipo"] for e in ctx.eventos()] == ["aviso"]
 
 
 def test_pauta_nao_duplica_semana(ctx, monkeypatch):

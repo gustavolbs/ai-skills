@@ -108,3 +108,8 @@ def test_proximo_livre_urbanify_ignora_peca():
     agora = datetime(2026, 12, 21, 9, 0, tzinfo=FUSO)
     assert pauta.proximo_livre(CONFIG, eventos, "urbanify", "carrossel", agora) == ("2026-12-23", "18:00")
     assert pauta.proximo_livre(CONFIG, eventos, "urbanify", "reel", agora) == ("2026-12-23", "18:00")
+
+
+def test_valida_formato_invalido():
+    assert pauta.valida({"a": 1}, CONFIG)
+    assert pauta.valida(["x", 3], CONFIG)

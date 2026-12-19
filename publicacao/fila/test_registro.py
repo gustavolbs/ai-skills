@@ -93,6 +93,11 @@ def test_ja_lida():
 def test_novo_codigo_minuscula_e_marca_invalida():
     import pytest
     assert r.novo_codigo([], "Civitasly") == "C1"
-    assert r.novo_codigo([{"codigo": "U3"}], "URBANIFY") == "U4"
+    assert r.novo_codigo([{"tipo": "horario", "codigo": "U3"}], "URBANIFY") == "U4"
     with pytest.raises(ValueError):
         r.novo_codigo([], "outra")
+
+
+def test_novo_codigo_ignora_aviso():
+    ev = [{"tipo": "horario", "codigo": "C1"}, {"tipo": "aviso", "codigo": "C99"}]
+    assert r.novo_codigo(ev, "civitasly") == "C2"
