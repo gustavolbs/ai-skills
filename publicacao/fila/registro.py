@@ -68,14 +68,12 @@ def novo_codigo(eventos: list[dict], marca: str) -> str:
 def par_solto(eventos: list[dict], modelo: str, objetivo: str, n: int = 5) -> bool:
     pares = {e["codigo"] for e in eventos
              if e.get("tipo") == "horario" and e.get("modelo") == modelo and e.get("objetivo") == objetivo}
-    agendados: list[str] = []
-    for e in eventos:
-        if e.get("tipo") == "agendado" and e.get("codigo") in pares and e["codigo"] not in agendados:
-            agendados.append(e["codigo"])
-    if len(agendados) < n:
-        return False
-    com_ajuste = {e["codigo"] for e in eventos if e.get("tipo") == "ajuste"}
-    return not any(c in com_ajuste for c in agendados[-n:])
+    ajustes = [(k, e["codigo"]) for k, e in enumerate(eventos) if e.get("tipo") == "ajuste" and e.get("codigo") in pares]
+    corte = ajustes[-1][0] if ajustes else -1  # qualquer ajuste do par zera o contador
+    com_ajuste = {c for _, c in ajustes}
+    limpos = {e["codigo"] for e in eventos[corte + 1:]
+              if e.get("tipo") == "agendado" and e.get("codigo") in pares and e["codigo"] not in com_ajuste}
+    return len(limpos) >= n
 
 
 def ja_lida(eventos: list[dict], msg_id: str) -> bool:

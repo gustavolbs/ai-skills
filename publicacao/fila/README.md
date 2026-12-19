@@ -33,7 +33,7 @@ systemctl --user daemon-reload
 systemctl --user enable --now fila-pauta.timer fila-produzir.timer fila-enviar-0900.timer fila-enviar-1400.timer fila-ouvir.timer
 ```
 
-Pausar tudo: `systemctl --user stop fila-*.timer`. Retomar: `systemctl --user start fila-*.timer`. Ver próximos disparos: `systemctl --user list-timers 'fila-*'`. Log de uma rodada: `journalctl --user -u fila-ouvir -n 50`.
+Pausar tudo: `systemctl --user disable --now 'fila-*.timer'` (a pausa sobrevive a reinício do WSL). `stop` pausa só até o próximo boot. Retomar: `systemctl --user enable --now 'fila-*.timer'`. Ver próximos disparos: `systemctl --user list-timers 'fila-*'`. Log de uma rodada: `journalctl --user -u fila-ouvir -n 50`.
 
 ## Ler o registro
 
@@ -44,3 +44,12 @@ tail -n 20 publicacao/fila/registro.jsonl
 grep '"codigo": "C3"' publicacao/fila/registro.jsonl
 grep '"tipo": "falha"' publicacao/fila/registro.jsonl
 ```
+
+## Quando algo trava
+
+- **Semana parcial ou resumo não reenviado após queda.** A pauta não se repete numa semana que já tem horário gravado. Se a rodada caiu no meio, apague as linhas `horario` dessa semana de `registro.jsonl` (só dos códigos sem produção) e rode `rotina.py pauta --segunda AAAA-MM-DD`. Resumo perdido: reenvie o texto à mão.
+- **Processo morto deixa o item em `produzindo`.** Veja com `grep '"tipo": "produzindo"' publicacao/fila/registro.jsonl` e confira se o código não tem evento depois dele. Para refazer, acrescente uma linha `{"tipo": "falha", "codigo": "C12", "erro": "reiniciado à mão"}`. O item sai de `produzindo` e o Gustavo decide.
+- **`ouvir` bloqueia até 3600 s durante um render.** Respostas novas esperam o render acabar. O serviço é `oneshot`, então não abre uma segunda instância.
+- **Reel atrasado da Civitasly.** Se o horário do Reel já passou na hora de agendar, ele vai para o próximo horário livre, que pode ficar a dias de distância.
+- **Resposta antes do envio.** `C12 ok` só vale depois que o pedido da etapa foi enviado e só se chegou depois dele. Antes disso a rotina responde "ainda não foi enviado".
+- **HeyGen.** Modelos em `modelos_heygen` (config.json) sempre param no OK do roteiro.

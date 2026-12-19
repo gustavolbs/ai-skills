@@ -101,3 +101,13 @@ def test_novo_codigo_minuscula_e_marca_invalida():
 def test_novo_codigo_ignora_aviso():
     ev = [{"tipo": "horario", "codigo": "C1"}, {"tipo": "aviso", "codigo": "C99"}]
     assert r.novo_codigo(ev, "civitasly") == "C2"
+
+
+def test_ajuste_em_voo_zera_o_contador():
+    ev = limpos(1, 4) + [horario("C5"), horario("C6")] + ajuste("C5") + [{"tipo": "falha", "codigo": "C5"}] + agendado("C6")
+    assert not r.par_solto(ev, "Viagem", "venda")
+
+
+def test_cinco_depois_do_ajuste_soltam():
+    ev = [horario("C1")] + ajuste("C1") + limpos(2, 6)
+    assert r.par_solto(ev, "Viagem", "venda")

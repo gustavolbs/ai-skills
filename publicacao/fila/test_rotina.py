@@ -45,8 +45,12 @@ def item(codigo, etapa_evento):
         registro.anota(e, rotina.ARQ)
 
 
+ENV_ROT = {"tipo": "enviado", "codigo": "C1", "etapa": "roteiro"}
+ENV_VID = {"tipo": "enviado", "codigo": "C1", "etapa": "video"}
+
+
 def msg(i, codigo, texto):
-    return {"msg": str(i), "ts": "x", "codigo": codigo, "texto": texto}
+    return {"msg": str(i), "ts": "2999-01-01 00:00:00-03:00", "codigo": codigo, "texto": texto}
 
 
 def test_ouvir_codigo_inexistente_avisa_sem_mudar(ctx):
@@ -68,7 +72,7 @@ def test_ouvir_ja_agendado_e_etapa_errada(ctx):
 
 
 def test_ouvir_mesma_msg_uma_vez(ctx):
-    item("C1", [{"tipo": "roteiro_pronto", "codigo": "C1", "precisa_ok": True}])
+    item("C1", [{"tipo": "roteiro_pronto", "codigo": "C1", "precisa_ok": True}, ENV_ROT])
     ctx.msgs.append(msg(1, "C1", "OK"))
     rotina.cmd_ouvir()
     rotina.cmd_ouvir()
@@ -78,20 +82,50 @@ def test_ouvir_mesma_msg_uma_vez(ctx):
 
 
 def test_ouvir_ok_do_video_agenda(ctx):
-    item("C1", [{"tipo": "video_pronto", "codigo": "C1"}])
+    item("C1", [{"tipo": "video_pronto", "codigo": "C1"}, ENV_VID])
     ctx.msgs.append(msg(1, "C1", "ok"))
     rotina.cmd_ouvir()
     assert ctx.chamadas == [("agenda", "C1")]
+    assert ctx.enviados == ["C1 ok recebido"]
     assert [e for e in ctx.eventos() if e["tipo"] == "ok"][0]["etapa"] == "video"
 
 
 def test_ouvir_ajuste_chama_refaz(ctx):
-    item("C1", [{"tipo": "video_pronto", "codigo": "C1"}])
+    item("C1", [{"tipo": "video_pronto", "codigo": "C1"}, ENV_VID])
     ctx.msgs.append(msg(1, "C1", "troca o gancho"))
     rotina.cmd_ouvir()
+    assert ctx.enviados == ["C1 ajuste recebido: troca o gancho"]
     aj = [e for e in ctx.eventos() if e["tipo"] == "ajuste"]
     assert len(aj) == 1 and aj[0]["texto"] == "troca o gancho" and aj[0]["etapa"] == "video" and aj[0]["msg"] == "1"
     assert ctx.chamadas == [("refaz", "C1", "troca o gancho")]
+
+
+def test_ouvir_segundo_ok_nao_vira_ok_do_video(ctx):
+    item("C1", [{"tipo": "roteiro_pronto", "codigo": "C1", "precisa_ok": True}, ENV_ROT])
+    ctx.msgs += [msg(1, "C1", "ok")]
+    rotina.cmd_ouvir()
+    registro.anota({"tipo": "video_pronto", "codigo": "C1"}, rotina.ARQ)  # vídeo pronto, ainda não enviado
+    ctx.msgs.append(msg(2, "C1", "ok"))
+    rotina.cmd_ouvir()
+    assert ctx.chamadas == [("continuar", "C1")]
+    assert ctx.enviados[-1] == "C1 ainda não foi enviado"
+    assert [e["etapa"] for e in ctx.eventos() if e["tipo"] == "ok"] == ["roteiro"]
+    rotina.cmd_ouvir()
+    assert ctx.enviados.count("C1 ainda não foi enviado") == 1  # msg 2 ficou lida
+
+
+def test_ouvir_resposta_ao_resumo_nao_vale(ctx):
+    item("C1", [{"tipo": "roteiro_pronto", "codigo": "C1", "precisa_ok": True}])
+    ctx.msgs.append(msg(1, "C1", "ok"))
+    rotina.cmd_ouvir()
+    assert ctx.chamadas == [] and ctx.enviados == ["C1 ainda não foi enviado"]
+
+
+def test_ouvir_resposta_anterior_ao_envio_nao_vale(ctx):
+    item("C1", [{"tipo": "roteiro_pronto", "codigo": "C1", "precisa_ok": True}, ENV_ROT])
+    ctx.msgs.append({**msg(1, "C1", "ok"), "ts": "2000-01-01 00:00:00-03:00"})
+    rotina.cmd_ouvir()
+    assert ctx.chamadas == [] and ctx.enviados == ["C1 ainda não foi enviado"]
 
 
 def preenchida(path, **extra):
@@ -319,6 +353,53 @@ def test_produzir_so_o_dia_e_so_planejado(fab):
     assert [v["codigo"] for _, v in fab.claudes] == ["C1"]
 
 
+def test_produzir_heygen_nunca_solto(fab):
+    agendados_do_par(5)  # par liberado
+    registro.anota({"tipo": "horario", "codigo": "C1", "marca": "civitasly", "peca": "reel", "data": "2026-12-21", "hora": "12:00",
+                    "modelo": "Tela dividida", "objetivo": "Engajamento", "tema": "t"}, rotina.ARQ)
+    for k in range(5):
+        registro.anota({"tipo": "horario", "codigo": f"C{200 + k}", "marca": "civitasly", "peca": "reel", "data": "2026-12-10", "hora": "12:00",
+                        "modelo": "Tela dividida", "objetivo": "Engajamento", "tema": "t"}, rotina.ARQ)
+        registro.anota({"tipo": "agendado", "codigo": f"C{200 + k}"}, rotina.ARQ)
+    rotina.cmd_produzir(dia())
+    assert fab.claudes[0][1]["solto"] is False
+
+
+def test_produzir_cobre_item_de_ontem(fab):
+    registro.anota({"tipo": "horario", "codigo": "C1", "marca": "civitasly", "peca": "reel", "data": "2026-12-20", "hora": "19:00",
+                    "modelo": "Viagem", "objetivo": "Engajamento", "tema": "t"}, rotina.ARQ)
+    registro.anota({"tipo": "horario", "codigo": "C0", "marca": "civitasly", "peca": "reel", "data": "2026-12-19", "hora": "19:00",
+                    "modelo": "Viagem", "objetivo": "Engajamento", "tema": "t"}, rotina.ARQ)
+    rotina.cmd_produzir(dia())  # hoje (fixture) é 20/12: 19/12 já passou
+    assert [v["codigo"] for _, v in fab.claudes] == ["C1"]
+
+
+def test_produzir_carga_alta_espera_uma_vez_e_ouvir_retoma(fab, monkeypatch):
+    item("C1", [])
+    monkeypatch.setattr(whats, "respostas", lambda eventos: [])
+    carga = {"v": 13.0}
+    monkeypatch.setattr(rotina.os, "getloadavg", lambda: (carga["v"], 1.0, 1.0))
+    rotina.cmd_produzir(dia())
+    rotina.cmd_produzir(dia())
+    esp = [e for e in fab.eventos() if e["tipo"] == "espera"]
+    assert len(esp) == 1 and esp[0]["acao"] == "produzir" and fab.claudes == []
+    rotina.cmd_ouvir()
+    assert fab.claudes == []
+    carga["v"] = 2.0
+    rotina.cmd_ouvir()
+    rotina.cmd_ouvir()
+    assert len(fab.claudes) == 1 and fab.claudes[0][1]["etapa"] == "roteiro" and etapa(fab, "C1") == "aguarda_video"
+
+
+def test_ouvir_retoma_espera_apos_aviso(fab, monkeypatch):
+    item("C1", [{"tipo": "ok", "codigo": "C1", "etapa": "roteiro", "msg": "1"},
+                {"tipo": "espera", "codigo": "C1", "acao": "continuar"},
+                {"tipo": "aviso", "codigo": "C1", "texto": "ainda não está esperando resposta", "msg": "2"}])
+    monkeypatch.setattr(whats, "respostas", lambda eventos: [])
+    rotina.cmd_ouvir()
+    assert len(fab.claudes) == 1 and fab.claudes[0][1]["etapa"] == "render"
+
+
 def test_produzir_sem_fila_json_vira_falha(fab):
     item("C1", [])
     fab.escreve = None
@@ -361,7 +442,7 @@ def test_produzir_carga_alta_nao_roda(fab, monkeypatch):
     item("C1", [])
     monkeypatch.setattr(rotina.os, "getloadavg", lambda: (13.0, 1.0, 1.0))
     rotina.cmd_produzir(dia())
-    assert fab.claudes == [] and tipos(fab) == ["horario"]
+    assert fab.claudes == [] and tipos(fab) == ["horario", "espera"]
 
 
 def test_teto_estourado_vai_para_o_claude(fab, monkeypatch):
@@ -423,6 +504,16 @@ def test_refaz_chama_ajustar_com_etapa_do_ajuste(fab):
     p, v = fab.claudes[0]
     assert p == "ajustar" and v["etapa"] == "video" and v["ajuste"] == "troca o gancho" and v["codigo"] == "C1"
     assert Path(v["pacote"]) == fab.pacote("C1") and etapa(fab, "C1") == "aguarda_video"
+
+
+def test_refaz_roteiro_passa_etapa_e_prompt_trava_a_render(fab):
+    item("C1", [{"tipo": "roteiro_pronto", "codigo": "C1", "precisa_ok": True},
+                {"tipo": "ajuste", "codigo": "C1", "etapa": "roteiro", "texto": "mais curto", "msg": "1"}])
+    fab.escreve = {"etapa": "aguarda_roteiro", "gasto": "g", "resumo": "r", "erro": None}
+    rotina.refaz("C1", "mais curto")
+    assert fab.claudes[0][1]["etapa"] == "roteiro" and etapa(fab, "C1") == "aguarda_roteiro"
+    texto = (rotina.PROMPTS / "ajustar.md").read_text()
+    assert "Etapa `roteiro`" in texto and '"aguarda_roteiro"' in texto and "Nunca gere voz" in texto
 
 
 def test_refaz_nunca_levanta(fab, monkeypatch):
@@ -489,6 +580,19 @@ def test_agenda_erro_do_rascunho_vira_falha(fab):
     assert etapa(fab, "C1") == "falhou" and "HTTP 500" in fab.eventos()[-1]["erro"] and len(fab.enviados) == 1
 
 
+def test_agenda_falha_do_rascunho_manda_conferir_postiz(fab):
+    pronto_para_agendar(fab)
+    fab.rascunho_erro = "Postiz /posts: HTTP 500"
+    rotina.agenda("C1")
+    assert "confira o Postiz" in fab.eventos()[-1]["erro"]
+
+
+def test_agenda_sem_arquivo_nao_manda_conferir_postiz(fab):
+    item("C1", [{"tipo": "video_pronto", "codigo": "C1"}])
+    rotina.agenda("C1")
+    assert "Postiz" not in fab.eventos()[-1]["erro"]
+
+
 def test_agenda_sem_arquivo_vira_falha(fab):
     item("C1", [{"tipo": "video_pronto", "codigo": "C1"}])
     rotina.agenda("C1")
@@ -505,7 +609,7 @@ def test_enviar_roteiro_nao_reenvia(fab):
     assert len(fab.enviados) == 1
     txt = fab.enviados[0][0]
     assert txt.startswith("C1 · Civitasly · Reel teste · seg 21/12 12:00 · Viagem/Engajamento")
-    assert "fala do reel" in txt and "300 créditos" in txt and txt.endswith("Responda: C1 ok | C1 <ajuste>")
+    assert "fala do reel" in txt and "300 créditos" in txt and "Responda: C1 ok | C1 <ajuste>. Qualquer resposta diferente de ok conta como ajuste." in txt
     assert tipos(fab).count("enviado") == 1
 
 
@@ -604,6 +708,24 @@ def test_main_pauta_segunda_padrao(monkeypatch):
     rotina.main(["pauta"])
     rotina.main(["pauta", "--segunda", "2027-01-04"])
     assert vistos == [date(2026, 12, 21), date(2027, 1, 4)]
+
+
+def test_pauta_segunda_boot_de_segunda_planeja_a_semana_corrente(monkeypatch):
+    vistos = []
+    monkeypatch.setattr(rotina, "cmd_pauta", lambda s: vistos.append(s))
+    for dia_ in (date(2026, 12, 20), date(2026, 12, 21), date(2026, 12, 22)):  # dom (timer), seg e ter (catch-up)
+        monkeypatch.setattr(rotina, "hoje", lambda d=dia_: d)
+        rotina.main(["pauta"])
+    assert vistos == [date(2026, 12, 21), date(2026, 12, 21), date(2026, 12, 21)]
+
+
+def test_pauta_nao_grava_slot_que_ja_passou(ctx, monkeypatch):
+    monkeypatch.setattr(rotina, "agora", lambda: datetime(2026, 12, 22, 13, 0, tzinfo=registro.FUSO))  # terça 13h
+    monkeypatch.setattr(rotina, "claude", lambda p, v, t: preenchida(Path(v["arquivo"])))
+    rotina.cmd_pauta(SEG)
+    h = [e for e in ctx.eventos() if e["tipo"] == "horario"]
+    assert h and all((e["data"], e["hora"]) > ("2026-12-22", "13:00") for e in h)
+    assert len(h) < len(pauta.horarios(CONFIG, SEG))
 
 
 def test_main_produzir_e_enviar(monkeypatch):

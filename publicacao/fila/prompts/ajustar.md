@@ -5,7 +5,9 @@ Ajuste pedido: {ajuste}
 Passos:
 1. Refaça a etapa {etapa} do item {codigo} com o ajuste, seguindo `conteudo/fabrica/SKILL.md` e o modelo do item. Os dados do item estão em `publicacao/fila/registro.jsonl` (eventos com `codigo` {codigo}).
 2. Grave o ajuste como regra curta e geral na ficha da marca, `conteudo/gestao-de-conteudo/fichas/<marca>.md`. Escreva a regra, não o caso. Não duplique regra que já existe.
-3. Grave o `fila.json` do item, no formato que `publicacao/fila/prompts/produzir.md` define.
+3. Etapa `roteiro`: reescreva só o `roteiro.md` na pasta do pacote. Nunca gere voz, vídeo nem imagem. Grave `fila.json` com `etapa` "aguarda_roteiro" e o gasto previsto em `gasto`. A rotina reenvia o roteiro para novo OK.
+4. Etapa `video`: refaça o vídeo e grave `fila.json` com `etapa` "aguarda_video".
+5. Grave o `fila.json` do item, no formato que `publicacao/fila/prompts/produzir.md` define.
 
 Regras:
 - Não agende nem publique nada.

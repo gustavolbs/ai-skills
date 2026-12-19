@@ -2,7 +2,7 @@ Você produz um post da fila diária. Item {codigo}. Etapa pedida: {etapa}.
 
 Dados do item: eventos com `codigo` {codigo} em `publicacao/fila/registro.jsonl` (marca, peca, modelo, objetivo, tema).
 Pasta do pacote: {pacote}
-Item solto (pode seguir sem pedir OK do roteiro): {solto}
+Item solto (pode seguir sem pedir OK do roteiro): {solto}. Item com HeyGen nunca é solto: sempre para em `aguarda_roteiro`.
 Teto de crédito ElevenLabs ainda livre: {teto_ok}
 
 Passos:

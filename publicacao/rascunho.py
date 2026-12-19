@@ -129,6 +129,8 @@ def main(argv=None):
     ap.add_argument("--de-novo", action="store_true", help="roda de novo mesmo com postiz.json na pasta (cria outro rascunho)")
     ap.add_argument("--quando", help="data sugerida AAAA-MM-DDTHH:MM-03:00; padrao: amanha 18:00")
     a = ap.parse_args(argv)
+    if a.agendar and not a.quando:
+        ap.error("--agendar exige --quando (sem ele, o horario seria amanha 18:00 por acaso)")
 
     registro = a.pasta / "postiz.json"
     if registro.exists() and not a.de_novo:

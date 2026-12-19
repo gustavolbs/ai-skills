@@ -71,7 +71,7 @@ Recomende pelo objetivo do pedido (`objetivos.md`, coluna "Formatos que combinam
 
 Quando a rotina `publicacao/fila` chama a fábrica (o prompt traz `{codigo}` e a pasta do pacote), valem estas trocas:
 - As aprovações vão pela fila (WhatsApp), não pelo chat. Não pergunte nada e não espere sim no chat: o passo 3 vira o `roteiro.md` e o passo 7 vira o `fila.json`.
-- Pare em `aguarda_roteiro` só quando há geração paga nova (ElevenLabs sem frase no banco, ou HeyGen) e o item não está solto. Antes disso, nada é gerado.
+- Modelo com HeyGen (hoje Tela dividida) sempre para em `aguarda_roteiro`, solto ou não: a rotina passa `solto` falso. Nos demais, pare em `aguarda_roteiro` só quando há geração paga nova (ElevenLabs sem frase no banco) e o item não está solto. Antes disso, nada é gerado.
 - O passo 8 (pacote) vale; os passos 8.2 a 8.4 (rascunho no Postiz) não. Nunca rode `rascunho.py`: a rotina agenda.
 - Termine sempre gravando `fila.json` na pasta do pacote, no formato de `publicacao/fila/prompts/produzir.md`.
 

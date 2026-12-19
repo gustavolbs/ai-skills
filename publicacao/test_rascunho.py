@@ -284,3 +284,10 @@ def test_urlopen_tem_timeout(tmp_path, monkeypatch):
     rascunho.sobe(f, CHAVE)
     rascunho.chama("/integrations", CHAVE)
     assert vistos == [("upload", 60), ("integrations", 30)]
+
+
+def test_agendar_sem_quando_sai_com_erro(tmp_path, http):
+    with pytest.raises(SystemExit) as e:
+        rascunho.main([str(pacote_reel(tmp_path)), "--marca", "civitasly", "--agendar"])
+    assert e.value.code == 2
+    assert not [c for c in http[0] if c[1] == "/posts"]

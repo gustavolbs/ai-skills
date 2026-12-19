@@ -7,5 +7,6 @@
   "teto_elevenlabs": 30000,
   "autonomia": 5,
   "modelos": ["Tela dividida", "Viagem", "Chapado", "Colagem, motion de texto", "Colagem, narrada", "Colagem animada", "Tipográfico"],
+  "modelos_heygen": ["Tela dividida"],
   "objetivos": ["Engajamento", "Explicativo", "Informativo", "Notícia", "Divulgação do app", "Novidade do produto", "Tutorial", "Captação", "Anúncio", "Prova", "Posicionamento"]
 }

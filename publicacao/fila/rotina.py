@@ -25,6 +25,7 @@ ARQ = registro.REGISTRO
 CLAUDE_BIN = Path.home() / ".local" / "bin" / "claude"
 CLAUDE_ENV = Path.home() / ".config" / "fila" / "claude.env"
 FERRAMENTAS = "Bash Read Write Edit Glob Grep Skill"
+MUDA_ESTADO = {"produzindo", "roteiro_pronto", "video_pronto", "ok", "ajuste", "agendado", "falha"}
 
 
 def config() -> dict:
@@ -101,6 +102,10 @@ def cmd_pauta(segunda: date) -> None:
     except (RuntimeError, ValueError, OSError) as e:
         _aviso_geral(f"pauta de {segunda.isoformat()} falhou: {str(e)[:300]}")
         return
+    agora_ = agora()  # slot que já passou (rodada atrasada) não entra
+    itens = [i for i in itens if datetime.fromisoformat(f"{i['data']}T{i['hora']}").replace(tzinfo=registro.FUSO) > agora_]
+    if not itens:
+        return
     codigos = []
     for i in itens:
         cod = registro.novo_codigo(registro.le(ARQ), i["marca"])
@@ -163,7 +168,9 @@ def _executa(codigo: str, prompt: str, vars: dict) -> None:
         cfg, eventos = config(), registro.le(ARQ)
         it = registro.situacao(eventos)[codigo]
         # item ajustado nunca é solto: o vídeo dele precisa do próprio OK
-        solto = it["ajustes"] == 0 and registro.par_solto(eventos, it["modelo"], it["objetivo"], cfg["autonomia"])
+        # HeyGen sempre pede OK do roteiro, mesmo com o par liberado
+        solto = (it["ajustes"] == 0 and it["modelo"] not in cfg.get("modelos_heygen", [])
+                 and registro.par_solto(eventos, it["modelo"], it["objetivo"], cfg["autonomia"]))
         try:
             teto_ok = creditos_usados() < cfg["teto_elevenlabs"]
         except Exception:
@@ -186,14 +193,33 @@ def _executa(codigo: str, prompt: str, vars: dict) -> None:
         _falha(codigo, e)
 
 
+def _esperas() -> dict[str, dict]:
+    """Última espera de cada código que ainda não teve mudança de estado depois dela."""
+    pend: dict[str, dict] = {}
+    for e in registro.le(ARQ):
+        cod = e.get("codigo")
+        if e.get("tipo") == "espera":
+            pend[cod] = e
+        elif e.get("tipo") in MUDA_ESTADO:
+            pend.pop(cod, None)
+    return pend
+
+
+def _produz(cod: str) -> None:
+    registro.anota({"tipo": "produzindo", "codigo": cod, "pacote": str(_pacote(cod))}, ARQ)
+    _executa(cod, "produzir", {"etapa": "roteiro"})
+
+
 def cmd_produzir(dia: date) -> None:
+    esperas = _esperas()
     for cod, it in registro.situacao(registro.le(ARQ)).items():
-        if it["etapa"] != "planejado" or it["data"] != dia.isoformat():
+        if it["etapa"] != "planejado" or not hoje().isoformat() <= it["data"] <= dia.isoformat():
             continue
         if _carga_alta():
-            return
-        registro.anota({"tipo": "produzindo", "codigo": cod, "pacote": str(_pacote(cod))}, ARQ)
-        _executa(cod, "produzir", {"etapa": "roteiro"})
+            if cod not in esperas:
+                registro.anota({"tipo": "espera", "codigo": cod, "acao": "produzir"}, ARQ)
+            continue
+        _produz(cod)
 
 
 def _carga_alta() -> bool:
@@ -216,6 +242,7 @@ def refaz(codigo: str, ajuste: str) -> None:
 
 
 def agenda(codigo: str) -> None:
+    chamou = False
     try:
         eventos = registro.le(ARQ)
         it = registro.situacao(eventos)[codigo]
@@ -229,11 +256,13 @@ def agenda(codigo: str) -> None:
         args = [str(pacote), "--marca", it["marca"], "--peca", it["peca"], "--agendar", "--quando", f"{data}T{hora}:00-03:00"]
         if it.get("publico"):
             args.append("--publico")
+        chamou = True
         rascunho.main(args)
         ids = json.loads((pacote / "postiz.json").read_text(encoding="utf-8"))["rascunhos"]
         registro.anota({"tipo": "agendado", "codigo": codigo, "data": data, "hora": hora, "ids": ids}, ARQ)
     except (Exception, SystemExit) as e:
-        _falha(codigo, e)
+        # depois do upload o post pode já existir no Postiz
+        _falha(codigo, f"{str(e)[:240]}; confira o Postiz" if chamou else e)
 
 
 def _linha(it: dict, data: str | None = None, hora: str | None = None) -> str:
@@ -285,7 +314,7 @@ def cmd_enviar(hora: str) -> None:
             continue
         try:
             pacote = _pacote_do(it)
-            resp = f"Responda: {cod} ok | {cod} <ajuste>"
+            resp = f"Responda: {cod} ok | {cod} <ajuste>. Qualquer resposta diferente de ok conta como ajuste."
             if etapa == "roteiro":
                 gasto = [e.get("gasto") for e in eventos if e.get("tipo") == "roteiro_pronto" and e.get("codigo") == cod][-1]
                 corpo = (pacote / "roteiro.md").read_text(encoding="utf-8").strip()
@@ -308,22 +337,47 @@ def _avisa(codigo: str, msg: str, texto: str) -> None:
     whats.envia(f"{codigo} {texto}")
 
 
+def _confirma(texto: str) -> None:
+    try:
+        whats.envia(texto)
+    except Exception as e:
+        print(f"confirmação falhou ({type(e).__name__})", file=sys.stderr)
+
+
 def _retoma_esperas() -> None:
-    ultimo: dict[str, dict] = {}
-    for e in registro.le(ARQ):
-        if e.get("codigo"):
-            ultimo[e["codigo"]] = e
-    for cod, e in ultimo.items():
-        if e.get("tipo") != "espera" or _carga_alta():
-            continue
-        continuar(cod) if e["acao"] == "continuar" else refaz(cod, e.get("ajuste", ""))
+    for cod, e in _esperas().items():
+        if _carga_alta():
+            return
+        if e["acao"] == "continuar":
+            continuar(cod)
+        elif e["acao"] == "produzir":
+            _produz(cod)
+        else:
+            refaz(cod, e.get("ajuste", ""))
+
+
+def _ts(texto: str) -> datetime:
+    """Aceita 'AAAA-MM-DD HH:MM:SS-03:00' (bridge) e 'AAAA-MM-DDTHH:MM:SS-03:00' (registro)."""
+    t = datetime.fromisoformat(texto)
+    return t if t.tzinfo else t.replace(tzinfo=registro.FUSO)
+
+
+def _enviado_antes(eventos: list[dict], it: dict, cod: str, etapa: str, ts: str) -> bool:
+    if etapa not in it["enviado"]:
+        return False
+    env = [e["ts"] for e in eventos if e.get("tipo") == "enviado" and e.get("codigo") == cod and e.get("etapa") == etapa]
+    try:
+        return _ts(ts) > _ts(env[-1])
+    except (ValueError, TypeError, IndexError):
+        return False
 
 
 def cmd_ouvir() -> None:
     _retoma_esperas()
     for r in whats.respostas(registro.le(ARQ)):
         cod, msg, texto = r["codigo"], r["msg"], r["texto"]
-        it = registro.situacao(registro.le(ARQ)).get(cod)
+        eventos = registro.le(ARQ)
+        it = registro.situacao(eventos).get(cod)
         if it is None:
             _avisa(cod, msg, "não existe")
         elif it["etapa"] == "agendado":
@@ -332,11 +386,15 @@ def cmd_ouvir() -> None:
             _avisa(cod, msg, "ainda não está esperando resposta")
         else:
             etapa = "roteiro" if it["etapa"] == "aguarda_roteiro" else "video"
-            if whats.eh_ok(texto):
+            if not _enviado_antes(eventos, it, cod, etapa, r["ts"]):
+                _avisa(cod, msg, "ainda não foi enviado")
+            elif whats.eh_ok(texto):
                 registro.anota({"tipo": "ok", "codigo": cod, "etapa": etapa, "msg": msg}, ARQ)
+                _confirma(f"{cod} ok recebido")
                 (continuar if etapa == "roteiro" else agenda)(cod)
             else:
                 registro.anota({"tipo": "ajuste", "codigo": cod, "etapa": etapa, "texto": texto, "msg": msg}, ARQ)
+                _confirma(f"{cod} ajuste recebido: {texto[:200]}")
                 refaz(cod, texto)
 
 
@@ -353,7 +411,8 @@ def main(argv: list[str] | None = None) -> None:
     a = ap.parse_args(argv)
     if a.cmd == "pauta":
         h = hoje()
-        cmd_pauta(a.segunda or h + timedelta(days=7 - h.weekday()))
+        # seg a sex: semana corrente (rodada atrasada de domingo); sáb e dom: a próxima
+        cmd_pauta(a.segunda or (h - timedelta(days=h.weekday()) if h.weekday() < 5 else h + timedelta(days=7 - h.weekday())))
     elif a.cmd == "produzir":
         cmd_produzir(a.dia or hoje() + timedelta(days=1))
     elif a.cmd == "enviar":
