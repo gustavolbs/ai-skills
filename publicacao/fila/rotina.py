@@ -203,7 +203,7 @@ def _pacote_do(it: dict) -> Path:
 
 def _arquivos(pacote: Path, peca: str) -> list[Path]:
     if peca == "reel":
-        achados = sorted((pacote / "reel").glob("*.mp4"))[:1]
+        achados = sorted((pacote / "reel").glob("*.mp4"), key=lambda p: p.stat().st_mtime)[-1:]  # cada ajuste grava uma versão nova
     else:  # ordem natural: s2 antes de s10
         achados = sorted((pacote / "carrossel").glob("s*.png"), key=lambda p: int(re.sub(r"\D", "", p.stem) or 0))
     if not achados or not all(a.exists() for a in achados):

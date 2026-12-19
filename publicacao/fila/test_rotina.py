@@ -1341,3 +1341,13 @@ def test_env_arquivo_expande_home_e_creditos_le_a_chave(tmp_path, monkeypatch):
 
     monkeypatch.setattr(rotina.urllib.request, "urlopen", urlopen)
     assert rotina.creditos_usados() == 7 and visto["chave"] == "chave-falsa"
+
+
+def test_arquivos_reel_pega_a_versao_mais_nova(tmp_path):
+    import os
+    reel = tmp_path / "reel"
+    reel.mkdir()
+    for n, nome in enumerate(["x-v1.mp4", "x-v3.mp4", "x-v2.mp4"]):
+        (reel / nome).write_bytes(b"x")
+        os.utime(reel / nome, (1000 + n, 1000 + n))
+    assert rotina._arquivos(tmp_path, "reel") == [reel / "x-v2.mp4"]  # ajuste mais recente, não a ordem do nome
