@@ -1,0 +1,90 @@
+import registro as r
+
+
+def horario(codigo, modelo="Viagem", objetivo="venda"):
+    return {"tipo": "horario", "codigo": codigo, "modelo": modelo, "objetivo": objetivo}
+
+
+def agendado(codigo):
+    return [{"tipo": "agendado", "codigo": codigo}]
+
+
+def ajuste(codigo):
+    return [{"tipo": "ajuste", "codigo": codigo, "msg": "m"}]
+
+
+def limpos(ini, n, **kw):
+    ev = []
+    for i in range(ini, ini + n):
+        ev += [horario(f"C{i}", **kw)] + agendado(f"C{i}")
+    return ev
+
+
+def test_par_solto_cinco_limpos():
+    assert r.par_solto(limpos(1, 5), "Viagem", "venda")
+
+
+def test_par_solto_quatro():
+    assert not r.par_solto(limpos(1, 4), "Viagem", "venda")
+
+
+def test_ajuste_prende_de_novo():
+    ev = limpos(1, 5) + [horario("C6")] + ajuste("C6") + agendado("C6")
+    assert not r.par_solto(ev, "Viagem", "venda")
+
+
+def test_ajuste_antigo_nao_conta():
+    ev = [horario("C1")] + ajuste("C1") + agendado("C1") + limpos(2, 5)
+    assert r.par_solto(ev, "Viagem", "venda")
+
+
+def test_outro_par_nao_conta():
+    assert not r.par_solto(limpos(1, 5), "Chapado", "venda")
+
+
+def test_situacao_segue_eventos():
+    ev = [horario("C1"), {"tipo": "roteiro_pronto", "codigo": "C1", "precisa_ok": True, "pacote": "p/x"}]
+    assert r.situacao(ev)["C1"]["etapa"] == "aguarda_roteiro"
+    ev.append({"tipo": "ok", "codigo": "C1", "etapa": "roteiro", "msg": "a"})
+    assert r.situacao(ev)["C1"]["etapa"] == "produzindo"
+    ev.append({"tipo": "video_pronto", "codigo": "C1"})
+    s = r.situacao(ev)["C1"]
+    assert s["etapa"] == "aguarda_video" and s["pacote"] == "p/x"
+    ev.append({"tipo": "enviado", "codigo": "C1", "etapa": "video"})
+    assert r.situacao(ev)["C1"]["enviado"] == {"video"}
+    ev += ajuste("C1")
+    s = r.situacao(ev)["C1"]
+    assert s["etapa"] == "produzindo" and s["ajustes"] == 1
+    ev.append({"tipo": "video_pronto", "codigo": "C1"})
+    assert r.situacao(ev)["C1"]["enviado"] == set()
+    ev += agendado("C1")
+    assert r.situacao(ev)["C1"]["etapa"] == "agendado"
+
+
+def test_roteiro_sem_ok_vai_produzir_e_falha():
+    ev = [horario("C1"), {"tipo": "roteiro_pronto", "codigo": "C1", "precisa_ok": False}]
+    assert r.situacao(ev)["C1"]["etapa"] == "produzindo"
+    ev.append({"tipo": "falha", "codigo": "C1"})
+    assert r.situacao(ev)["C1"]["etapa"] == "falhou"
+
+
+def test_evento_sem_horario_ignorado():
+    assert r.situacao([{"tipo": "ok", "codigo": "C9", "msg": "x"}]) == {}
+
+
+def test_novo_codigo_por_marca():
+    ev = [horario("C1"), horario("C2"), horario("U1")]
+    assert r.novo_codigo(ev, "civitasly") == "C3"
+    assert r.novo_codigo(ev, "urbanify") == "U2"
+
+
+def test_anota_le(tmp_path):
+    arq = tmp_path / "r.jsonl"
+    e = r.anota({"tipo": "aviso", "texto": "ação"}, arq)
+    assert e["ts"].endswith("-03:00")
+    assert r.le(arq) == [e]
+    assert r.le(tmp_path / "nada") == []
+
+
+def test_ja_lida():
+    assert r.ja_lida([{"msg": "a"}], "a") and not r.ja_lida([{"msg": "a"}], "b")

@@ -1,0 +1,11 @@
+{
+  "posts": {
+    "civitasly": {"reel": ["12:00", "19:00"], "carrossel": {"dia": "qua", "hora": "18:00"}},
+    "urbanify": {"dias": ["seg", "qua", "sex"], "hora": "18:00"}
+  },
+  "envio": ["09:00", "14:00"],
+  "teto_elevenlabs": 30000,
+  "autonomia": 5,
+  "modelos": ["Tela dividida", "Viagem", "Chapado", "Colagem, motion de texto", "Colagem, narrada", "Colagem animada", "Tipográfico"],
+  "objetivos": ["Engajamento", "Explicativo", "Informativo", "Notícia", "Divulgação do app", "Novidade do produto", "Tutorial", "Captação", "Anúncio", "Prova", "Posicionamento"]
+}
