@@ -21,6 +21,7 @@ def cfg(tmp_path, monkeypatch):
     monkeypatch.setattr(whats, "CONFIG", c)
     monkeypatch.setattr(whats, "TOKEN_ARQ", t)
     monkeypatch.delenv("WHATSAPP_BRIDGE_TOKEN", raising=False)
+    monkeypatch.setattr(whats, "OUTBOX", tmp_path / "outbox")
     return tmp_path
 
 
@@ -82,14 +83,17 @@ def test_envia_texto_e_arquivo(cfg, monkeypatch, tmp_path):
 
     monkeypatch.setattr(whats.urllib.request, "urlopen", fake)
     whats.envia("oi")
-    arq = tmp_path / "v.mp4"
+    arq = tmp_path / "pacote" / "v.mp4"
+    arq.parent.mkdir()
     arq.write_bytes(b"x")
     whats.envia("video", arq)
+    copia = tmp_path / "outbox" / "v.mp4"  # o bridge so le arquivos do outbox
+    assert copia.read_bytes() == b"x"
     r1, t = vistos[0]
     assert t == 30 and r1.full_url.endswith("/send")
     assert json.loads(r1.data) == {"recipient": DESTINO, "message": "[fila] oi"}
     assert r1.get_header("Authorization") == f"Bearer {TOKEN}"
-    assert json.loads(vistos[1][0].data) == {"recipient": DESTINO, "media_path": str(arq.resolve()), "message": "[fila] video"}
+    assert json.loads(vistos[1][0].data) == {"recipient": DESTINO, "media_path": str(copia.resolve()), "message": "[fila] video"}
 
 
 def test_envia_sem_token_na_excecao(cfg, monkeypatch):

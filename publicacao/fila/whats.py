@@ -5,6 +5,7 @@ Destino e token ficam fora do repo; nunca vao para log nem excecao.
 import json
 import os
 import re
+import shutil
 import sqlite3
 import urllib.error
 import urllib.request
@@ -15,6 +16,8 @@ import registro
 CONFIG = Path.home() / ".config" / "fila" / "whatsapp.json"
 TOKEN_ARQ = Path.home() / "assistente" / "whatsapp-mcp" / "whatsapp-bridge" / "store" / ".bridge-token"
 DB_PADRAO = Path.home() / "assistente" / "whatsapp-mcp" / "whatsapp-bridge" / "store" / "messages.db"
+# o bridge só aceita media_path dentro do outbox (WHATSAPP_MEDIA_ROOTS não está definido)
+OUTBOX = Path.home() / ".local" / "share" / "whatsapp-mcp" / "outbox"
 PREFIXO = "[fila] "
 CODIGO = re.compile(r"^\s*([CU]\d+)\s+(.+)$", re.I | re.S)
 OKS = {"ok", "aprovo", "aprovado", "pode", "sim", "👍"}
@@ -32,7 +35,9 @@ def envia(texto: str, arquivo: Path | None = None) -> None:
     destino, token = _destino(), _token()
     dados = {"recipient": destino}
     if arquivo is not None:
-        dados["media_path"] = str(Path(arquivo).resolve())
+        OUTBOX.mkdir(parents=True, exist_ok=True)
+        copia = Path(shutil.copy2(arquivo, OUTBOX / Path(arquivo).name))
+        dados["media_path"] = str(copia.resolve())
     dados["message"] = PREFIXO + texto
     base = os.environ.get("WHATSAPP_API_URL", "http://localhost:8080/api")
     req = urllib.request.Request(
