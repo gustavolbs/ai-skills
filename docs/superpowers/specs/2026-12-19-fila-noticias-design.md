@@ -43,7 +43,7 @@ Os termos de busca ficam em `publicacao/fila/config.json` (bloco `noticias`), pa
 2. **Nunca repetida.** O código guarda cada notícia usada no registro (link, título normalizado e fonte) e descarta repetidas antes de chamar o Claude. Notícias diferentes sobre o mesmo fato também contam como repetidas: o Claude recebe as últimas usadas da marca e recusa o mesmo assunto.
 3. **Forte** = muda algo concreto para o público da marca (dinheiro, regra, prazo, risco), com fonte confiável. O Claude abre as melhores candidatas e confere no texto da fonte. Sem nenhuma forte, responde "nenhuma".
 4. **Formato:** objetivo "Notícia", Reel de teste, como todo Reel. Segue `conteudo/fabrica` e a ficha da marca (inclusive o "Não dizer").
-   - Civitasly: modelo "Tela dividida" (HeyGen, Marina).
+   - Civitasly: modelo "Tela dividida" (HeyGen, Marina) ou "Colagem, narrada" (ElevenLabs), à escolha do Claude pela notícia (Gustavo, 19/12). O roteiro diz qual modelo e o gasto previsto.
    - Urbanify: modelo "Colagem, narrada" (ElevenLabs). *Decisão minha:* a Tela dividida só tem rosto aprovado para a Civitasly, e a notícia aprovada da Urbanify ("Carta do carteiro") é animação narrada.
 5. **Aprovações:** sempre OK do roteiro e OK do vídeo. Posts de notícia nunca saem soltos e ficam **fora da autonomia**: não contam para soltar um par, e um ajuste neles não zera o contador dos posts planejados. Também ficam fora do equilíbrio de modelos e objetivos da pauta semanal.
 6. **Envio (decisão do Gustavo, 19/12):** a primeira mensagem segue os horários fixos (roteiro às 09:00, vídeo às 14:00). Depois de um ajuste, ou se o render terminar depois das 14:00, a peça vai **assim que fica pronta**, desde que antes do prazo.
