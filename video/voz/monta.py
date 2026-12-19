@@ -42,7 +42,8 @@ def _elegiveis(con, marca):
         if any(_FECHA.search(w) for w in texto.split()[:-1]):
             continue
         por_norm.setdefault(norm, []).append(
-            {"id": uid, "take": tid, "ordem": ordem, "rotulo": rot, "aprovado": aprov or 0, "abre": bool(abre)})
+            {"id": uid, "take": tid, "ordem": ordem, "rotulo": rot, "aprovado": aprov or 0, "abre": bool(abre),
+             "fecha": bool(_FECHA.search(texto))})
     return por_norm
 
 
@@ -56,7 +57,7 @@ def _caminho(toks, final, por_norm, ruins):
             for u in por_norm.get(" ".join(toks[i:j]), ()):
                 if j == n and u["rotulo"] not in _ACEITA_NO_FIM[final]:
                     continue
-                if j < n and u["rotulo"] != "suspensão":
+                if j < n and (u["rotulo"] != "suspensão" or u["fecha"]):  # tom que sobe não apaga o ponto
                     continue
                 if i == 0 and not u["abre"]:
                     continue

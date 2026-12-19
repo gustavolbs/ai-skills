@@ -174,3 +174,9 @@ def test_junta_frase_gerada_aparada_e_emenda_sem_unidade(banco2, tmp_path):
     n1 = len(p["frases"][0]["falado"].split())
     assert 0.1 < r["palavras"][n1][1] - r["emendas"][0]["tempo_s"] < 0.2
     assert r["emendas"][0]["modelo_b"] == "eleven_flash_v2_5" and r["emendas"][0]["modelo_a"] == "m"
+
+
+def test_unidade_com_ponto_e_tom_subindo_nao_vai_no_meio(banco2):
+    # rótulo suspensão (tom sobe), mas o texto fecha frase no take: não pode ir antes de vírgula
+    banco2.execute("update unidade set rotulo='suspensão' where id=?", (unidade(banco2, "É só conferir e confirmar."),))
+    assert tipo(planeja(banco2, "É só conferir e confirmar, baixe o Civitasly.", PERFIL, "civitasly")) == "gerar"
