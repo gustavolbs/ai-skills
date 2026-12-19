@@ -22,7 +22,7 @@ Claude sem tela:
 
 Units em `publicacao/fila/systemd/`: `fila-pauta` (domingo 20:00), `fila-produzir` (todo dia 05:00, produz o dia seguinte), `fila-enviar-0900` e `fila-enviar-1400` (um serviço por horário, porque `enviar` exige `--hora`) e `fila-ouvir` (a cada 5 min). Os serviços são `Type=oneshot`: uma rodada lenta nunca abre uma segunda instância. Pauta, produzir e enviar usam `Persistent=true`, então uma rodada perdida roda após o boot.
 
-Os serviços esperam `~/.config/fila/claude.env` (token do Claude, ver acima) e o repo em `~/WORK/ai-skills`. Instale só depois que o branch entrar na `main`.
+Os serviços `pauta`, `produzir` e `ouvir` exigem `~/.config/fila/claude.env` (token do Claude, ver acima), porque rodam `claude -p`. Os dois `enviar` não rodam claude e aceitam o arquivo ausente (`EnvironmentFile=-`). Todos esperam o repo em `~/WORK/ai-skills`. Instale só depois que o branch entrar na `main`.
 
 Instalar (precisa do OK do Gustavo, é configuração persistente):
 

@@ -6,5 +6,5 @@ Type=oneshot
 WorkingDirectory=%h/WORK/ai-skills
 Environment=CLAUDE_CONFIG_DIR=%h/.claude_personal_home
 Environment=PATH=%h/.local/bin:%h/WORK/_ferramentas/voz-venv/bin:/usr/local/bin:/usr/bin:/bin
-EnvironmentFile=%h/.config/fila/claude.env
+EnvironmentFile=-%h/.config/fila/claude.env
 ExecStart=/usr/bin/python3 %h/WORK/ai-skills/publicacao/fila/rotina.py enviar --hora 09:00
