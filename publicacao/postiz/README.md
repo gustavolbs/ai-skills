@@ -2,8 +2,8 @@
 
 Agenda e publica Reels, **Reels de teste**, carrosséis, imagens e stories, em várias contas. Tem MCP, então o Claude agenda direto.
 
-**Destino:** PC com Windows, dentro do WSL, em `https://post.linearcraft.dev` (DNS no Cloudflare; o nome estava livre em 17/12/2026).
-**Estado:** scripts testados com contas simuladas; instalação real ainda não feita. Guia para o agente que vai instalar: [`INSTALAR-WSL.md`](INSTALAR-WSL.md).
+**Destino:** PC com Windows, dentro do WSL, em `https://postiz.linearcraft.dev` (DNS no Cloudflare; o nome estava livre em 17/12/2026).
+**Estado (18/12/2026):** no ar em `https://postiz.linearcraft.dev` (túnel) e `http://localhost:4007`; cadastro fechado; 2 Instagram e 2 TikTok conectados (TikTok no sandbox, só posts privados). Resumo e pendências: [`../POSTIZ.md`](../POSTIZ.md). Guia para o agente que vai instalar: [`INSTALAR-WSL.md`](INSTALAR-WSL.md).
 
 | Arquivo | O que faz |
 |---|---|

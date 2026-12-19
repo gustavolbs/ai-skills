@@ -10,6 +10,9 @@ services:
       DISABLE_REGISTRATION: '${DISABLE_REGISTRATION:-false}'
       INSTAGRAM_APP_ID: '${INSTAGRAM_APP_ID:-}'
       INSTAGRAM_APP_SECRET: '${INSTAGRAM_APP_SECRET:-}'
+      TIKTOK_CLIENT_ID: '${TIKTOK_CLIENT_ID:-}'
+      TIKTOK_CLIENT_SECRET: '${TIKTOK_CLIENT_SECRET:-}'
+      AUTOMATIONS_VERIFY_TOKEN: '${AUTOMATIONS_VERIFY_TOKEN:-}'
     ports: !override
       - "127.0.0.1:4007:5000"
   postiz-postgres:
@@ -30,4 +33,14 @@ services:
     command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
     volumes:
       - ./tunel:/etc/cloudflared:ro
+    networks: [postiz-network]
+  # paginas publicas (Termos, Privacidade, arquivos de verificacao do TikTok), vindas de ./site pelo tunel
+  site:
+    profiles: [publico]
+    image: caddy:2-alpine
+    container_name: postiz-site
+    restart: always
+    command: caddy file-server --root /srv --listen :80
+    volumes:
+      - ./site:/srv:ro
     networks: [postiz-network]

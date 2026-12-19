@@ -26,7 +26,7 @@ Clone e dados ficam em `~/postiz`, no disco do Linux, nunca em `/mnt/c`.
 Confirme que a conta existe, troque para `DISABLE_REGISTRATION=true` em `~/postiz/.env` e rode:
 
 ```bash
-./publicar.sh post.linearcraft.dev
+./publicar.sh postiz.linearcraft.dev
 ```
 
 **Gustavo:** autorizar `linearcraft.dev` na página do Cloudflare que abrir. Não mexa em outros registros do domínio. Se `post` já existir no DNS, pare e pergunte.
@@ -47,17 +47,17 @@ powershell.exe -ExecutionPolicy Bypass -File "$(wslpath -w manter-wsl-ligado.ps1
 
 Precisa de um app no Meta for Developers com Instagram Login e conta profissional.
 
-- Endereço de retorno: `https://post.linearcraft.dev/integrations/social/instagram-standalone`
+- Endereço de retorno: `https://postiz.linearcraft.dev/integrations/social/instagram-standalone`
 - Cada conta entra como "Instagram Tester" e aceita o convite no Instagram.
 - **Gustavo:** colar ID e segredo do app do Instagram em `INSTAGRAM_APP_ID` e `INSTAGRAM_APP_SECRET`, direto no `~/postiz/.env`.
 - Rode `./instalar.sh` de novo. No Postiz, adicione o canal "Instagram (Standalone)". O login é do **Gustavo**.
 
 ## 6. Ligar o Claude
 
-Conector personalizado em claude.ai: `https://post.linearcraft.dev/mcp-oauth-dynamic`. No Claude Code:
+Conector personalizado em claude.ai: `https://postiz.linearcraft.dev/mcp-oauth-dynamic`. No Claude Code:
 
 ```bash
-claude mcp add --transport http postiz https://post.linearcraft.dev/mcp-oauth-dynamic
+claude mcp add --transport http postiz https://postiz.linearcraft.dev/mcp-oauth-dynamic
 ```
 
 Pronto quando a ferramenta de listar integrações mostrar a conta. **Não publique nada como teste.**
