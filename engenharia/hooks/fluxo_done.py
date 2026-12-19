@@ -22,7 +22,7 @@ SELF = os.path.abspath(__file__)
 
 
 SLOTS_FILE = os.path.join(HERE, '..', 'state', 'slots.json')
-MAX_SLOTS = 40
+MAX_SLOTS = 100  # portas 3300..5319; abaixo do 5432 (Postgres da producao)
 
 
 def slot_for(root):
@@ -47,7 +47,28 @@ def slot_for(root):
         return data[root]
 
 
-HEAVY = int(os.environ.get('FLUXO_HEAVY', str(max(2, (os.cpu_count() or 8) // 8))))
+HEAVY = int(os.environ.get('FLUXO_HEAVY', str(max(2, (os.cpu_count() or 8) // 4))))
+
+
+MEM_MAX = os.environ.get('FLUXO_MEM_MAX', '16G')  # teto de RAM por passo (cgroup): o passo morre, a maquina nao
+
+
+def _cap(cmd):
+    """Sem teto de contagem de tarefas/workers: o consumo e limitado pelo slice fila-heavy (CPU/RAM globais)."""
+    return cmd
+def _cpu_wrap():
+    """Limita a CPU de cada passo a 50%% dos nucleos (cgroup via systemd-run). Evita load 35 em 24 nucleos.
+    Sem systemd-run funcional, nao limita (shortcut: so nice)."""
+    q = '%d%%' % max(100, (os.cpu_count() or 4) * 100 // 2)
+    try:
+        if subprocess.run(['systemd-run', '--user', '--scope', '-q', '--slice=fila-heavy.slice', '-p', 'MemoryMax=' + MEM_MAX, '-p', 'MemorySwapMax=0', 'true'], capture_output=True, timeout=10).returncode == 0:
+            return 'systemd-run --user --scope -q --slice=fila-heavy.slice -p MemoryMax=%s -p MemorySwapMax=0 -- ' % MEM_MAX
+    except Exception:
+        pass
+    return ''
+
+
+CPU_WRAP = _cpu_wrap()
 
 
 class heavy_slot:
@@ -81,12 +102,15 @@ class heavy_slot:
 def build_env(root, cfg):
     """Ambiente dos passos: SLOT e PORT_BASE + env do done.json (valores aceitam $VAR e $((PORT_BASE+1)))."""
     slot = slot_for(root)
-    env = dict(os.environ, SLOT=str(slot), PORT_BASE=str(3300 + 20 * slot))
+    env = dict(os.environ, SLOT=str(slot), PORT_BASE=str(3300 + 20 * slot), )
     for k, v in (cfg.get('env') or {}).items():
         v = str(v)
         if '$' in v:
             r = subprocess.run(['bash', '-c', 'eval "printf %s \\"$1\\""', '_', v], env=env, capture_output=True, text=True)
             v = r.stdout if r.returncode == 0 else v
+        if v == '':
+            env.pop(k, None)  # '' means unset: expo rejects CI='' (GetEnv.NoBoolean)
+            continue
         env[k] = v
     return env
 
@@ -153,9 +177,33 @@ def tree_hash(root):
     return h.hexdigest()
 
 
-def changed_files(root):
+def ticket_base(root):
+    """Base do ticket (branch de onde a lane partiu), de FLUXO_BASE ou .claude/state/base. None = sem base: escopo full."""
+    b = os.environ.get('FLUXO_BASE', '').strip()
+    if not b:
+        try:
+            b = open(os.path.join(root, '.claude', 'state', 'base')).read().strip()
+        except OSError:
+            return None
+    ok = b and subprocess.run(['git', '-C', root, 'rev-parse', '--verify', '-q', b], capture_output=True).returncode == 0
+    return b if ok else None
+
+
+def scope_for(root, cfg, base, changed):
+    """'ticket' = so os fluxos tocados; 'full' = regressao inteira (integracao, mudanca de risco, sem base, FLUXO_FULL=1)."""
+    br = git(root, 'rev-parse', '--abbrev-ref', 'HEAD').strip()
+    risky = [f for f in changed if cfg.get('full_if') and re.search(cfg['full_if'], f)]
+    if not base or br.startswith('integration/') or os.environ.get('FLUXO_FULL') == '1' or risky:
+        return 'full', (risky[:3] if risky else [])
+    return 'ticket', []
+
+
+def changed_files(root, base=None):
     names = set(git(root, 'diff', '--name-only', 'HEAD').splitlines())
     names |= set(git(root, 'ls-files', '-o', '--exclude-standard').splitlines())
+    if base:
+        names |= set(git(root, 'diff', '--name-only', base + '...HEAD').splitlines())
+        return sorted(n for n in names if n and not n.startswith('.claude/'))
     for base in ('origin/main', 'main', 'origin/master', 'master'):
         if subprocess.run(['git', '-C', root, 'rev-parse', '--verify', '-q', base], capture_output=True).returncode == 0:
             names |= set(git(root, 'diff', '--name-only', base + '...HEAD').splitlines())
@@ -226,10 +274,17 @@ def run(root, only=None):
         return 2
     cfg = json.load(open(cfgp))
     sd = state_dir(root)
-    changed = changed_files(root)
+    tbase = None if only else ticket_base(root)
+    changed = changed_files(root, tbase)
+    scope, risky = ('full', []) if only else scope_for(root, cfg, tbase, changed)
     if only:  # rapido = so o delta do ultimo merge (HEAD^1..HEAD): custo por ticket, nao cresce com a integracao
         changed = sorted(n for n in git(root, 'diff', '--name-only', 'HEAD^1', 'HEAD').splitlines() if n and not n.startswith('.claude/'))
     env = build_env(root, cfg)
+    env['FLUXO_SCOPE'] = scope
+    if tbase:
+        env['FLUXO_BASE'] = tbase
+    if not only:
+        print('escopo: %s%s%s' % (scope, (' (base %s)' % tbase) if tbase else '', (' (risco: %s)' % ', '.join(risky)) if risky else ''), flush=True)
     steps, ok, fail_tail, log = [], True, '', []
     todo = list(cfg.get('steps', []))
     ev = cfg.get('evidence')
@@ -253,15 +308,29 @@ def run(root, only=None):
                     pass
         if only:
             s = dict(s, cmd=s['cmd'].replace('origin/main', 'HEAD^1'))
+        elif tbase and scope == 'ticket':
+            s = dict(s, cmd=s['cmd'].replace('origin/main', tbase))
         t0 = time.time()
         try:
             with heavy_slot(s.get('heavy', True)):
                 t0 = time.time()
-                p = subprocess.run(['bash', '-lc', 'exec nice -n 10 bash -c ' + shlex.quote(s['cmd'])], cwd=root, env=env, capture_output=True,
-                                   text=True, timeout=s.get('timeout', 900))
+                p = subprocess.run(['bash', '-lc', 'exec ' + CPU_WRAP + 'nice -n 10 bash -c ' + shlex.quote(_cap(s['cmd']))], cwd=root, env=env, capture_output=True,
+                                   text=True, errors='replace', timeout=s.get('timeout', 900))
             rc, outp = p.returncode, (p.stdout or '') + (p.stderr or '')
         except subprocess.TimeoutExpired as e:
             rc, outp = 124, 'TIMEOUT apos %ss\n%s' % (s.get('timeout', 900), (e.stdout or b'').decode(errors='replace') if isinstance(e.stdout, bytes) else (e.stdout or ''))
+        if rc in (137, -9) and not s.get('_retry'):
+            # morto pelo teto de RAM do grupo (pico de outros passos ao mesmo tempo): repete 1 vez, nao reprova o ticket
+            log.append('### %s (rc=%s) morto por RAM; repetindo 1 vez\n' % (s['id'], rc))
+            s = dict(s, _retry=True)
+            try:
+                with heavy_slot(s.get('heavy', True)):
+                    t0 = time.time()
+                    p = subprocess.run(['bash', '-lc', 'exec ' + CPU_WRAP + 'nice -n 10 bash -c ' + shlex.quote(_cap(s['cmd']))], cwd=root, env=env, capture_output=True,
+                                       text=True, errors='replace', timeout=s.get('timeout', 900))
+                rc, outp = p.returncode, (p.stdout or '') + (p.stderr or '')
+            except subprocess.TimeoutExpired as e:
+                rc, outp = 124, 'TIMEOUT apos %ss' % s.get('timeout', 900)
         secs = round(time.time() - t0)
         log.append('### %s (rc=%s, %ss)\n%s\n' % (s['id'], rc, secs, outp))
         steps.append({'id': s['id'], 'ok': rc == 0, 'rc': rc, 'secs': secs})
@@ -285,7 +354,7 @@ def run(root, only=None):
             print('  %-18s %s' % (x['id'], 'pulado' if x.get('skipped') else ('ok %ss' % x['secs'] if x.get('ok') else 'FALHOU')))
         print('RAPIDO OK (sem selo): ' + ', '.join(only) if ok else 'RAPIDO FALHOU: ' + fail_tail)
         return 0 if ok else 1
-    payload = {'tree': tree_hash(root), 'passed': ok, 'at': int(time.time()), 'steps': steps,
+    payload = {'tree': tree_hash(root), 'passed': ok, 'at': int(time.time()), 'steps': steps, 'scope': scope,
                'evidence': [os.path.relpath(f, root) for f in (exp or [])]}
     payload['sig'] = sign({k: payload[k] for k in ('tree', 'passed', 'at')})
     json.dump(payload, open(os.path.join(sd, 'done-stamp.json'), 'w'), indent=1)

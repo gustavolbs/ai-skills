@@ -1,0 +1,14 @@
+[Unit]
+Description=Trabalho pesado da fila (gate, testes, builds): so usa o que sobra
+# CPU: cpu.idle=1 (SCHED_IDLE do grupo). Usa CPU livre a vontade; sessoes, ssh e docker sempre passam na frente.
+# RAM: limites do kernel (sem daemon). MemoryHigh desacelera, MemoryMax mata so dentro deste grupo.
+# Swap 0: trabalho pesado nunca vai para o swap, entao nao ha thrash no disco.
+# Disco: teto de banda em /dev/sdd (vale quando o controlador io estiver delegado; ver user@.service.d/delegate.conf).
+[Slice]
+CPUWeight=idle
+CPUQuota=2000%
+MemoryHigh=28G
+MemoryMax=32G
+MemorySwapMax=0
+IOReadBandwidthMax=/dev/sdd 1500M
+IOWriteBandwidthMax=/dev/sdd 1500M
