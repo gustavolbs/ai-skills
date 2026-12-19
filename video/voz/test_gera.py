@@ -30,7 +30,7 @@ def test_le_fala_sem_citacao(tmp_path):
 
 def test_perfil_aprovado():
     p = gera.le_perfil("civitasly")
-    assert (p["voz"], p["modelo"], p["idioma"]) == ("CstacWqMhJQlnfLPxRG4", "eleven_v4", "pt")
+    assert (p["voz"], p["modelo"], p["idioma"]) == ("CstacWqMhJQlnfLPxRG4", "eleven_flash_v2_5", "pt")
     assert p["ajustes"] == {"stability": 0.5, "similarity_boost": 0.75, "style": 0, "use_speaker_boost": True}
     assert "speed" not in p["ajustes"]
 
