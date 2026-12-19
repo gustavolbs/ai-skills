@@ -9,8 +9,8 @@ Esta skill **orquestra**. Ela chama as outras skills na ordem e não repete as r
 
 **Duas paradas, sem exceção:** o roteiro (Aprovação 1) e o vídeo final (Aprovação 2). Não existe terceira.
 - O sim do roteiro autoriza a voz e o render deste vídeo. Não peça OK de novo.
+- A mensagem da Aprovação 1 lista todo gasto ou download do modelo: o que é, a fonte e o custo ou tamanho estimado. O sim cobre isso.
 - O "mostre ao Gustavo" das skills de modelo vira a Aprovação 2, com o vídeo já pronto (voz e legenda).
-- Download (recorte, fonte) e crédito extra (HeyGen) ainda pedem OK.
 **O resultado é um rascunho.** Nunca agende nem publique. Agendar e publicar ficam na interface do Postiz, com o Gustavo.
 Os caminhos são relativos à raiz do repositório ai-skills.
 
@@ -20,7 +20,7 @@ Só entram modelos cuja skill cita um exemplo aprovado pelo Gustavo. A marca do 
 
 | Modelo | Skill | Formato do roteiro | Voz | Legenda | Exemplo aprovado |
 |---|---|---|---|---|---|
-| Tela dividida | `video/rosto` | tela dividida, 40 a 60 s | HeyGen (Marina) com tempos de `video/transcricao`. Gasta crédito: peça OK | na cena | Civitasly |
+| Tela dividida | `video/rosto` | tela dividida, 40 a 60 s | HeyGen (Marina) com tempos de `video/transcricao`. Gasta crédito: liste na Aprovação 1 | na cena | Civitasly |
 | Viagem | `video/ilustracao` | demonstração do app | `voz.py` | `legenda.py --estilo pilula --y 0.47` | Civitasly |
 | Chapado | `video/ilustracao` | demonstração do app | `voz.py` | `legenda.py --estilo pilula --y 0.76` | Civitasly |
 | Colagem, motion de texto | `video/colagem` | motion de texto, 15 a 20 s | sem voz | na cena | Urbanify |
@@ -53,7 +53,7 @@ Recomende pelo objetivo do pedido (`objetivos.md`, coluna "Formatos que combinam
    4. Legenda por `legenda.py`: `video/legenda/SKILL.md`, com a fala em `--texto`. Legenda "na cena" já está no vídeo: não rode `legenda.py` (legenda dupla).
 7. **Aprovação 2.** Envie o vídeo ao Gustavo com SendUserFile. **Pare e espere o sim.** Se pedir ajuste, volte ao passo que o muda. Nunca diga que ficou bom antes do veredito.
 8. **Pacote e rascunho,** só com o vídeo aprovado:
-   1. Siga `publicacao/PACOTE.md`, passos 1 a 6 (o passo 7 dele é o 8.2 abaixo). As legendas de Instagram e TikTok saem da skill `ig-caption`.
+   1. Siga `publicacao/PACOTE.md`, passos 1 a 6 (o passo 7 dele é o 8.2 abaixo). O texto alternativo (passo 4) só vale para carrossel. As legendas de Instagram e TikTok saem da skill `ig-caption`.
    2. Rode uma única vez: `python3 publicacao/rascunho.py <pasta> --marca <marca> --peca reel [--teste]`. Use `--quando` para não repetir o horário de outro rascunho.
    3. Use `--teste` só quando o pedido disser "teste" (ex.: "reel de teste"). Sem essa palavra, não use.
    4. Precisa de `POSTIZ_API_KEY` em `~/postiz/api.env`. Sem a chave, o script para e mostra o caminho. Nada é enviado.

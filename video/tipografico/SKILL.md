@@ -13,10 +13,9 @@ Esta skill guarda a **lógica visual** da família. O roteiro vem sempre da skil
 |---|---|---|---|
 | **Colagem** | Cada ideia vira uma folha montada à mão; a folha nova cobre a anterior | `video/colagem/SKILL.md` (branch `claude/video-colagem-fa5ab7`) | lógica aprovada 18/12 |
 | **Colagem animada** | O roteiro tem uma afirmação e um **número verdadeiro**; a página de documento fica e o conteúdo troca até a prova | esta skill, seção 2, e `video/colagem-animada/TEMPLATE.md` | lógica e teste aprovados 18/12 |
-| **Tipográfico puro** | Letra grande e pesada em fundo chapado, um elemento fixo, narrado | `README.md` desta pasta e `buraco-na-frase/` | só as telas paradas aprovadas; o movimento não |
+| **Tipográfico puro** | Letra grande e pesada em fundo chapado, um elemento fixo, narrado | `README.md` desta pasta e `buraco-na-frase/` | Reel `buraco-na-frase` v6, voz Will PT, aprovado pelo Gustavo em 18/12/2026 |
 
 - Sem número verdadeiro no roteiro: não use a Colagem animada. Use a Colagem.
-- Tipográfico puro em movimento ainda não tem versão aprovada. Antes de usar, mostre um trecho curto ao Gustavo.
 
 ## 2. Colagem animada, passo a passo
 

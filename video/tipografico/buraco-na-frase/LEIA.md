@@ -1,13 +1,14 @@
 # Tem um buraco nesta frase: vídeo
 
-19,7 s, 1080 x 1920, 30 quadros por segundo. **Nenhuma versão foi aprovada.** As seis telas paradas, sim (`../exemplo/telas.png`).
+19,7 s, 1080 x 1920, 30 quadros por segundo. **A v6 (voz Will PT) foi aprovada pelo Gustavo em 18/12/2026.** As seis telas paradas também (`../exemplo/telas.png`).
 
 | Versão | O que era | O que o Gustavo disse |
 |---|---|---|
 | v1 | letras, buraco e carros chapados, som sintetizado, sem voz | "O som do vídeo ficou uma bosta. A animação tá claramente com cara de IA." |
 | teste com asfalto realista | rua em 3D, tinta gasta | "Não coloca textura. É um vídeo de tipografia. A gente tira o ai-slop melhorando a qualidade da animação." |
 | v2 | corte seco, buraco fixo, carros viraram palavras, efeitos sonoros prontos | "Péssimo. Conseguiu ficar pior que a anterior." Os sons "também ficaram péssimos". |
-| **v3 (esta)** | animação da v1 no ritmo da narração, só voz | sem avaliação ainda |
+| v3 | animação da v1 no ritmo da narração, só voz | sem avaliação ainda |
+| **v6 (aprovada)** | versão final com voz Will PT | aprovada em 18/12/2026 |
 
 A v1 e o som dela estão no commit `fe10a61`.
 
