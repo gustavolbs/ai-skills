@@ -142,11 +142,11 @@ def test_cli_busca(tmp_path, monkeypatch, capsys, take_sintetico):
     assert "frase 1 [" in out
 
 
-@pytest.mark.xfail(strict=True, reason="Task 4")
 def test_monta_banco_vazio(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("VOZ_BANCO", str(tmp_path / "nao-existe.sqlite"))
-    roteiro = tmp_path / "r.txt"
-    roteiro.write_text("Baixe o Civitasly.")
+    roteiro = tmp_path / "r.md"
+    roteiro.write_text("> Baixe o Civitasly.\n")
     assert main(["monta", str(roteiro), "--perfil", "civitasly"]) == 0
     out = capsys.readouterr().out
     assert "0 de" in out and "créditos" in out
+    assert not (tmp_path / "nao-existe.sqlite").exists()  # só leitura: não cria o banco

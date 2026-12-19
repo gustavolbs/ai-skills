@@ -34,8 +34,12 @@ create virtual table if not exists frase_fts using fts5(norm, content='frase', c
 """
 
 
+def banco_padrao():
+    return Path(os.environ.get("VOZ_BANCO") or Path.home() / "WORK" / "_ferramentas" / "voz-banco.sqlite")
+
+
 def abre(caminho=None):
-    p = Path(caminho or os.environ.get("VOZ_BANCO") or Path.home() / "WORK" / "_ferramentas" / "voz-banco.sqlite")
+    p = Path(caminho or banco_padrao())
     p.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(p)
     con.executescript(ESQUEMA)
@@ -153,6 +157,26 @@ def emenda_ruim(con, emenda_id):
         con.execute("update emenda set ruim=1 where id=?", (emenda_id,))
 
 
+def _monta(roteiro, nome):
+    """Só leitura: diz quanto do roteiro o banco cobre e quanto custa o resto. Nunca chama a API."""
+    import monta
+    from gera import le_fala, le_perfil
+    p = banco_padrao()
+    con = sqlite3.connect(p.resolve().as_uri() + "?mode=ro", uri=True) if p.exists() else abre(":memory:")
+    plano = monta.planeja(con, le_fala(roteiro), le_perfil(nome), nome)
+    print(monta.relatorio_texto(plano))
+    for f in plano["frases"]:
+        ped = f["pedacos"][0]
+        if ped["tipo"] == "banco":
+            q = ",".join("?" * len(ped["unidades"]))
+            takes = [h for h, in con.execute(f"select t.hash from unidade u join take t on t.id=u.take_id where u.id in ({q})"
+                                             " group by t.hash order by min(u.id)", ped["unidades"])]
+            print(f"banco  {f['texto']}  ({' + '.join(takes)})")
+        else:
+            print(f"gerar  {f['texto']}  ({len(f['falado'])} caracteres)")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="voz-banco")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -161,7 +185,9 @@ def main(argv=None):
     b.add_argument("texto")
     b.add_argument("--marca")
     b.add_argument("--limite", type=int, default=10)
-    sub.add_parser("monta").add_argument("args", nargs="*")
+    m = sub.add_parser("monta")
+    m.add_argument("roteiro")
+    m.add_argument("--perfil", required=True)
     pa = sub.add_parser("parecido")
     pa.add_argument("ideia")
     pa.add_argument("--marca")
@@ -172,8 +198,7 @@ def main(argv=None):
     sub.add_parser("emenda-ruim").add_argument("emenda", type=int)
     a = ap.parse_args(argv)
     if a.cmd == "monta":
-        print(f"voz-banco {a.cmd}: ainda não implementado", file=sys.stderr)
-        return 2
+        return _monta(a.roteiro, a.perfil)
     con = abre()
     if a.cmd == "carrega":
         r = carrega(con)
