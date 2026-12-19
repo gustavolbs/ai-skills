@@ -10,6 +10,7 @@ Passos:
 5. Grave o `fila.json` do item, no formato que `publicacao/fila/prompts/produzir.md` define.
 
 Regras:
+- Todo vídeo leva voz (narração). Nenhum vídeo nosso tem música nem SFX, então vídeo sem voz sai mudo. Modelo de motion de texto também é narrado.
 - Não agende nem publique nada.
 - Não use `civitasly-reels`.
 - Item com `noticia: true` no evento `horario`: use o `link`, a `fonte` e o `titulo` dele e nunca o trate como solto.

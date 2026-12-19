@@ -31,3 +31,5 @@ Antes de citar uma função, confira em `docs/claims/claims.seed.json`, no repos
 Nas imagens, sem rosto ou placa legível em foto de chamado: é a regra dos termos de uso.
 
 **Visual:** azul forte, fundo claro, título azul-marinho, cartões arredondados, pinos coloridos. Maquete combina bem.
+
+Todo vídeo leva voz (narração). Nenhum vídeo nosso tem música nem SFX, então vídeo sem voz sai mudo.

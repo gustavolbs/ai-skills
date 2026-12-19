@@ -14,3 +14,5 @@ App do corretor de imóveis: leads, agenda, imóveis e aluguéis, com um assiste
 - Depoimento, número de resultado ou "fecha mais".
 
 Não imitar a aparência do WhatsApp. Telas sempre do app atual.
+
+Todo vídeo leva voz (narração). Nenhum vídeo nosso tem música nem SFX, então vídeo sem voz sai mudo.

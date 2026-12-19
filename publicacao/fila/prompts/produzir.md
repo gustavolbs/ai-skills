@@ -17,6 +17,7 @@ Contrato do `fila.json` (na pasta do pacote, JSON válido):
 {"etapa": "aguarda_roteiro" | "aguarda_video" | "falha", "gasto": "texto curto", "resumo": "uma frase", "erro": null ou "texto"}
 
 Regras:
+- Todo vídeo leva voz (narração). Nenhum vídeo nosso tem música nem SFX, então vídeo sem voz sai mudo. Modelo de motion de texto também é narrado.
 - Não faça perguntas no chat. Ninguém responde. Decida pelo modelo e pelo tema.
 - Nunca chame `publicacao/rascunho.py`, o Postiz nem o WhatsApp. Agendar é trabalho da rotina.
 - Não use `civitasly-reels` nem skills antigas da Civitasly.
