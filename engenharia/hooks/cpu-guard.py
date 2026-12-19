@@ -26,7 +26,7 @@ load = os.getloadavg()[0]
 if load > LOAD_MAX:
     deny(f"load {load:.0f} > {LOAD_MAX:.0f} (sobrecarga real). Espere cair; confira com uptime.")
 # O limite e de CONSUMO, nao de quantidade: todo teste/build direto roda dentro do slice fila-heavy
-# (CPU 1400% e RAM 24G globais para todas as sessoes). Quantas tarefas em paralelo e livre.
+# (CPU 2000% e RAM 32G globais para todas as sessoes). Quantas tarefas em paralelo e livre.
 deny("rode dentro do orcamento de consumo: prefixe o comando com "
-     "`systemd-run --user --scope -q --slice=fila-heavy.slice -p MemoryMax=16G -p MemorySwapMax=0 -- bash -lc '<comando>'`. "
+     "`systemd-run --user --scope -q --slice=fila-heavy.slice -p MemoryMax=16G -p MemorySwapMax=0 -- bash -lc '<comando>'`. (um comando so dentro das aspas, sem && nem ;). "
      "Sem limite de tarefas ou workers; o slice limita o total de CPU/RAM de todas as sessoes.")

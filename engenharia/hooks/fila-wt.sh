@@ -17,6 +17,7 @@ if [ ! -d "$wt" ]; then
   else git -C "$repo" worktree add -b "$br" "$wt" "$base" >&2; fi
 fi
 cd "$wt"
+mkdir -p .claude/state; [ -f .claude/state/base ] || echo "$base" > .claude/state/base  # fluxo_done: gate com escopo do ticket
 if [ -n "$extra" ] && [ -z "$(git log --oneline "$base"..HEAD 2>/dev/null | head -1)" ]; then
   IFS=, read -ra bs <<< "$extra"
   for b in "${bs[@]}"; do
