@@ -14,6 +14,7 @@ Evidencia: .claude/feature.json {"screens": [{"role": "citizen", "path": "/"}]} 
 o passo evidence.cmd gera <dir>/<role>__<viewport>__<slug>.png para cada tela x viewport.
 O selo vale so para a arvore exata em que passou: qualquer edicao depois invalida.
 """
+from concurrent.futures import ThreadPoolExecutor
 import fcntl, hashlib, hmac, json, os, re, shlex, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -99,11 +100,9 @@ class heavy_slot:
             self.fh.close()
 
 
-def build_env(root, cfg):
-    """Ambiente dos passos: SLOT e PORT_BASE + env do done.json (valores aceitam $VAR e $((PORT_BASE+1)))."""
-    slot = slot_for(root)
-    env = dict(os.environ, SLOT=str(slot), PORT_BASE=str(3300 + 20 * slot), )
-    for k, v in (cfg.get('env') or {}).items():
+def _apply_env(env, items):
+    """Aplica items no env (valores aceitam $VAR e $((..)); '' remove a variavel). Muda e devolve env."""
+    for k, v in (items or {}).items():
         v = str(v)
         if '$' in v:
             r = subprocess.run(['bash', '-c', 'eval "printf %s \\"$1\\""', '_', v], env=env, capture_output=True, text=True)
@@ -113,6 +112,11 @@ def build_env(root, cfg):
             continue
         env[k] = v
     return env
+def build_env(root, cfg):
+    """Ambiente dos passos: SLOT e PORT_BASE + env do done.json (valores aceitam $VAR e $((PORT_BASE+1)))."""
+    slot = slot_for(root)
+    env = dict(os.environ, SLOT=str(slot), PORT_BASE=str(3300 + 20 * slot), )
+    return _apply_env(env, cfg.get('env'))
 
 
 def git(root, *args):
@@ -287,6 +291,41 @@ def _log_gate(root, steps, only, total):
         pass
 
 
+def exec_step(s, root, env, log):
+    """Roda 1 passo (1 retry em rc 137). Devolve (rc, outp, secs). Seguro em thread: so anexa em `log`."""
+    env = _apply_env(dict(env), s.get('env'))  # env proprio do passo vence o global
+    t0 = time.time()
+    try:
+        with heavy_slot(s.get('heavy', True)):
+            t0 = time.time()
+            p = subprocess.run(['bash', '-lc', 'exec ' + CPU_WRAP + 'nice -n 10 bash -c ' + shlex.quote(_cap(s['cmd']))], cwd=root, env=env, capture_output=True,
+                               text=True, errors='replace', timeout=s.get('timeout', 900))
+        rc, outp = p.returncode, (p.stdout or '') + (p.stderr or '')
+    except subprocess.TimeoutExpired as e:
+        rc, outp = 124, 'TIMEOUT apos %ss\n%s' % (s.get('timeout', 900), (e.stdout or b'').decode(errors='replace') if isinstance(e.stdout, bytes) else (e.stdout or ''))
+    if rc in (137, -9) and not s.get('_retry'):
+        # morto pelo teto de RAM do grupo (pico de outros passos ao mesmo tempo): repete 1 vez, nao reprova o ticket
+        log.append('### %s (rc=%s) morto por RAM; repetindo 1 vez\n' % (s['id'], rc))
+        s = dict(s, _retry=True)
+        try:
+            with heavy_slot(s.get('heavy', True)):
+                t0 = time.time()
+                p = subprocess.run(['bash', '-lc', 'exec ' + CPU_WRAP + 'nice -n 10 bash -c ' + shlex.quote(_cap(s['cmd']))], cwd=root, env=env, capture_output=True,
+                                   text=True, errors='replace', timeout=s.get('timeout', 900))
+            rc, outp = p.returncode, (p.stdout or '') + (p.stderr or '')
+        except subprocess.TimeoutExpired as e:
+            rc, outp = 124, 'TIMEOUT apos %ss' % s.get('timeout', 900)
+    secs = round(time.time() - t0)
+    return rc, outp, secs
+def group_batches(todo):
+    """Passos seguidos com o mesmo 'group' formam 1 lote (rodam juntos); sem group, lote de 1."""
+    out = []
+    for s in todo:
+        if out and s.get('group') and out[-1][0].get('group') == s['group']:
+            out[-1].append(s)
+        else:
+            out.append([s])
+    return out
 def run(root, only=None):
     # only = lista de ids: rodada parcial (fila, integracao rolante). Nao gera selo nem evidencia.
     t_run = time.time()
@@ -318,53 +357,44 @@ def run(root, only=None):
         ok, fail_tail = False, why
     elif exp:
         todo.append({'id': 'evidence', 'cmd': ev['cmd'], 'timeout': ev.get('timeout', 900), 'evidence': True})
-    for s in todo if ok else []:
-        if s.get('if') and not any(re.search(s['if'], f) for f in changed):
-            steps.append({'id': s['id'], 'skipped': True})
-            continue
-        if s.get('evidence'):
-            for f in exp:
-                try:
-                    os.remove(f)
-                except OSError:
-                    pass
-        if only:
-            s = dict(s, cmd=s['cmd'].replace('origin/main', 'HEAD^1'))
-        elif tbase and scope == 'ticket':
-            s = dict(s, cmd=s['cmd'].replace('origin/main', tbase))
-        t0 = time.time()
-        try:
-            with heavy_slot(s.get('heavy', True)):
-                t0 = time.time()
-                p = subprocess.run(['bash', '-lc', 'exec ' + CPU_WRAP + 'nice -n 10 bash -c ' + shlex.quote(_cap(s['cmd']))], cwd=root, env=env, capture_output=True,
-                                   text=True, errors='replace', timeout=s.get('timeout', 900))
-            rc, outp = p.returncode, (p.stdout or '') + (p.stderr or '')
-        except subprocess.TimeoutExpired as e:
-            rc, outp = 124, 'TIMEOUT apos %ss\n%s' % (s.get('timeout', 900), (e.stdout or b'').decode(errors='replace') if isinstance(e.stdout, bytes) else (e.stdout or ''))
-        if rc in (137, -9) and not s.get('_retry'):
-            # morto pelo teto de RAM do grupo (pico de outros passos ao mesmo tempo): repete 1 vez, nao reprova o ticket
-            log.append('### %s (rc=%s) morto por RAM; repetindo 1 vez\n' % (s['id'], rc))
-            s = dict(s, _retry=True)
-            try:
-                with heavy_slot(s.get('heavy', True)):
-                    t0 = time.time()
-                    p = subprocess.run(['bash', '-lc', 'exec ' + CPU_WRAP + 'nice -n 10 bash -c ' + shlex.quote(_cap(s['cmd']))], cwd=root, env=env, capture_output=True,
-                                       text=True, errors='replace', timeout=s.get('timeout', 900))
-                rc, outp = p.returncode, (p.stdout or '') + (p.stderr or '')
-            except subprocess.TimeoutExpired as e:
-                rc, outp = 124, 'TIMEOUT apos %ss' % s.get('timeout', 900)
-        secs = round(time.time() - t0)
-        log.append('### %s (rc=%s, %ss)\n%s\n' % (s['id'], rc, secs, outp))
-        steps.append({'id': s['id'], 'ok': rc == 0, 'rc': rc, 'secs': secs})
-        if rc != 0:
-            ok, fail_tail = False, 'passo "%s" falhou (rc=%s). Ultimas linhas:\n%s' % (s['id'], rc, tail(outp))
+    for batch in (group_batches(todo) if ok else []):
+        run_now = []
+        for s in batch:
+            if s.get('if') and not any(re.search(s['if'], f) for f in changed):
+                steps.append({'id': s['id'], 'skipped': True})
+                continue
+            if s.get('evidence'):
+                for f in exp:
+                    try:
+                        os.remove(f)
+                    except OSError:
+                        pass
+            if only:
+                s = dict(s, cmd=s['cmd'].replace('origin/main', 'HEAD^1'))
+            elif tbase and scope == 'ticket':
+                s = dict(s, cmd=s['cmd'].replace('origin/main', tbase))
+            run_now.append(s)
+        logs = [[] for _ in run_now]
+        if len(run_now) > 1:  # lote: todos juntos, cada um com seu timeout, log e retry; a falha de um nao mata os outros
+            with ThreadPoolExecutor(len(run_now)) as ex:
+                res = list(ex.map(lambda a: exec_step(a[0], root, env, a[1]), zip(run_now, logs)))
+        else:
+            res = [exec_step(s, root, env, lg) for s, lg in zip(run_now, logs)]
+        for s, lg, (rc, outp, secs) in zip(run_now, logs, res):
+            log.extend(lg)
+            log.append('### %s (rc=%s, %ss)\n%s\n' % (s['id'], rc, secs, outp))
+            steps.append({'id': s['id'], 'ok': rc == 0, 'rc': rc, 'secs': secs})
+            if rc != 0:
+                msg = 'passo "%s" falhou (rc=%s). Ultimas linhas:\n%s' % (s['id'], rc, tail(outp))
+                fail_tail = (fail_tail + '\n' + msg) if fail_tail else msg
+                ok = False
+            elif s.get('evidence'):
+                bad = [os.path.basename(f) for f in exp if not (os.path.exists(f) and os.path.getsize(f) > 3000)]
+                if bad:
+                    ok, fail_tail = False, 'evidencia ausente ou vazia (>3KB): ' + ', '.join(bad)
+                    steps[-1]['ok'] = False
+        if not ok:
             break
-        if s.get('evidence'):
-            bad = [os.path.basename(f) for f in exp if not (os.path.exists(f) and os.path.getsize(f) > 3000)]
-            if bad:
-                ok, fail_tail = False, 'evidencia ausente ou vazia (>3KB): ' + ', '.join(bad)
-                steps[-1]['ok'] = False
-                break
     for c in cfg.get('cleanup', []):  # sempre roda (passou ou falhou): apaga banco e restos do slot
         try:
             subprocess.run(['bash', '-lc', c], cwd=root, env=env, capture_output=True, timeout=120)
