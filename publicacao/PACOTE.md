@@ -20,12 +20,19 @@ Depois que o Gustavo aprova as peças (Reel, carrossel ou os dois). Peça não a
    - Verifique: `python3 ~/.claude_personal_home/skills/ig-caption/caption.py legenda-reel.txt --keywords "termo 1,termo 2"`.
    - O aviso `ONE ASK` sai mesmo com pedido em português: o detector só lê inglês. Confira o pedido a olho e diga isso no LEIAME.
    - Salve como `legenda-reel.txt` e `legenda-carrossel.txt`.
+   - Reel para TikTok: escreva também `legenda-tiktok.txt`, até 150 caracteres.
 4. **Escreva o texto alternativo** do carrossel em `alt-carrossel.txt`: uma linha por slide, com o que a imagem mostra e o texto do slide.
 5. **Cheque os claims** de cada legenda e de cada slide contra a ficha da marca (seção "Não dizer"):
    - Urbanify: `conteudo/gestao-de-conteudo/fichas/urbanify.md`.
    - Civitasly: `deedscope/docs/marketing/mensagens.md` e `marketing/claims/`.
    - Anote no LEIAME cada frase que ficou em dúvida. Não corrija em silêncio.
 6. **Escreva o `LEIAME.md`** com o modelo abaixo.
+7. **Crie o rascunho no Postiz** (só com o pacote aprovado):
+   `python publicacao/rascunho.py publicacao/pacotes/<pacote> --marca <civitasly|urbanify> [--peca reel|carrossel] [--teste] [--quando AAAA-MM-DDTHH:MM-03:00]`
+   - Precisa de `POSTIZ_API_KEY` em `~/postiz/api.env`. Contas em `publicacao/contas.json`.
+   - O script só cria rascunho. Sem `--quando`, a data sugerida é amanhã às 18:00. Agendar e publicar ficam na interface do Postiz.
+   - Sem conta TikTok conectada, ele cria só o do Instagram e avisa. Carrossel não vai ao TikTok nesta versão.
+   - No TikTok em sandbox o post sai `SELF_ONLY` até a auditoria. `--teste` marca o Reel do Instagram como teste (`is_trial_reel`).
 
 ## Modelo do LEIAME
 
