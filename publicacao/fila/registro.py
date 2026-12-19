@@ -57,6 +57,9 @@ def situacao(eventos: list[dict]) -> dict[str, dict]:
 
 
 def novo_codigo(eventos: list[dict], marca: str) -> str:
+    marca = marca.lower()
+    if marca not in ("civitasly", "urbanify"):
+        raise ValueError(f"marca desconhecida: {marca!r}")
     letra = "C" if marca == "civitasly" else "U"
     nums = [int(m.group(1)) for e in eventos if (m := re.fullmatch(letra + r"(\d+)", str(e.get("codigo", ""))))]
     return f"{letra}{max(nums, default=0) + 1}"

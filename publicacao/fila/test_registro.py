@@ -88,3 +88,11 @@ def test_anota_le(tmp_path):
 
 def test_ja_lida():
     assert r.ja_lida([{"msg": "a"}], "a") and not r.ja_lida([{"msg": "a"}], "b")
+
+
+def test_novo_codigo_minuscula_e_marca_invalida():
+    import pytest
+    assert r.novo_codigo([], "Civitasly") == "C1"
+    assert r.novo_codigo([{"codigo": "U3"}], "URBANIFY") == "U4"
+    with pytest.raises(ValueError):
+        r.novo_codigo([], "outra")

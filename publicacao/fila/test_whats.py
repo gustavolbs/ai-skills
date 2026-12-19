@@ -107,3 +107,20 @@ def test_envia_success_false(cfg, monkeypatch):
     monkeypatch.setattr(whats.urllib.request, "urlopen", lambda req, timeout=None: Resp(200, b'{"success": false, "message": "x"}'))
     with pytest.raises(RuntimeError):
         whats.envia("oi")
+
+
+def test_envia_bridge_fora_do_ar(cfg, monkeypatch):
+    def fake(req, timeout=None):
+        raise urllib.error.URLError("Connection refused")
+
+    monkeypatch.setattr(whats.urllib.request, "urlopen", fake)
+    with pytest.raises(RuntimeError, match="inacessível") as e:
+        whats.envia("oi")
+    assert TOKEN not in str(e.value)
+    monkeypatch.setattr(whats.urllib.request, "urlopen", lambda req, timeout=None: (_ for _ in ()).throw(TimeoutError("t")))
+    with pytest.raises(RuntimeError, match="inacessível"):
+        whats.envia("oi")
+
+
+def test_eh_ok_ignora_tom_de_pele_e_seletor():
+    assert whats.eh_ok("👍🏽") and whats.eh_ok("👍️") and whats.eh_ok("👍🏻")

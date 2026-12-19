@@ -50,6 +50,8 @@ def envia(texto: str, arquivo: Path | None = None) -> None:
             status, corpo = r.status, r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         status, corpo = e.code, e.read().decode("utf-8", "replace")
+    except (urllib.error.URLError, TimeoutError) as e:
+        raise RuntimeError(f"WhatsApp bridge inacessível: {type(e).__name__}") from None
     ok = False
     if status == 200:
         try:
@@ -80,5 +82,8 @@ def respostas(eventos: list[dict]) -> list[dict]:
     return out
 
 
+_SEM_EFEITO = re.compile("[\U0001F3FB-\U0001F3FF\uFE0F]")
+
+
 def eh_ok(texto: str) -> bool:
-    return texto.strip().rstrip(".!?,; ").lower() in OKS
+    return _SEM_EFEITO.sub("", texto).strip().rstrip(".!?,; ").lower() in OKS
