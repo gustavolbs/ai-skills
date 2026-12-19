@@ -17,6 +17,8 @@ Minhas skills para agentes de IA. Cada skill é uma pasta com `SKILL.md`, separa
 
 **Em construção:** [`video/tipografico`](video/tipografico/README.md), com as telas paradas aprovadas, e [`video/som`](video/som/README.md), com as ferramentas e o passo a passo de som.
 
+**Fim da fábrica:** [`publicacao/PACOTE.md`](publicacao/PACOTE.md), que junta peças aprovadas, legendas e claims numa pasta. Nada é publicado.
+
 **Ferramentas:** [`publicacao/postiz`](publicacao/postiz/README.md), para agendar e publicar, inclusive Reels de teste.
 
 **Planejamento:** [modelos de vídeo escolhidos](referencias/modelos-de-video.md) e [o que falta](referencias/pendencias.md).

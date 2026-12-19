@@ -26,7 +26,7 @@ Em 18/12/2026: voz pronta (`video/voz/`), som fechado (só narração) e modelos
 1. Legenda refeita pelas referências (`video/legenda/`).
 2. Carrossel: 2 ou 3 referências inteiras, 2 ou 3 modelos e capa de Reel.
 3. Postiz no WSL, reaproveitando o app da Meta do Civitasly.
-4. Um Reel e um carrossel feitos só com as skills, publicados pelo Postiz.
+4. Um Reel e um carrossel feitos só com as skills, num pacote pronto (`publicacao/PACOTE.md`). Feito em 18/12.
 
 A lista completa está em `referencias/pendencias.md`.
 

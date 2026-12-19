@@ -1,6 +1,6 @@
 # Para dar vídeo, carrossel e conteúdo como concluídos
 
-**Pronto quando:** um vídeo e um carrossel feitos só com as skills, aprovados pelo Gustavo, saírem pelo Postiz.
+**Pronto quando:** um vídeo e um carrossel feitos só com as skills, aprovados pelo Gustavo, virarem um pacote pronto (`publicacao/PACOTE.md`). Publicar fica fora da fábrica.
 
 ## Decidir
 - [x] Projeto de teste: Urbanify
@@ -42,7 +42,7 @@
 
 ### 5. Publicação
 - [ ] Postiz no WSL. App da Meta: reaproveitar o do Civitasly (o marketing do Civitasly já usa) e conectar as outras contas
-- [ ] Um Reel de teste e um carrossel de ponta a ponta
+- [x] Um Reel de teste e um carrossel de ponta a ponta (pacote `2026-12-18-urbanify-buraco`)
 
 ## Depois
 Medição, anúncios e ajuste por projeto.
