@@ -48,7 +48,7 @@ Modelo do Reel Urbanify "Tem um buraco nesta frase" (`buraco-na-frase/`, v6, voz
 5. **Fala-guia e `MAPA`:** a animação foi desenhada no tempo de uma fala-guia (`will/vozes/final.mp3`). Para outra fala, gere o `MAPA` (frame da fala nova, frame do desenho), palavra a palavra, com os tempos de `palavras.json`. O formato está em `buraco.tsx`, perto da linha `const MAPA`. Nas pausas maiores, a tela segura parada antes da troca.
 6. **Regras de leitura** (`README.md`): a frase entra inteira no começo da cena (cascata de cerca de 10 quadros) e fica até a próxima; um movimento por frase; troca de cena curta (cerca de 6 quadros), logo antes da próxima frase. Mude uma coisa por vez, em trecho curto.
 7. **Prévia no navegador:** `bun install`, `bash raea-previa/junta.sh` e `python raea-previa/render.py fotos 0,30,150,...` (folha de quadros) ou `python raea-previa/render.py video` (gera `mudo.mp4`). O caminho do Chrome está fixo para Linux. Confira a folha de quadros.
-8. **Render final no Raea:** a confirmar. O `buraco.tsx` nunca rodou no Raea; só a prévia do navegador foi feita. Os comandos previstos estão em `buraco-na-frase/LEIA.md`. Na primeira vez, compare os quadros do Raea com a prévia.
+8. **Render final no Raea:** rode os comandos de `buraco-na-frase/LEIA.md` numa pasta do Windows com `buraco.tsx`, `formas.json`, `logo.ts`, `package.json` e `media/fonte.woff2`. O Raea gera os PNG e o `ffmpeg` faz o encode, porque o encoder do Raea escurece as cores. Testado em 19/12: 498 quadros em cerca de 19 s, encode em cerca de 3 s.
 9. **Voz no vídeo:** misture a voz ao `mudo.mp4` com o `ffmpeg` do `LEIA.md` (normalização de volume). Só a narração, sem música nem efeito.
 10. **Confira o MP4:** mostre ao Gustavo (veredito: `video/COMUM.md`).
 
@@ -58,7 +58,7 @@ Notas e comandos comuns: `video/raea.md`. Para a Colagem animada, a chamada é `
 
 ## Custo
 
-264 quadros (11 s, 1080 × 1920) renderizam em cerca de 12 s, e o encode leva menos de 1 min.
+264 quadros (11 s, 1080 × 1920) renderizam em cerca de 12 s, e o encode leva menos de 1 min. O Buraco (498 quadros, 16,6 s) levou cerca de 19 s no Raea e 3 s no encode.
 
 ## Limites
 

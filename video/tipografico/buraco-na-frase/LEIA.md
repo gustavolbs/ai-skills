@@ -21,14 +21,16 @@ A v1 e o som dela estão no commit `fe10a61`.
 
 ## Renderizar no Windows, com o Raea
 
+Pasta do Windows com `buraco.tsx`, `formas.json`, `logo.ts`, `package.json` e `media/fonte.woff2` (`staticFile("x")` lê `media/x`). Do WSL:
+
 ```
-irm https://raea.io/install.ps1 | iex
-raea render buraco.tsx --at 0,30,150,210,320,400,530 -o quadros/
-raea render buraco.tsx -o mudo.mp4
+PS=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
+$PS -NoProfile -Command "cd C:\Users\gusta\raea-teste\buraco; & C:\Users\gusta\.raea\bin\raea.exe render buraco.tsx --at $(seq -s, 0 497) -o q/"
+ffmpeg -y -framerate 30 -i q/frame-%05d.png -vf format=yuv420p -c:v libx264 -crf 18 -movflags +faststart mudo.mp4
 ffmpeg -i mudo.mp4 -i voz.wav -af "highpass=f=70,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000" -c:v copy -c:a aac -b:a 192k -shortest final.mp4
 ```
 
-**Nunca rodou no Raea.** A prévia saiu pelo navegador, com `raea-previa/` (`bun install`, `bash raea-previa/junta.sh`, `python raea-previa/render.py video`; o caminho do Chrome está fixo para Linux). Na primeira vez, compare os quadros do Raea com a prévia.
+Use o encode do `ffmpeg`, não o do Raea: o encoder do Raea escurece as cores. Rodou em 19/12: 498 quadros (16,6 s, 30 fps, 1080 × 1920) em cerca de 19 s no Raea, encode em cerca de 3 s. O aviso "No audio device found" não atrapalha. A prévia do navegador continua em `raea-previa/` (`bun install`, `bash raea-previa/junta.sh`, `python raea-previa/render.py video`).
 
 ## Histórico: por que a v1 tinha cara de IA (diagnóstico do Claude, de antes da aprovação)
 
