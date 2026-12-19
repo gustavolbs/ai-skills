@@ -108,3 +108,6 @@ Decisões tomadas por quem escreveu o design (o Gustavo pode corrigir):
 Decisões do Gustavo (19/12):
 - **Emenda ruim:** o Gustavo pega na Aprovação 2, sem parada nova. Cada emenda guarda suas medidas (salto de volume e de altura entre as pontas, duração da pausa, modelos dos dois lados). Quando ele reprova uma emenda, ela fica marcada como ruim no banco, e a frase é gerada inteira. Com essas marcações, a medida automática aprende o limite: a meta é a fábrica pegar sozinha a emenda ruim antes de mostrar o vídeo.
 - **v4 + Flash:** pode misturar na mesma narração.
+
+Decisão do Gustavo (19/12, depois da revisão):
+- **O banco é do PC, não do ai-skills.** Qualquer projeto no WSL usa o mesmo banco (`~/WORK/_ferramentas/voz-banco.sqlite`) por um comando no PATH (`voz-banco busca|parecido|monta|carrega`). Cada linha guarda o projeto e a marca de origem. O código pode morar no ai-skills, mas o comando e o banco não dependem de estar dentro dele. A regra "só Civitasly" vale para a montagem da fábrica agora, não para o banco: outros projetos indexam e buscam os próprios takes.
