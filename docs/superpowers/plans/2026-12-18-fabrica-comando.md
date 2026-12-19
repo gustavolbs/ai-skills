@@ -69,7 +69,7 @@
 
 - [ ] **Step 1:** levante o menu. Para cada `video/*/SKILL.md`, registre o modelo só se o arquivo citar exemplo aprovado pelo Gustavo (ex.: Tipográfico/Colagem, Colagem animada, Viagem, Chapado, Tela dividida, Low-poly). Para cada um: nome, skill, duração, bom para, marca do exemplo.
 - [ ] **Step 2:** escreva a SKILL.md, com frontmatter que dispara em "faz um vídeo pra", "cria um reel pra", "vídeo para o Civitasly/Urbanify". Seções, nesta ordem:
-  1. **Entender o pedido:** marca, tema, dados dados pelo Gustavo, tipo, objetivo, público.
+  1. **Entender o pedido:** marca, tema, dados que o Gustavo deu, tipo, objetivo, público.
   2. **Perguntar só o que falta,** com AskUserQuestion, numa rodada: tipo (menu do Step 1, recomendado primeiro), objetivo (`objetivos.md`), público só na Urbanify (morador, prefeitura, revendedor). Nunca pergunte o tema.
   3. **Base:** com dados no pedido, eles são a fonte; complete com busca só para checar fatos. Sem dados, siga `pauta.md` (nicho e notícias da data atual).
   4. **Roteiro:** `gestao-de-conteudo` + `revisor.md`. Depois a **checagem de claims**: cada frase contra o "Não dizer" da ficha; liste as dúvidas.
