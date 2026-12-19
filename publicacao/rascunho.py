@@ -46,7 +46,9 @@ def le_pacote(pasta: Path, peca: str | None = None) -> dict:
     slides = sorted((pasta / "carrossel").glob("s*.png"), key=lambda p: int(re.sub(r"\D", "", p.stem) or 0))
     # um pacote pode ter as duas pecas (ex.: urbanify-buraco); Reel e o padrao
     tipo = peca or ("reel" if reels else "carrossel")
-    midia = reels[-1:] if tipo == "reel" else slides
+    if tipo == "reel" and len(reels) > 1:
+        raise SystemExit("Mais de um mp4 em reel/: deixe so o aprovado. Achei: " + ", ".join(p.name for p in reels))
+    midia = reels if tipo == "reel" else slides
     if not midia:
         raise SystemExit(f"Nenhuma midia de {tipo} em {pasta}")
     legenda = _le(pasta, f"legenda-{tipo}.txt")
@@ -59,7 +61,7 @@ def le_pacote(pasta: Path, peca: str | None = None) -> dict:
     return {"tipo": tipo, "midia": midia, "legenda": legenda, "tiktok": tiktok, "alt": alt}
 
 
-def monta_post(pacote: dict, contas: dict, media: list[dict], teste: bool, quando: str) -> dict:
+def monta_post(pacote: dict, contas: dict, media: list[dict], teste: bool, quando: str, ia: bool = True) -> dict:
     """contas: {"instagram": id, "tiktok": id ou None}; media: [{"id","path"}] ja enviados."""
     posts = []
     if contas.get("instagram"):
@@ -68,17 +70,18 @@ def monta_post(pacote: dict, contas: dict, media: list[dict], teste: bool, quand
         posts.append({
             "integration": {"id": contas["instagram"]},
             "value": [{"content": pacote["legenda"], "image": imagens}],
-            "settings": {"__type": "instagram-standalone", "post_type": "post", "is_trial_reel": teste},
+            "settings": {"__type": "instagram-standalone", "post_type": "post", "is_trial_reel": teste and pacote["tipo"] == "reel",
+                         "made_with_ai": ia},
         })
     if contas.get("tiktok") and pacote["tipo"] == "reel":
         posts.append({
             "integration": {"id": contas["tiktok"]},
             "value": [{"content": pacote["tiktok"], "image": media}],
             "settings": {
-                "__type": "tiktok", "title": pacote["tiktok"], "privacy_level": "SELF_ONLY",
+                "__type": "tiktok", "privacy_level": "SELF_ONLY",
                 "duet": False, "stitch": False, "comment": True, "autoAddMusic": "no",
                 "brand_content_toggle": False, "brand_organic_toggle": False,
-                "video_made_with_ai": False, "content_posting_method": "DIRECT_POST",
+                "video_made_with_ai": ia, "content_posting_method": "DIRECT_POST",
             },
         })
     return {"type": "draft", "date": quando, "shortLink": False, "tags": [], "posts": posts}
@@ -120,10 +123,14 @@ def main(argv=None):
     ap.add_argument("--marca", required=True, choices=sorted(json.loads(CONTAS.read_text())))
     ap.add_argument("--peca", choices=["reel", "carrossel"])
     ap.add_argument("--teste", action="store_true", help="Reel de teste (is_trial_reel)")
+    ap.add_argument("--sem-ia", action="store_true", help="desliga o rotulo de conteudo feito com IA")
     ap.add_argument("--quando", help="data sugerida AAAA-MM-DDTHH:MM-03:00; padrao: amanha 18:00")
     a = ap.parse_args(argv)
 
     pacote = le_pacote(a.pasta, a.peca)  # valida tudo antes de qualquer chamada
+    if a.teste and pacote["tipo"] != "reel":
+        print("aviso: --teste so vale para Reel; ignorado no carrossel")
+        a.teste = False
     chave = le_chave(ENV)
     nomes = json.loads(CONTAS.read_text())[a.marca]
     quando = a.quando or (datetime.now(timezone(timedelta(hours=-3))) + timedelta(days=1)).replace(
@@ -136,9 +143,15 @@ def main(argv=None):
         raise SystemExit(f"Sem conta Instagram '{nomes['instagram']}' no Postiz")
 
     media = [sobe(m, chave) for m in pacote["midia"]]  # falhou: nenhum post criado
-    resp = chama("/posts", chave, json.dumps(monta_post(pacote, contas, media, a.teste, quando)).encode(),
+    resp = chama("/posts", chave, json.dumps(monta_post(pacote, contas, media, a.teste, quando, not a.sem_ia)).encode(),
                  {"Content-Type": "application/json"})
-    ids = {p.get("integration"): p.get("postId") for p in (resp if isinstance(resp, list) else [resp])}
+    ids = {}
+    for p in resp if isinstance(resp, list) else [resp]:
+        i = p.get("integration") if isinstance(p, dict) else None
+        if isinstance(p, dict) and p.get("postId"):
+            ids[i["id"] if isinstance(i, dict) else i] = p["postId"]
+    if not any(ids.get(c) for c in contas.values() if c):
+        raise SystemExit(f"Postiz /posts sem postId na resposta: {json.dumps(resp)[:500]}")
     for rede in ("instagram", "tiktok"):
         if not contas[rede]:
             print(f"{rede}: sem conta")

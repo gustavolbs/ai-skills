@@ -50,7 +50,7 @@ class Resp:
 def http(monkeypatch, tmp_path):
     """HTTP falso: registra chamadas; `erro_upload` troca o upload por um erro."""
     chamadas = []
-    estado = {"erro_upload": None, "integracoes": INTEGRACOES}
+    estado = {"posts": None, "erro_upload": None, "integracoes": INTEGRACOES}
 
     def urlopen(req, *a, **k):
         chamadas.append((req.get_method(), req.full_url.split("/v1")[-1], req.data))
@@ -61,7 +61,7 @@ def http(monkeypatch, tmp_path):
             if estado["erro_upload"]:
                 raise urllib.error.HTTPError(req.full_url, estado["erro_upload"], "x", {}, io.BytesIO(b"corpo do erro"))
             return Resp({"id": "m1", "path": "https://u/x.mp4"})
-        return Resp([{"postId": "p1", "integration": "ig1"}, {"postId": "p2", "integration": "tt1"}])
+        return Resp(estado["posts"] or [{"postId": "p1", "integration": "ig1"}, {"postId": "p2", "integration": "tt1"}])
 
     monkeypatch.setattr(rascunho.urllib.request, "urlopen", urlopen)
     env = tmp_path.parent / f"{tmp_path.name}-api.env"
@@ -97,7 +97,8 @@ def test_monta_post_draft(tmp_path):
     corpo = rascunho.monta_post(p, {"instagram": "ig1", "tiktok": "tt1"}, [{"id": "m1", "path": "u"}], False, "2026-12-19T18:00:00-03:00")
     assert corpo["type"] == "draft"
     ig, tt = corpo["posts"]
-    assert ig["settings"] == {"__type": "instagram-standalone", "post_type": "post", "is_trial_reel": False}
+    assert ig["settings"] == {"__type": "instagram-standalone", "post_type": "post", "is_trial_reel": False, "made_with_ai": True}
+    assert tt["settings"]["video_made_with_ai"] is True
     assert tt["settings"]["__type"] == "tiktok" and tt["settings"]["privacy_level"] == "SELF_ONLY"
     assert tt["value"][0]["content"] == "legenda curta"
 
@@ -142,3 +143,63 @@ def test_sem_tiktok(tmp_path, http, capsys):
     assert "tiktok: sem conta" in out
     posts = [c for c in http[0] if c[1] == "/posts"]
     assert len(json.loads(posts[0][2])["posts"]) == 1
+
+
+def test_tiktok_sem_title_e_legenda_longa(tmp_path):
+    longa = ("palavra " * 15).strip()[:120]
+    p = rascunho.le_pacote(pacote_reel(tmp_path, tiktok=longa))
+    corpo = rascunho.monta_post(p, {"instagram": "ig1", "tiktok": "tt1"}, [{"id": "m1", "path": "u"}], False, "d")
+    tt = corpo["posts"][1]
+    assert "title" not in tt["settings"]
+    assert tt["value"][0]["content"] == longa
+
+
+def test_sem_ia_desliga_rotulos(tmp_path):
+    p = rascunho.le_pacote(pacote_reel(tmp_path))
+    corpo = rascunho.monta_post(p, {"instagram": "ig1", "tiktok": "tt1"}, [{"id": "m1", "path": "u"}], False, "d", ia=False)
+    assert corpo["posts"][0]["settings"]["made_with_ai"] is False
+    assert corpo["posts"][1]["settings"]["video_made_with_ai"] is False
+
+
+def test_sem_ia_na_cli(tmp_path, http):
+    rascunho.main([str(pacote_reel(tmp_path)), "--marca", "civitasly", "--sem-ia"])
+    corpo = json.loads([c for c in http[0] if c[1] == "/posts"][0][2])
+    assert corpo["posts"][0]["settings"]["made_with_ai"] is False
+
+
+def test_resposta_sem_post_id_sai_com_erro(tmp_path, http, capsys):
+    http[1]["posts"] = {"errors": "invalido"}
+    with pytest.raises(SystemExit) as e:
+        rascunho.main([str(pacote_reel(tmp_path)), "--marca", "civitasly"])
+    assert e.value.code not in (0, None)
+    assert "invalido" in capsys.readouterr().out + str(e.value)
+
+
+def test_resposta_integration_como_objeto(tmp_path, http, capsys):
+    http[1]["posts"] = [{"postId": "p1", "integration": {"id": "ig1"}}, {"postId": "p2", "integration": {"id": "tt1"}}]
+    rascunho.main([str(pacote_reel(tmp_path)), "--marca", "civitasly"])
+    out = capsys.readouterr().out
+    assert "instagram: rascunho p1" in out and "tiktok: rascunho p2" in out
+
+
+def test_tiktok_legenda_ausente_para(tmp_path, http):
+    with pytest.raises(SystemExit):
+        rascunho.main([str(pacote_reel(tmp_path, tiktok=None)), "--marca", "civitasly"])
+    assert http[0] == []
+
+
+def test_teste_ignorado_em_carrossel(tmp_path, http, capsys):
+    rascunho.main([str(pacote_carrossel(tmp_path)), "--marca", "civitasly", "--teste"])
+    out = capsys.readouterr().out
+    assert "--teste" in out
+    corpo = json.loads([c for c in http[0] if c[1] == "/posts"][0][2])
+    assert corpo["posts"][0]["settings"]["is_trial_reel"] is False
+
+
+def test_dois_mp4_param(tmp_path, http):
+    pasta = pacote_reel(tmp_path)
+    (pasta / "reel" / "y.mp4").write_bytes(b"v2")
+    with pytest.raises(SystemExit) as e:
+        rascunho.main([str(pasta), "--marca", "civitasly"])
+    assert "x.mp4" in str(e.value) and "y.mp4" in str(e.value)
+    assert http[0] == []

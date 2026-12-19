@@ -28,11 +28,11 @@ Depois que o Gustavo aprova as peças (Reel, carrossel ou os dois). Peça não a
    - Anote no LEIAME cada frase que ficou em dúvida. Não corrija em silêncio.
 6. **Escreva o `LEIAME.md`** com o modelo abaixo.
 7. **Crie o rascunho no Postiz** (só com o pacote aprovado):
-   `python publicacao/rascunho.py publicacao/pacotes/<pacote> --marca <civitasly|urbanify> [--peca reel|carrossel] [--teste] [--quando AAAA-MM-DDTHH:MM-03:00]`
+   `python3 publicacao/rascunho.py publicacao/pacotes/<pacote> --marca <civitasly|urbanify> [--peca reel|carrossel] [--teste] [--sem-ia] [--quando AAAA-MM-DDTHH:MM-03:00]`
    - Precisa de `POSTIZ_API_KEY` em `~/postiz/api.env`. Contas em `publicacao/contas.json`.
    - O script só cria rascunho. Sem `--quando`, a data sugerida é amanhã às 18:00. Agendar e publicar ficam na interface do Postiz.
    - Sem conta TikTok conectada, ele cria só o do Instagram e avisa. Carrossel não vai ao TikTok nesta versão.
-   - No TikTok em sandbox o post sai `SELF_ONLY` até a auditoria. `--teste` marca o Reel do Instagram como teste (`is_trial_reel`).
+   - No TikTok em sandbox o post sai `SELF_ONLY` até a auditoria. Rótulo de IA ligado por padrão; `--sem-ia` desliga. `--teste` marca o Reel do Instagram como teste (`is_trial_reel`).
 
 ## Modelo do LEIAME
 
