@@ -62,10 +62,18 @@ Recomende pelo objetivo do pedido (`objetivos.md`, coluna "Formatos que combinam
    Com o vídeo aprovado, rode `voz-banco aprova <saida>`. Se o Gustavo apontar uma emenda ruim, rode `voz-banco emenda-ruim <saida> <segundo>`, com o segundo contado no `voz.mp3`.
 8. **Pacote e rascunho,** só com o vídeo aprovado:
    1. Siga `publicacao/PACOTE.md`, passos 1 a 6 (o passo 7 dele é o 8.2 abaixo). O texto alternativo (passo 4) só vale para carrossel. As legendas de Instagram e TikTok saem da skill `ig-caption`.
-   2. Rode uma única vez: `python3 publicacao/rascunho.py <pasta> --marca <marca> --peca reel [--teste]`. Use `--quando` para não repetir o horário de outro rascunho.
-   3. Use `--teste` só quando o pedido disser "teste" (ex.: "reel de teste"). Sem essa palavra, não use.
+   2. Rode uma única vez: `python3 publicacao/rascunho.py <pasta> --marca <marca> --peca reel [--publico]`. Use `--quando` para não repetir o horário de outro rascunho.
+   3. O Reel sai como teste (`is_trial_reel`) por padrão. Use `--publico` só quando o pedido disser "público" ou "não é teste". Sem essa palavra, não use.
    4. Precisa de `POSTIZ_API_KEY` em `~/postiz/api.env`. Sem a chave, o script para e mostra o caminho. Pare e peça a chave ao Gustavo. Nunca use o MCP do Postiz, a interface do Postiz nem outra via: elas podem agendar.
 9. **Entrega.** Escreva uma linha por rede: id do rascunho e horário sugerido. Liste as dúvidas de claims achadas nas legendas (ou "nenhuma"), não só as do LEIAME. Diga que nada foi agendado nem publicado.
+
+## Modo fila
+
+Quando a rotina `publicacao/fila` chama a fábrica (o prompt traz `{codigo}` e a pasta do pacote), valem estas trocas:
+- As aprovações vão pela fila (WhatsApp), não pelo chat. Não pergunte nada e não espere sim no chat: o passo 3 vira o `roteiro.md` e o passo 7 vira o `fila.json`.
+- Pare em `aguarda_roteiro` só quando há geração paga nova (ElevenLabs sem frase no banco, ou HeyGen) e o item não está solto. Antes disso, nada é gerado.
+- O passo 8 (pacote) vale; os passos 8.2 a 8.4 (rascunho no Postiz) não. Nunca rode `rascunho.py`: a rotina agenda.
+- Termine sempre gravando `fila.json` na pasta do pacote, no formato de `publicacao/fila/prompts/produzir.md`.
 
 ## Frequência
 

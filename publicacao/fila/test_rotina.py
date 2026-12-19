@@ -1,6 +1,9 @@
 import json
 import subprocess
-from datetime import date
+import sys
+import types
+from datetime import date, datetime
+from pathlib import Path
 
 import pytest
 
@@ -225,10 +228,347 @@ def test_claude_timeout(claude_env, monkeypatch):
         rotina.claude("x", {}, 5)
 
 
-def test_stubs_da_task_4():
-    for f, a in ((rotina.continuar, ("C1",)), (rotina.agenda, ("C1",)), (rotina.refaz, ("C1", "x"))):
-        with pytest.raises(NotImplementedError):
-            f(*a)
+# ---- Task 4: produzir, continuar, refaz, enviar, agenda ----
+
+AGORA = datetime(2026, 12, 20, 10, 0, tzinfo=registro.FUSO)
+
+
+@pytest.fixture
+def fab(tmp_path, monkeypatch):
+    monkeypatch.setattr(rotina, "ARQ", tmp_path / "registro.jsonl")
+    monkeypatch.setattr(rotina, "PACOTES", tmp_path / "pacotes")
+    monkeypatch.setattr(rotina, "agora", lambda: AGORA)
+    monkeypatch.setattr(rotina, "hoje", lambda: AGORA.date())
+    monkeypatch.setattr(rotina, "creditos_usados", lambda: 100)
+    monkeypatch.setattr(rotina.os, "getloadavg", lambda: (1.0, 1.0, 1.0))
+    c = type("C", (), {})()
+    c.enviados, c.claudes, c.rascunhos, c.tmp = [], [], [], tmp_path
+    c.escreve = {"etapa": "aguarda_video", "gasto": "0", "resumo": "ok", "erro": None}
+    c.midia = True
+    c.rascunho_erro = None
+    c.eventos = lambda: registro.le(rotina.ARQ)
+    c.pacote = lambda cod: rotina.PACOTES / f"fila-{cod.lower()}"
+
+    def envia(texto, arquivo=None):
+        c.enviados.append((texto, arquivo))
+
+    def fake_claude(prompt, vars, timeout):
+        c.claudes.append((prompt, vars))
+        pac = Path(vars["pacote"])
+        assert not (pac / "fila.json").exists()  # fila.json velho nunca vale
+        if c.escreve is not None:
+            (pac / "fila.json").write_text(c.escreve if isinstance(c.escreve, str) else json.dumps(c.escreve))
+        if c.midia:
+            (pac / "reel").mkdir(exist_ok=True)
+            (pac / "reel" / "v.mp4").write_bytes(b"v")
+            (pac / "legenda-reel.txt").write_text("legenda do reel")
+            (pac / "roteiro.md").write_text("roteiro do reel")
+
+    def fake_rascunho(argv):
+        c.rascunhos.append(argv)
+        if c.rascunho_erro:
+            raise SystemExit(c.rascunho_erro)
+        (Path(argv[0]) / "postiz.json").write_text(json.dumps({"rascunhos": {"instagram": "p1", "tiktok": "p2"}}))
+
+    monkeypatch.setattr(whats, "envia", envia)
+    monkeypatch.setattr(rotina, "claude", fake_claude)
+    monkeypatch.setattr(rotina.rascunho, "main", fake_rascunho)
+    return c
+
+
+def dia(d="2026-12-21"):
+    return date.fromisoformat(d)
+
+
+def tipos(c):
+    return [e["tipo"] for e in c.eventos()]
+
+
+def etapa(c, cod):
+    return registro.situacao(c.eventos())[cod]["etapa"]
+
+
+def agendados_do_par(n):
+    ev = []
+    for k in range(n):
+        ev += [{"tipo": "horario", "codigo": f"C{100 + k}", "marca": "civitasly", "peca": "reel", "data": "2026-12-1%d" % k,
+                "hora": "12:00", "modelo": "Viagem", "objetivo": "Engajamento", "tema": "t"},
+               {"tipo": "agendado", "codigo": f"C{100 + k}"}]
+    for e in ev:
+        registro.anota(e, rotina.ARQ)
+
+
+def test_produzir_roteiro_pede_ok(fab):
+    item("C1", [])
+    fab.escreve = {"etapa": "aguarda_roteiro", "gasto": "300 créditos", "resumo": "r", "erro": None}
+    rotina.cmd_produzir(dia())
+    assert fab.claudes[0][0] == "produzir"
+    v = fab.claudes[0][1]
+    assert v["codigo"] == "C1" and v["etapa"] == "roteiro" and v["solto"] is False and v["teto_ok"] is True
+    assert Path(v["pacote"]) == fab.pacote("C1")
+    assert tipos(fab) == ["horario", "produzindo", "roteiro_pronto"]
+    assert fab.eventos()[-1]["precisa_ok"] is True and etapa(fab, "C1") == "aguarda_roteiro"
+
+
+def test_produzir_so_o_dia_e_so_planejado(fab):
+    item("C1", [])
+    item("C2", [{"tipo": "produzindo", "codigo": "C2"}])
+    registro.anota({"tipo": "horario", "codigo": "C3", "marca": "civitasly", "peca": "reel", "data": "2026-12-22", "hora": "12:00",
+                    "modelo": "Viagem", "objetivo": "Engajamento", "tema": "t"}, rotina.ARQ)
+    rotina.cmd_produzir(dia())
+    assert [v["codigo"] for _, v in fab.claudes] == ["C1"]
+
+
+def test_produzir_sem_fila_json_vira_falha(fab):
+    item("C1", [])
+    fab.escreve = None
+    rotina.cmd_produzir(dia())
+    assert etapa(fab, "C1") == "falhou" and "fila.json" in fab.eventos()[-1]["erro"]
+    assert len(fab.enviados) == 1 and fab.enviados[0][0].startswith("C1 ")
+
+
+def test_produzir_json_invalido_vira_falha(fab):
+    item("C1", [])
+    fab.escreve = "{nao json"
+    rotina.cmd_produzir(dia())
+    assert etapa(fab, "C1") == "falhou" and len(fab.enviados) == 1
+    assert len(fab.claudes) == 1  # sem nova tentativa
+
+
+def test_produzir_etapa_desconhecida_vira_falha(fab):
+    item("C1", [])
+    fab.escreve = {"etapa": "talvez"}
+    rotina.cmd_produzir(dia())
+    assert etapa(fab, "C1") == "falhou"
+
+
+def test_produzir_falha_do_claude_com_erro(fab):
+    item("C1", [])
+    fab.escreve = {"etapa": "falha", "erro": "teto"}
+    rotina.cmd_produzir(dia())
+    assert etapa(fab, "C1") == "falhou" and fab.eventos()[-1]["erro"] == "teto"
+    assert "teto" in fab.enviados[0][0]
+
+
+def test_produzir_claude_levanta_vira_falha(fab, monkeypatch):
+    item("C1", [])
+    monkeypatch.setattr(rotina, "claude", lambda p, v, t: (_ for _ in ()).throw(RuntimeError("claude -p saiu com código 1")))
+    rotina.cmd_produzir(dia())
+    assert etapa(fab, "C1") == "falhou" and len(fab.enviados) == 1
+
+
+def test_produzir_carga_alta_nao_roda(fab, monkeypatch):
+    item("C1", [])
+    monkeypatch.setattr(rotina.os, "getloadavg", lambda: (13.0, 1.0, 1.0))
+    rotina.cmd_produzir(dia())
+    assert fab.claudes == [] and tipos(fab) == ["horario"]
+
+
+def test_teto_estourado_vai_para_o_claude(fab, monkeypatch):
+    item("C1", [])
+    monkeypatch.setattr(rotina, "creditos_usados", lambda: 30000)
+    rotina.cmd_produzir(dia())
+    assert fab.claudes[0][1]["teto_ok"] is False
+
+
+def test_produzir_video_nao_solto_espera_ok(fab):
+    item("C1", [])
+    rotina.cmd_produzir(dia())
+    assert fab.rascunhos == [] and etapa(fab, "C1") == "aguarda_video"
+
+
+def test_solto_agenda_sem_pedir(fab):
+    agendados_do_par(5)
+    item("C1", [])
+    rotina.cmd_produzir(dia())
+    assert fab.claudes[0][1]["solto"] is True
+    assert etapa(fab, "C1") == "agendado" and len(fab.rascunhos) == 1
+    assert "--agendar" in fab.rascunhos[0] and "--publico" not in fab.rascunhos[0]
+
+
+def test_item_ajustado_nunca_solto(fab):
+    agendados_do_par(5)
+    item("C1", [{"tipo": "ajuste", "codigo": "C1", "etapa": "video", "texto": "x", "msg": "9"},
+                {"tipo": "produzindo", "codigo": "C1"}])
+    rotina.continuar("C1")
+    assert fab.claudes[0][1]["solto"] is False
+    assert fab.rascunhos == [] and etapa(fab, "C1") == "aguarda_video"
+
+
+def test_continuar_roda_render(fab):
+    item("C1", [{"tipo": "roteiro_pronto", "codigo": "C1", "precisa_ok": True}, {"tipo": "ok", "codigo": "C1", "etapa": "roteiro", "msg": "1"}])
+    rotina.continuar("C1")
+    assert fab.claudes[0][1]["etapa"] == "render" and etapa(fab, "C1") == "aguarda_video"
+
+
+def test_continuar_nunca_levanta(fab, monkeypatch):
+    item("C1", [])
+    monkeypatch.setattr(rotina, "claude", lambda p, v, t: (_ for _ in ()).throw(KeyError("x")))
+    rotina.continuar("C1")
+    assert etapa(fab, "C1") == "falhou" and len(fab.enviados) == 1
+
+
+def test_falha_sobrevive_a_bridge_fora(fab, monkeypatch):
+    item("C1", [])
+    fab.escreve = None
+    monkeypatch.setattr(whats, "envia", lambda t, a=None: (_ for _ in ()).throw(RuntimeError("WhatsApp bridge inacessível")))
+    rotina.continuar("C1")
+    assert etapa(fab, "C1") == "falhou"
+
+
+def test_refaz_chama_ajustar_com_etapa_do_ajuste(fab):
+    item("C1", [{"tipo": "video_pronto", "codigo": "C1"},
+                {"tipo": "ajuste", "codigo": "C1", "etapa": "video", "texto": "troca o gancho", "msg": "1"}])
+    rotina.refaz("C1", "troca o gancho")
+    p, v = fab.claudes[0]
+    assert p == "ajustar" and v["etapa"] == "video" and v["ajuste"] == "troca o gancho" and v["codigo"] == "C1"
+    assert Path(v["pacote"]) == fab.pacote("C1") and etapa(fab, "C1") == "aguarda_video"
+
+
+def test_refaz_nunca_levanta(fab, monkeypatch):
+    item("C1", [])
+    monkeypatch.setattr(rotina, "claude", lambda p, v, t: (_ for _ in ()).throw(RuntimeError("x")))
+    rotina.refaz("C1", "a")
+    assert etapa(fab, "C1") == "falhou"
+
+
+def pronto_para_agendar(fab, cod="C1", extra=()):
+    item(cod, [{"tipo": "video_pronto", "codigo": cod}, *extra])
+    pac = fab.pacote(cod)
+    (pac / "reel").mkdir(parents=True)
+    (pac / "reel" / "v.mp4").write_bytes(b"v")
+    return pac
+
+
+def test_agenda_usa_horario_do_item_e_pacote(fab):
+    pac = pronto_para_agendar(fab)
+    fab_agora = AGORA  # 20/12 10:00, item em 21/12 12:00
+    rotina.agenda("C1")
+    assert fab.rascunhos == [[str(pac), "--marca", "civitasly", "--peca", "reel", "--agendar", "--quando", "2026-12-21T12:00:00-03:00"]]
+    ev = fab.eventos()[-1]
+    assert ev["tipo"] == "agendado" and ev["ids"] == {"instagram": "p1", "tiktok": "p2"} and fab_agora
+
+
+def test_agenda_horario_passado_vai_para_proximo_livre(fab, monkeypatch):
+    pronto_para_agendar(fab)
+    monkeypatch.setattr(rotina, "agora", lambda: datetime(2026, 12, 21, 13, 0, tzinfo=registro.FUSO))
+    rotina.agenda("C1")
+    assert fab.rascunhos[0][-1] == "2026-12-21T19:00:00-03:00"
+    ev = fab.eventos()[-1]
+    assert (ev["data"], ev["hora"]) == ("2026-12-21", "19:00")
+
+
+def test_agenda_publico_so_vem_do_horario(fab):
+    pac = pronto_para_agendar(fab)
+    rotina.agenda("C1")
+    assert "--publico" not in fab.rascunhos[0]
+    registro.anota({"tipo": "horario", "codigo": "C2", "marca": "civitasly", "peca": "reel", "data": "2026-12-21", "hora": "19:00",
+                    "modelo": "Viagem", "objetivo": "Engajamento", "tema": "t", "publico": True}, rotina.ARQ)
+    registro.anota({"tipo": "video_pronto", "codigo": "C2"}, rotina.ARQ)
+    (fab.pacote("C2") / "reel").mkdir(parents=True)
+    (fab.pacote("C2") / "reel" / "v.mp4").write_bytes(b"v")
+    rotina.agenda("C2")
+    assert "--publico" in fab.rascunhos[1] and pac
+
+
+def test_agenda_urbanify_passa_peca_escolhida(fab):
+    registro.anota({"tipo": "horario", "codigo": "U1", "marca": "urbanify", "peca": "carrossel", "data": "2026-12-21", "hora": "18:00",
+                    "modelo": "Tipográfico", "objetivo": "Informativo", "tema": "t", "publico": False}, rotina.ARQ)
+    registro.anota({"tipo": "video_pronto", "codigo": "U1"}, rotina.ARQ)
+    (fab.pacote("U1") / "carrossel").mkdir(parents=True)
+    (fab.pacote("U1") / "carrossel" / "s1.png").write_bytes(b"p")
+    rotina.agenda("U1")
+    a = fab.rascunhos[0]
+    assert a[a.index("--marca") + 1] == "urbanify" and a[a.index("--peca") + 1] == "carrossel"
+
+
+def test_agenda_erro_do_rascunho_vira_falha(fab):
+    pronto_para_agendar(fab)
+    fab.rascunho_erro = "Postiz /posts: HTTP 500"
+    rotina.agenda("C1")
+    assert etapa(fab, "C1") == "falhou" and "HTTP 500" in fab.eventos()[-1]["erro"] and len(fab.enviados) == 1
+
+
+def test_agenda_sem_arquivo_vira_falha(fab):
+    item("C1", [{"tipo": "video_pronto", "codigo": "C1"}])
+    rotina.agenda("C1")
+    assert fab.rascunhos == [] and etapa(fab, "C1") == "falhou" and len(fab.enviados) == 1
+
+
+def test_enviar_roteiro_nao_reenvia(fab):
+    item("C1", [{"tipo": "roteiro_pronto", "codigo": "C1", "precisa_ok": True, "gasto": "300 créditos"}])
+    pac = fab.pacote("C1")
+    pac.mkdir(parents=True)
+    (pac / "roteiro.md").write_text("fala do reel")
+    rotina.cmd_enviar("09:00")
+    rotina.cmd_enviar("09:00")
+    assert len(fab.enviados) == 1
+    txt = fab.enviados[0][0]
+    assert txt.startswith("C1 · Civitasly · Reel teste · seg 21/12 12:00 · Viagem/Engajamento")
+    assert "fala do reel" in txt and "300 créditos" in txt and txt.endswith("Responda: C1 ok | C1 <ajuste>")
+    assert tipos(fab).count("enviado") == 1
+
+
+def test_enviar_video_com_arquivo_e_legenda(fab):
+    item("C1", [{"tipo": "video_pronto", "codigo": "C1"}])
+    pac = fab.pacote("C1")
+    (pac / "reel").mkdir(parents=True)
+    (pac / "reel" / "v.mp4").write_bytes(b"v")
+    (pac / "legenda-reel.txt").write_text("minha legenda")
+    rotina.cmd_enviar("14:00")
+    rotina.cmd_enviar("14:00")
+    assert len(fab.enviados) == 1
+    txt, arq = fab.enviados[0]
+    assert arq == pac / "reel" / "v.mp4" and "minha legenda" in txt and "Responda: C1 ok | C1 <ajuste>" in txt
+
+
+def test_enviar_video_sem_arquivo_falha(fab):
+    item("C1", [{"tipo": "video_pronto", "codigo": "C1"}])
+    rotina.cmd_enviar("14:00")
+    assert etapa(fab, "C1") == "falhou" and len(fab.enviados) == 1 and fab.enviados[0][1] is None
+
+
+def test_enviar_horario_nao_manda_o_outro(fab):
+    item("C1", [{"tipo": "roteiro_pronto", "codigo": "C1", "precisa_ok": True}])
+    rotina.cmd_enviar("14:00")
+    assert fab.enviados == []
+
+
+def test_enviar_resumo_dos_agendados_uma_vez_por_dia(fab):
+    item("C1", [{"tipo": "agendado", "codigo": "C1"}])
+    rotina.cmd_enviar("09:00")
+    rotina.cmd_enviar("09:00")
+    assert len(fab.enviados) == 1 and "C1 · Civitasly · Reel teste · seg 21/12 12:00" in fab.enviados[0][0]
+
+
+def test_enviar_bridge_fora_nao_marca_enviado(fab, monkeypatch):
+    item("C1", [{"tipo": "roteiro_pronto", "codigo": "C1", "precisa_ok": True}])
+    monkeypatch.setattr(whats, "envia", lambda t, a=None: (_ for _ in ()).throw(RuntimeError("WhatsApp bridge inacessível")))
+    rotina.cmd_enviar("09:00")
+    assert "enviado" not in tipos(fab)
+
+
+def test_creditos_usados_le_character_count(monkeypatch):
+    visto = {}
+
+    class R:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+        def read(self):
+            return b'{"character_count": 1234}'
+
+    def urlopen(req, timeout=0):
+        visto["url"], visto["chave"] = req.full_url, req.get_header("Xi-api-key")
+        return R()
+
+    monkeypatch.setitem(sys.modules, "voz_elevenlabs", types.SimpleNamespace(chave=lambda: "k"))
+    monkeypatch.setattr(rotina.urllib.request, "urlopen", urlopen)
+    assert rotina.creditos_usados() == 1234
+    assert visto == {"url": "https://api.elevenlabs.io/v1/user/subscription", "chave": "k"}
 
 
 def test_main_pauta_segunda_padrao(monkeypatch):
@@ -238,3 +578,14 @@ def test_main_pauta_segunda_padrao(monkeypatch):
     rotina.main(["pauta"])
     rotina.main(["pauta", "--segunda", "2027-01-04"])
     assert vistos == [date(2026, 12, 21), date(2027, 1, 4)]
+
+
+def test_main_produzir_e_enviar(monkeypatch):
+    vistos = []
+    monkeypatch.setattr(rotina, "cmd_produzir", lambda d: vistos.append(("p", d)))
+    monkeypatch.setattr(rotina, "cmd_enviar", lambda h: vistos.append(("e", h)))
+    monkeypatch.setattr(rotina, "hoje", lambda: date(2026, 12, 19))
+    rotina.main(["produzir"])
+    rotina.main(["produzir", "--dia", "2026-12-21"])
+    rotina.main(["enviar", "--hora", "14:00"])
+    assert vistos == [("p", date(2026, 12, 20)), ("p", date(2026, 12, 21)), ("e", "14:00")]

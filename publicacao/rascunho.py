@@ -2,8 +2,9 @@
 """Cria um RASCUNHO no Postiz (Instagram + TikTok) a partir de um pacote da fabrica.
 
 Uso: python publicacao/rascunho.py <pasta-do-pacote> --marca civitasly|urbanify
-         [--peca reel|carrossel] [--teste] [--de-novo] [--quando AAAA-MM-DDTHH:MM-03:00]
-So cria rascunho (type "draft"): nada e agendado nem publicado.
+         [--peca reel|carrossel] [--publico] [--agendar] [--de-novo] [--quando AAAA-MM-DDTHH:MM-03:00]
+Por padrao cria RASCUNHO (type "draft"). Reel sai como teste (is_trial_reel); --publico desliga.
+--agendar troca para type "schedule": agendar e publicar no horario de --quando.
 """
 import argparse
 import json
@@ -61,7 +62,7 @@ def le_pacote(pasta: Path, peca: str | None = None) -> dict:
     return {"tipo": tipo, "midia": midia, "legenda": legenda, "tiktok": tiktok, "alt": alt}
 
 
-def monta_post(pacote: dict, contas: dict, media: list[dict], teste: bool, quando: str, ia: bool = True) -> dict:
+def monta_post(pacote: dict, contas: dict, media: list[dict], teste: bool, quando: str, ia: bool = True, tipo: str = "draft") -> dict:
     """contas: {"instagram": id, "tiktok": id ou None}; media: [{"id","path"}] ja enviados."""
     posts = []
     if contas.get("instagram"):
@@ -84,7 +85,7 @@ def monta_post(pacote: dict, contas: dict, media: list[dict], teste: bool, quand
                 "video_made_with_ai": ia, "content_posting_method": "DIRECT_POST",
             },
         })
-    return {"type": "draft", "date": quando, "shortLink": False, "tags": [], "posts": posts}
+    return {"type": tipo, "date": quando, "shortLink": False, "tags": [], "posts": posts}
 
 
 def chama(caminho: str, chave: str, corpo=None, headers=None, timeout=30):
@@ -122,7 +123,8 @@ def main(argv=None):
     ap.add_argument("pasta", type=Path)
     ap.add_argument("--marca", required=True, choices=sorted(json.loads(CONTAS.read_text())))
     ap.add_argument("--peca", choices=["reel", "carrossel"])
-    ap.add_argument("--teste", action="store_true", help="Reel de teste (is_trial_reel)")
+    ap.add_argument("--publico", action="store_true", help="Reel publico (padrao: Reel de teste, is_trial_reel)")
+    ap.add_argument("--agendar", action="store_true", help='agenda de verdade (type "schedule") em vez de rascunho')
     ap.add_argument("--sem-ia", action="store_true", help="desliga o rotulo de conteudo feito com IA")
     ap.add_argument("--de-novo", action="store_true", help="roda de novo mesmo com postiz.json na pasta (cria outro rascunho)")
     ap.add_argument("--quando", help="data sugerida AAAA-MM-DDTHH:MM-03:00; padrao: amanha 18:00")
@@ -132,9 +134,7 @@ def main(argv=None):
     if registro.exists() and not a.de_novo:
         raise SystemExit(f"{registro} ja existe: este pacote ja gerou rascunho. Use --de-novo para criar outro de proposito.")
     pacote = le_pacote(a.pasta, a.peca)  # valida tudo antes de qualquer chamada
-    if a.teste and pacote["tipo"] != "reel":
-        print("aviso: --teste so vale para Reel; ignorado no carrossel")
-        a.teste = False
+    teste = not a.publico
     chave = le_chave(ENV)
     nomes = json.loads(CONTAS.read_text())[a.marca]
     quando = a.quando or (datetime.now(timezone(timedelta(hours=-3))) + timedelta(days=1)).replace(
@@ -147,7 +147,7 @@ def main(argv=None):
         raise SystemExit(f"Sem conta Instagram '{nomes['instagram']}' no Postiz")
 
     media = [sobe(m, chave) for m in pacote["midia"]]  # falhou: nenhum post criado
-    resp = chama("/posts", chave, json.dumps(monta_post(pacote, contas, media, a.teste, quando, not a.sem_ia)).encode(),
+    resp = chama("/posts", chave, json.dumps(monta_post(pacote, contas, media, teste, quando, not a.sem_ia, "schedule" if a.agendar else "draft")).encode(),
                  {"Content-Type": "application/json"})
     ids = {}
     for p in resp if isinstance(resp, list) else [resp]:
@@ -158,7 +158,7 @@ def main(argv=None):
         raise SystemExit(f"Postiz /posts sem postId na resposta: {json.dumps(resp)[:500]}")
     registro.write_text(json.dumps({
         "data": datetime.now(timezone(timedelta(hours=-3))).isoformat(timespec="seconds"),
-        "marca": a.marca, "peca": pacote["tipo"], "quando": quando, "teste": a.teste, "sem_ia": a.sem_ia,
+        "marca": a.marca, "peca": pacote["tipo"], "quando": quando, "teste": teste, "agendar": a.agendar, "sem_ia": a.sem_ia,
         "rascunhos": {rede: ids[c] for rede, c in contas.items() if c and ids.get(c)},
     }, indent=2, ensure_ascii=False) + "\n")
     for rede in ("instagram", "tiktok"):
@@ -167,7 +167,7 @@ def main(argv=None):
         elif rede == "tiktok" and pacote["tipo"] == "carrossel":
             print("tiktok: carrossel não suportado")
         else:
-            print(f"{rede}: rascunho {ids.get(contas[rede], '?')}")
+            print(f"{rede}: {'agendado' if a.agendar else 'rascunho'} {ids.get(contas[rede], '?')}")
 
 
 if __name__ == "__main__":

@@ -11,3 +11,7 @@ Regras:
 - Não agende nem publique nada.
 - Não use `civitasly-reels`.
 - Gaste crédito pago (ElevenLabs, HeyGen) só se a etapa exigir e respeite o teto de `publicacao/fila/config.json`.
+
+Contexto do item:
+- Pasta do pacote (grave o `fila.json` aqui): {pacote}
+- Teto de crédito ElevenLabs ainda livre: {teto_ok}. Se for False e o ajuste pedir voz nova, não gere: grave `etapa` "falha" com `erro` "teto".

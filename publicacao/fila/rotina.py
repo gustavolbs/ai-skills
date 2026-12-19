@@ -1,17 +1,23 @@
-"""Rotina da fila diaria: comandos pauta e ouvir (produzir e enviar chegam na Task 4)."""
+"""Rotina da fila diaria: comandos pauta, produzir, enviar e ouvir; agenda no Postiz."""
 import argparse
 import json
 import os
 import subprocess
+import sys
+import urllib.request
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-import pauta
-import registro
-import whats
-
 AQUI = Path(__file__).resolve().parent
 REPO = AQUI.parents[1]
+sys.path.insert(0, str(REPO / "publicacao"))
+
+import pauta  # noqa: E402
+import rascunho  # noqa: E402
+import registro  # noqa: E402
+import whats  # noqa: E402
+
+PACOTES = REPO / "publicacao" / "pacotes"
 PROMPTS = AQUI / "prompts"
 SEMANAS = AQUI / "semanas"
 ARQ = registro.REGISTRO
@@ -24,8 +30,12 @@ def config() -> dict:
     return json.loads((AQUI / "config.json").read_text(encoding="utf-8"))
 
 
+def agora() -> datetime:
+    return datetime.now(registro.FUSO)
+
+
 def hoje() -> date:
-    return datetime.now(registro.FUSO).date()
+    return agora().date()
 
 
 def _env_arquivo() -> dict:
@@ -99,16 +109,181 @@ def cmd_pauta(segunda: date) -> None:
     whats.envia(_resumo(segunda, itens, codigos))
 
 
+def creditos_usados() -> int:
+    sys.path.insert(0, str(REPO / "video" / "som"))
+    import voz_elevenlabs
+    req = urllib.request.Request("https://api.elevenlabs.io/v1/user/subscription", headers={"xi-api-key": voz_elevenlabs.chave()})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return int(json.loads(r.read())["character_count"])
+
+
+def _pacote(codigo: str) -> Path:
+    return PACOTES / f"fila-{codigo.lower()}"
+
+
+def _pacote_do(it: dict) -> Path:
+    return Path(it["pacote"]) if it.get("pacote") else _pacote(it["codigo"])
+
+
+def _arquivo(pacote: Path, peca: str) -> Path:
+    achados = sorted((pacote / "reel").glob("*.mp4")) if peca == "reel" else [pacote / "carrossel" / "s1.png"]
+    if not achados or not achados[0].exists():
+        raise FileNotFoundError(f"arquivo do {peca} não existe em {pacote.name}")
+    return achados[0]
+
+
+def _falha(codigo: str, erro) -> None:
+    erro = (str(erro) or "erro sem texto")[:300]
+    registro.anota({"tipo": "falha", "codigo": codigo, "erro": erro}, ARQ)
+    try:
+        whats.envia(f"{codigo} falhou: {erro}")
+    except Exception:
+        pass  # a falha já está no registro; o aviso é só cortesia
+
+
+def _le_fila(arq: Path) -> dict:
+    if not arq.exists():
+        raise ValueError("claude -p terminou sem gravar fila.json")
+    try:
+        r = json.loads(arq.read_text(encoding="utf-8"))
+    except ValueError:
+        raise ValueError("fila.json inválido") from None
+    if not isinstance(r, dict) or r.get("etapa") not in ("aguarda_roteiro", "aguarda_video", "falha"):
+        raise ValueError("fila.json com etapa desconhecida")
+    return r
+
+
+def _executa(codigo: str, prompt: str, vars: dict) -> None:
+    """Roda um passo do claude e anota o resultado. Nunca levanta: erro vira `falha`."""
+    try:
+        cfg, eventos = config(), registro.le(ARQ)
+        it = registro.situacao(eventos)[codigo]
+        # item ajustado nunca é solto: o vídeo dele precisa do próprio OK
+        solto = it["ajustes"] == 0 and registro.par_solto(eventos, it["modelo"], it["objetivo"], cfg["autonomia"])
+        try:
+            teto_ok = creditos_usados() < cfg["teto_elevenlabs"]
+        except Exception:
+            teto_ok = False
+        pacote = _pacote(codigo)
+        pacote.mkdir(parents=True, exist_ok=True)
+        (pacote / "fila.json").unlink(missing_ok=True)
+        claude(prompt, {"codigo": codigo, "pacote": pacote, "solto": solto, "teto_ok": teto_ok, **vars}, 3600)
+        r = _le_fila(pacote / "fila.json")
+        base = {"codigo": codigo, "pacote": str(pacote), "gasto": r.get("gasto"), "resumo": r.get("resumo")}
+        if r["etapa"] == "falha":
+            raise RuntimeError(r.get("erro") or "falha sem erro")
+        if r["etapa"] == "aguarda_roteiro":
+            registro.anota({"tipo": "roteiro_pronto", "precisa_ok": True, **base}, ARQ)
+            return
+        registro.anota({"tipo": "video_pronto", **base}, ARQ)
+        if solto:
+            agenda(codigo)
+    except (Exception, SystemExit) as e:
+        _falha(codigo, e)
+
+
+def cmd_produzir(dia: date) -> None:
+    for cod, it in registro.situacao(registro.le(ARQ)).items():
+        if it["etapa"] != "planejado" or it["data"] != dia.isoformat():
+            continue
+        if os.getloadavg()[0] > 12:
+            return
+        registro.anota({"tipo": "produzindo", "codigo": cod, "pacote": str(_pacote(cod))}, ARQ)
+        _executa(cod, "produzir", {"etapa": "roteiro"})
+
+
 def continuar(codigo: str) -> None:
-    raise NotImplementedError("Task 4")
-
-
-def agenda(codigo: str) -> None:
-    raise NotImplementedError("Task 4")
+    _executa(codigo, "produzir", {"etapa": "render"})
 
 
 def refaz(codigo: str, ajuste: str) -> None:
-    raise NotImplementedError("Task 4")
+    etapas = [e["etapa"] for e in registro.le(ARQ) if e.get("tipo") == "ajuste" and e.get("codigo") == codigo]
+    _executa(codigo, "ajustar", {"etapa": etapas[-1] if etapas else "video", "ajuste": ajuste})
+
+
+def agenda(codigo: str) -> None:
+    try:
+        eventos = registro.le(ARQ)
+        it = registro.situacao(eventos)[codigo]
+        pacote = _pacote_do(it)
+        _arquivo(pacote, it["peca"])
+        data, hora = it["data"], it["hora"]
+        agora_ = agora()
+        if datetime.fromisoformat(f"{data}T{hora}").replace(tzinfo=registro.FUSO) <= agora_:
+            data, hora = pauta.proximo_livre(config(), eventos, it["marca"], it["peca"], agora_)
+        args = [str(pacote), "--marca", it["marca"], "--peca", it["peca"], "--agendar", "--quando", f"{data}T{hora}:00-03:00"]
+        if it.get("publico"):
+            args.append("--publico")
+        rascunho.main(args)
+        ids = json.loads((pacote / "postiz.json").read_text(encoding="utf-8"))["rascunhos"]
+        registro.anota({"tipo": "agendado", "codigo": codigo, "data": data, "hora": hora, "ids": ids}, ARQ)
+    except (Exception, SystemExit) as e:
+        _falha(codigo, e)
+
+
+def _linha(it: dict, data: str | None = None, hora: str | None = None) -> str:
+    data, hora = data or it["data"], hora or it["hora"]
+    d = date.fromisoformat(data)
+    if it["peca"] == "reel":
+        peca = "Reel" if it.get("publico") else "Reel teste"
+    else:
+        peca = "Carrossel"
+    return f"{it['codigo']} · {it['marca'].capitalize()} · {peca} · {pauta.DIAS[d.weekday()]} {d.strftime('%d/%m')} {hora} · {it['modelo']}/{it['objetivo']}"
+
+
+def _manda(codigo: str, etapa: str, texto: str, arquivo: Path | None = None) -> None:
+    try:
+        whats.envia(texto, arquivo)
+    except Exception as e:
+        print(f"{codigo}: envio falhou: {e}", file=sys.stderr)  # não marca enviado: a próxima rodada tenta de novo
+        return
+    registro.anota({"tipo": "enviado", "codigo": codigo, "etapa": etapa}, ARQ)
+
+
+def _resumo_agendados(eventos: list[dict], itens: dict, h: date) -> None:
+    if any(e.get("tipo") == "resumo" and e.get("data") == h.isoformat() for e in eventos):
+        return
+    quando = {e["codigo"]: (e.get("data"), e.get("hora")) for e in eventos if e.get("tipo") == "agendado"}
+    janela = {h.isoformat(), (h + timedelta(days=1)).isoformat()}
+    linhas = sorted((q[0] or it["data"], q[1] or it["hora"], _linha(it, *q))
+                    for c, it in itens.items() if it["etapa"] == "agendado" and (q := quando.get(c, (None, None))) and (q[0] or it["data"]) in janela)
+    if not linhas:
+        return
+    try:
+        whats.envia("Agendados hoje e amanhã:\n" + "\n".join(l[2] for l in linhas))
+    except Exception as e:
+        print(f"resumo: envio falhou: {e}", file=sys.stderr)
+        return
+    registro.anota({"tipo": "resumo", "data": h.isoformat()}, ARQ)
+
+
+def cmd_enviar(hora: str) -> None:
+    if hora not in ("09:00", "14:00"):
+        raise ValueError(f"horário de envio desconhecido: {hora}")
+    eventos = registro.le(ARQ)
+    itens = registro.situacao(eventos)
+    alvo, etapa = ("aguarda_roteiro", "roteiro") if hora == "09:00" else ("aguarda_video", "video")
+    for cod, it in itens.items():
+        if it["etapa"] != alvo or etapa in it["enviado"]:
+            continue
+        try:
+            pacote = _pacote_do(it)
+            resp = f"Responda: {cod} ok | {cod} <ajuste>"
+            if etapa == "roteiro":
+                gasto = [e.get("gasto") for e in eventos if e.get("tipo") == "roteiro_pronto" and e.get("codigo") == cod][-1]
+                corpo = (pacote / "roteiro.md").read_text(encoding="utf-8").strip()
+                texto = "\n".join([_linha(it), corpo, f"Gasto previsto: {gasto}" if gasto else "", resp]).replace("\n\n\n", "\n\n")
+                arquivo = None
+            else:
+                arquivo = _arquivo(pacote, it["peca"])
+                leg = pacote / f"legenda-{it['peca']}.txt"
+                texto = "\n".join([_linha(it), leg.read_text(encoding="utf-8").strip() if leg.exists() else "", resp])
+        except (Exception, SystemExit) as e:
+            _falha(cod, e)
+            continue
+        _manda(cod, etapa, texto, arquivo)
+    if hora == "09:00":
+        _resumo_agendados(eventos, itens, hoje())
 
 
 def _avisa(codigo: str, msg: str, texto: str) -> None:
@@ -142,10 +317,18 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("pauta")
     p.add_argument("--segunda", type=date.fromisoformat)
     sub.add_parser("ouvir")
+    p = sub.add_parser("produzir")
+    p.add_argument("--dia", type=date.fromisoformat)  # padrão: amanhã
+    p = sub.add_parser("enviar")
+    p.add_argument("--hora", required=True, choices=config()["envio"])
     a = ap.parse_args(argv)
     if a.cmd == "pauta":
         h = hoje()
         cmd_pauta(a.segunda or h + timedelta(days=7 - h.weekday()))
+    elif a.cmd == "produzir":
+        cmd_produzir(a.dia or hoje() + timedelta(days=1))
+    elif a.cmd == "enviar":
+        cmd_enviar(a.hora)
     else:
         cmd_ouvir()
 

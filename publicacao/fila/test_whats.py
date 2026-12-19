@@ -124,3 +124,8 @@ def test_envia_bridge_fora_do_ar(cfg, monkeypatch):
 
 def test_eh_ok_ignora_tom_de_pele_e_seletor():
     assert whats.eh_ok("👍🏽") and whats.eh_ok("👍️") and whats.eh_ok("👍🏻")
+
+
+def test_token_do_ambiente_sem_espaco(cfg, monkeypatch):
+    monkeypatch.setenv("WHATSAPP_BRIDGE_TOKEN", " abc\n")
+    assert whats._token() == "abc"

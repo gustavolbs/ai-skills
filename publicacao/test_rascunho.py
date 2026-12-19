@@ -188,12 +188,42 @@ def test_tiktok_legenda_ausente_para(tmp_path, http):
     assert http[0] == []
 
 
-def test_teste_ignorado_em_carrossel(tmp_path, http, capsys):
-    rascunho.main([str(pacote_carrossel(tmp_path)), "--marca", "civitasly", "--teste"])
-    out = capsys.readouterr().out
-    assert "--teste" in out
-    corpo = json.loads([c for c in http[0] if c[1] == "/posts"][0][2])
-    assert corpo["posts"][0]["settings"]["is_trial_reel"] is False
+def corpo_posts(http):
+    return json.loads([c for c in http[0] if c[1] == "/posts"][0][2])
+
+
+def test_reel_teste_por_padrao(tmp_path, http):
+    rascunho.main([str(pacote_reel(tmp_path)), "--marca", "civitasly"])
+    assert corpo_posts(http)["posts"][0]["settings"]["is_trial_reel"] is True
+    assert json.loads((tmp_path / "postiz.json").read_text())["teste"] is True
+
+
+def test_publico_desliga_trial(tmp_path, http):
+    rascunho.main([str(pacote_reel(tmp_path)), "--marca", "civitasly", "--publico"])
+    assert corpo_posts(http)["posts"][0]["settings"]["is_trial_reel"] is False
+    assert json.loads((tmp_path / "postiz.json").read_text())["teste"] is False
+
+
+def test_carrossel_nunca_trial(tmp_path, http):
+    rascunho.main([str(pacote_carrossel(tmp_path)), "--marca", "civitasly"])
+    assert corpo_posts(http)["posts"][0]["settings"]["is_trial_reel"] is False
+
+
+def test_agendar_usa_schedule(tmp_path, http):
+    rascunho.main([str(pacote_reel(tmp_path)), "--marca", "civitasly", "--agendar", "--quando", "2026-12-21T12:00:00-03:00"])
+    corpo = corpo_posts(http)
+    assert corpo["type"] == "schedule" and corpo["date"] == "2026-12-21T12:00:00-03:00"
+
+
+def test_sem_agendar_continua_draft(tmp_path, http):
+    rascunho.main([str(pacote_reel(tmp_path)), "--marca", "civitasly"])
+    assert corpo_posts(http)["type"] == "draft"
+
+
+def test_teste_flag_removida(tmp_path, http):
+    with pytest.raises(SystemExit):
+        rascunho.main([str(pacote_reel(tmp_path)), "--marca", "civitasly", "--teste"])
+    assert http[0] == []
 
 
 def test_dois_mp4_param(tmp_path, http):
@@ -224,7 +254,7 @@ def test_de_novo_roda_com_postiz_json(tmp_path, http):
 
 def test_sucesso_grava_postiz_json_sem_chave(tmp_path, http):
     pasta = pacote_reel(tmp_path)
-    rascunho.main([str(pasta), "--marca", "civitasly", "--teste", "--quando", "2026-12-20T18:00:00-03:00"])
+    rascunho.main([str(pasta), "--marca", "civitasly", "--quando", "2026-12-20T18:00:00-03:00"])
     texto = (pasta / "postiz.json").read_text()
     dados = json.loads(texto)
     assert dados["rascunhos"] == {"instagram": "p1", "tiktok": "p2"}

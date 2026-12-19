@@ -17,7 +17,7 @@ cd ~/WORK/ai-skills/publicacao/postiz && ./instalar.sh
 - 4 contas conectadas: Instagram @civitasly e @urbanifybr (canal Instagram Standalone, app Meta "Civitasly Marketing"); TikTok @civitasly e @urbanifybr (app TikTok "Linear Craft", chaves do **sandbox**).
 - TikTok ainda não publica em conta pública. Até a aprovação, promova pelo agendador nativo do TikTok Studio.
 - Review do app TikTok: enviado em 18/12/2026 (status "In review"; demo em `~/postiz/review/linearcraft-tiktok-demo.mp4`). Depois: auditoria da Content Posting API e troca para as chaves de produção.
-- Rascunho pela API pública: `POST /api/public/v1/posts` com `"type":"draft"`; a chave da API fica em Settings do Postiz (não copie para o repo).
+- Rascunho pela API pública: `POST /api/public/v1/posts` com `"type":"draft"` (`"type":"schedule"` agenda de verdade, via `rascunho.py --agendar`); a chave da API fica em Settings do Postiz (não copie para o repo).
 
 ## Endereço
 
@@ -53,7 +53,7 @@ Fonte: docs.postiz.com, self-host/providers/instagram (lida em 18/12/2026).
 4. Ponha o segredo em `~/postiz/.env` (`INSTAGRAM_APP_SECRET`) e rode `./instalar.sh`.
 5. No Postiz: Add Channel > Instagram (Standalone) > login do Gustavo.
 
-Reel de teste (só para quem não segue):
+Reel de teste (só para quem não segue; é o padrão do `rascunho.py`, `--publico` desliga):
 
 ```json
 {"__type":"instagram-standalone","post_type":"post","is_trial_reel":true,"graduation_strategy":"MANUAL"}

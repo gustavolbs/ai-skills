@@ -25,7 +25,7 @@ def _destino() -> str:
 
 
 def _token() -> str:
-    return os.environ.get("WHATSAPP_BRIDGE_TOKEN") or Path(TOKEN_ARQ).read_text().strip()
+    return (os.environ.get("WHATSAPP_BRIDGE_TOKEN") or Path(TOKEN_ARQ).read_text()).strip()
 
 
 def _limpa(corpo: str, *segredos: str) -> str:
