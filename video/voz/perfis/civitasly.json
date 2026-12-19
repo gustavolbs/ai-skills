@@ -1,1 +1,1 @@
-{"voz": "CstacWqMhJQlnfLPxRG4", "modelo": "eleven_flash_v2_5", "ajustes": {"stability": 0.5, "similarity_boost": 0.75, "style": 0, "use_speaker_boost": true}, "idioma": "pt", "pronuncia": {"Civitasly": "Ciivitas-lí"}}
+{"voz": "CstacWqMhJQlnfLPxRG4", "modelo": "eleven_flash_v2_5", "ajustes": {"stability": 0.5, "similarity_boost": 0.75, "style": 0, "use_speaker_boost": true}, "idioma": "pt", "banco": true, "pronuncia": {"Civitasly": "Ciivitas-lí"}}

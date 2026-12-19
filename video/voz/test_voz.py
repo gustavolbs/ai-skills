@@ -1,6 +1,7 @@
 import base64, json, subprocess
 import pytest
-import gera, voz
+import banco, gera, voz
+from test_monta import ALIAS, TAKE2, _take
 
 TEXTO = "Oi mundo bom dia"
 
@@ -36,6 +37,28 @@ def api(monkeypatch, tmp_path):
     monkeypatch.setattr(gera, "_chama", chama)
     monkeypatch.setenv("VOZ_CACHE_DIR", str(tmp_path / "cache"))
     chamadas.fn = chama
+    return chamadas
+
+
+@pytest.fixture(autouse=True)
+def banco_tmp(monkeypatch, tmp_path):
+    """Nenhum teste toca o banco real."""
+    monkeypatch.setenv("VOZ_BANCO", str(tmp_path / "banco.sqlite"))
+    return tmp_path / "banco.sqlite"
+
+
+def banco_com_frase(banco_tmp, tmp_path):
+    con = banco.abre(banco_tmp)
+    _take(con, tmp_path / "t2.mp3", TAKE2, 1.5)
+    return con
+
+
+def espia_gera(monkeypatch):
+    chamadas, real = [], gera.gera
+    def f(texto, perfil, semente, cache):
+        chamadas.append((texto, semente))
+        return real(texto, perfil, semente, cache)
+    monkeypatch.setattr(voz, "gera", f)
     return chamadas
 
 
@@ -96,3 +119,64 @@ def test_erro_na_versao_2_deixa_relatorio(monkeypatch, api, roteiro, tmp_path):
     rel = json.loads((out / "relatorio.json").read_text())
     assert rel["escolhida"] is None and "429" in rel["erro"] and len(rel["versoes"]) == 2
     assert not (out / "voz.mp3").exists()
+
+
+def roteiro_de(tmp_path, texto):
+    p = tmp_path / "rb.md"
+    p.write_text(f"> {texto}\n")
+    return p
+
+
+def test_perfil_com_banco_gera_so_o_que_falta(monkeypatch, api, banco_tmp, tmp_path):
+    banco_com_frase(banco_tmp, tmp_path)
+    chamadas = espia_gera(monkeypatch)
+    portoes(monkeypatch, [True])
+    out = tmp_path / "o"
+    assert roda(roteiro_de(tmp_path, "É só conferir e confirmar. Frase nova."), out) == 0
+    assert chamadas == [("Frase nova.", 1)]
+    rel = json.loads((out / "relatorio.json").read_text())
+    assert rel["trechos_do_banco"] == ["É só conferir e confirmar."] and rel["creditos_economizados"] > 0
+    assert rel["banco_erro"] is None and len(rel["takes"]) == 2 and len(rel["emendas"]) == 1
+    assert (out / "voz.mp3").stat().st_size > 0 and (out / "palavras.json").exists()
+
+
+def test_reprovou_tenta_outra_semente_so_nas_geradas(monkeypatch, api, banco_tmp, tmp_path):
+    banco_com_frase(banco_tmp, tmp_path)
+    chamadas = espia_gera(monkeypatch)
+    portoes(monkeypatch, [False, True])
+    assert roda(roteiro_de(tmp_path, "É só conferir e confirmar. Frase nova."), tmp_path / "o") == 0
+    assert chamadas == [("Frase nova.", 1), ("Frase nova.", 2)]
+
+
+def test_take_novo_entra_no_banco(monkeypatch, api, banco_tmp, roteiro, tmp_path):
+    portoes(monkeypatch, [True])
+    assert voz.main([str(roteiro), str(tmp_path / "o"), "--perfil", "urbanify"]) == 0
+    con = banco.abre(banco_tmp)
+    assert con.execute("select marca, passou, modelo from take").fetchall() == [
+        ("urbanify", 1, gera.le_perfil("urbanify")["modelo"])]
+    assert json.loads((tmp_path / "o/relatorio.json").read_text())["trechos_do_banco"] == []
+
+
+def test_erro_no_banco_nao_derruba(monkeypatch, api, roteiro, tmp_path):
+    def quebra(*a, **k):
+        raise OSError("disco cheio")
+    monkeypatch.setattr(voz, "indexa", quebra)
+    portoes(monkeypatch, [True])
+    assert roda(roteiro, tmp_path / "o") == 0
+    assert (tmp_path / "o/voz.mp3").stat().st_size > 0
+    assert "OSError" in json.loads((tmp_path / "o/relatorio.json").read_text())["banco_erro"]
+
+
+def test_falha_na_montagem_cai_para_geracao_completa(monkeypatch, api, banco_tmp, tmp_path):
+    banco_com_frase(banco_tmp, tmp_path)
+    def quebra(*a, **k):
+        raise RuntimeError("ffmpeg caiu")
+    monkeypatch.setattr(voz, "junta", quebra)
+    chamadas = espia_gera(monkeypatch)
+    portoes(monkeypatch, [True])
+    texto = "É só conferir e confirmar. Frase nova."
+    out = tmp_path / "o"
+    assert roda(roteiro_de(tmp_path, texto), out) == 0
+    assert chamadas[-1] == (texto, 1)
+    rel = json.loads((out / "relatorio.json").read_text())
+    assert "RuntimeError" in rel["banco_erro"] and rel["trechos_do_banco"] == []
