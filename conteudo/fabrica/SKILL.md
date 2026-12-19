@@ -9,7 +9,7 @@ Esta skill **orquestra**. Ela chama as outras skills na ordem e não repete as r
 
 **Duas paradas, sem exceção:** o roteiro (Aprovação 1) e o vídeo final (Aprovação 2). Não existe terceira.
 - O sim do roteiro autoriza a voz e o render deste vídeo. Não peça OK de novo.
-- A mensagem da Aprovação 1 lista todo gasto ou download do modelo: o que é, a fonte e o custo ou tamanho estimado. O sim cobre isso.
+- A mensagem da Aprovação 1 traz a lista de gastos e downloads (passo 5). O sim cobre a lista.
 - O "mostre ao Gustavo" das skills de modelo vira a Aprovação 2, com o vídeo já pronto (voz e legenda).
 **O resultado é um rascunho.** Nunca agende nem publique. Agendar e publicar ficam na interface do Postiz, com o Gustavo.
 Os caminhos são relativos à raiz do repositório ai-skills.
@@ -20,13 +20,13 @@ Só entram modelos cuja skill cita um exemplo aprovado pelo Gustavo. A marca do 
 
 | Modelo | Skill | Formato do roteiro | Voz | Legenda | Exemplo aprovado |
 |---|---|---|---|---|---|
-| Tela dividida | `video/rosto` | tela dividida, 40 a 60 s | HeyGen (Marina) com tempos de `video/transcricao`. Gasta crédito: liste na Aprovação 1 | na cena | Civitasly |
-| Viagem | `video/ilustracao` | demonstração do app | `voz.py` | `legenda.py --estilo pilula --y 0.47` | Civitasly |
-| Chapado | `video/ilustracao` | demonstração do app | `voz.py` | `legenda.py --estilo pilula --y 0.76` | Civitasly |
+| Tela dividida | `video/rosto` | tela dividida, 40 a 60 s | HeyGen (Marina) com tempos de `video/transcricao`. Gasta crédito HeyGen | na cena | Civitasly |
+| Viagem | `video/ilustracao` | demonstração do app | `voz.py`. Gasta crédito ElevenLabs | `legenda.py --estilo pilula --y 0.47` | Civitasly |
+| Chapado | `video/ilustracao` | demonstração do app | `voz.py`. Gasta crédito ElevenLabs | `legenda.py --estilo pilula --y 0.76` | Civitasly |
 | Colagem, motion de texto | `video/colagem` | motion de texto, 15 a 20 s | sem voz | na cena | Urbanify |
-| Colagem, narrada | `video/colagem` | animação narrada, 60 a 90 s | `voz.py` | na cena | Urbanify |
+| Colagem, narrada | `video/colagem` | animação narrada, 60 a 90 s | `voz.py`. Gasta crédito ElevenLabs | na cena | Urbanify |
 | Colagem animada | `video/tipografico` | motion de texto, 5 a 12 s | sem voz | na cena | Civitasly |
-| Tipográfico puro | `video/tipografico` | segue o roteiro | `voz.py` (Will PT) | na cena | Reel `buraco-na-frase`, v6, aprovado em 18/12/2026 |
+| Tipográfico puro | `video/tipografico` | segue o roteiro | `voz.py` (Will PT). Gasta crédito ElevenLabs | na cena | Reel `buraco-na-frase`, v6, aprovado em 18/12/2026 |
 
 Recomende pelo objetivo do pedido (`objetivos.md`, coluna "Formatos que combinam"), ligando o formato ao modelo. Sem objetivo, recomende Tela dividida (Civitasly) ou Colagem (Urbanify).
 
@@ -40,12 +40,17 @@ Recomende pelo objetivo do pedido (`objetivos.md`, coluna "Formatos que combinam
    - **Nunca pergunte o tema.**
 3. **Monte a base.**
    - Com dados no pedido, eles são a fonte. Busque só para checar fato.
-   - Sem dados, siga `conteudo/gestao-de-conteudo/pauta.md`, seções 1 e 2 (procurar e reprovar). Escolha **um** tema. Ignore a seção 3: o pedido é de uma peça.
+   - Sem dados, siga `conteudo/gestao-de-conteudo/pauta.md`, seções 1 e 2 (procurar e reprovar). Escolha **um** tema. Ignore a seção 3, mas registre o tema escolhido em `conteudo/gestao-de-conteudo/pautas/AAAA-MM-DD.md`, como a seção 3 faz. Assim "varie o assunto" vale com 2 Reels por dia.
 4. **Escreva o roteiro** com `conteudo/gestao-de-conteudo/SKILL.md` e passe por `revisor.md`. Depois faça a **checagem de claims**:
    - compare cada frase com a seção "Não dizer" de `fichas/<marca>.md`;
+   - ache promessa de renda ou ganho ("renda extra", "ganhe R$"). Nunca afirme valor de ganho (ficha e regra 6 de `gestao-de-conteudo`);
    - liste cada dúvida;
    - não corrija em silêncio.
-5. **Aprovação 1.** Mostre o roteiro, as notas do revisor e as dúvidas de claims. **Pare e espere o sim.** Se o Gustavo pedir ajuste, volte ao passo 4.
+5. **Aprovação 1.** Mostre o roteiro, as notas do revisor, as dúvidas de claims e a **lista de gastos e downloads**. Monte a lista pelo modelo escolhido e pela voz. Cada linha traz o que é, a fonte e o custo ou tamanho estimado:
+   - crédito ElevenLabs, se o modelo usa `voz.py` (estime pelo tamanho do roteiro);
+   - crédito HeyGen, se o modelo é Tela dividida;
+   - cada arquivo a baixar: fotos CC0 de recorte, fonte, modelo do `legenda.py` na primeira vez.
+   Sem gasto nem download, escreva "nenhum". **Pare e espere o sim.** O sim cobre a lista. Se o Gustavo pedir ajuste, volte ao passo 4.
 6. **Produção,** só depois do sim. Siga as colunas Voz e Legenda do menu:
    1. Voz `voz.py`: `python3 video/voz/voz.py <roteiro.md> <saida> --perfil <marca>`. Perfis em `video/voz/perfis/`. Veja `video/voz/README.md`.
    2. Sem voz: não rode `voz.py`.
@@ -56,8 +61,8 @@ Recomende pelo objetivo do pedido (`objetivos.md`, coluna "Formatos que combinam
    1. Siga `publicacao/PACOTE.md`, passos 1 a 6 (o passo 7 dele é o 8.2 abaixo). O texto alternativo (passo 4) só vale para carrossel. As legendas de Instagram e TikTok saem da skill `ig-caption`.
    2. Rode uma única vez: `python3 publicacao/rascunho.py <pasta> --marca <marca> --peca reel [--teste]`. Use `--quando` para não repetir o horário de outro rascunho.
    3. Use `--teste` só quando o pedido disser "teste" (ex.: "reel de teste"). Sem essa palavra, não use.
-   4. Precisa de `POSTIZ_API_KEY` em `~/postiz/api.env`. Sem a chave, o script para e mostra o caminho. Nada é enviado.
-9. **Entrega.** Escreva uma linha por rede: id do rascunho e horário sugerido. Diga que nada foi agendado nem publicado.
+   4. Precisa de `POSTIZ_API_KEY` em `~/postiz/api.env`. Sem a chave, o script para e mostra o caminho. Pare e peça a chave ao Gustavo. Nunca use o MCP do Postiz, a interface do Postiz nem outra via: elas podem agendar.
+9. **Entrega.** Escreva uma linha por rede: id do rascunho e horário sugerido. Liste as dúvidas de claims achadas nas legendas (ou "nenhuma"), não só as do LEIAME. Diga que nada foi agendado nem publicado.
 
 ## Frequência
 

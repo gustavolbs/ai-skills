@@ -1,4 +1,4 @@
-# Tipográfico (em construção)
+# Tipográfico
 
 Skill aprovada em 18/12: [`SKILL.md`](SKILL.md) (escolhe o layout e monta a Colagem animada). Aqui está a base aprovada pelo Gustavo em 17/12/2026 ("incrível"): as seis telas paradas de "Tem um buraco nesta frase".
 
@@ -6,9 +6,9 @@ Skill aprovada em 18/12: [`SKILL.md`](SKILL.md) (escolhe o layout e monta a Cola
 - Fundo chapado que alterna as cores da marca, letra grande e pesada, um elemento fixo no mesmo ponto.
 - Texto entre 250 e 1.650 px de altura, longe dos botões do Instagram.
 
-- Em movimento, com narração: [`buraco-na-frase`](buraco-na-frase/LEIA.md), terceira versão, sem aprovação ainda.
+- Em movimento, com narração: [`buraco-na-frase`](buraco-na-frase/LEIA.md), v6 aprovada em 18/12/2026 (16,6 s, voz Will PT).
 
-Falta: aprovar o movimento e o som ([`../som`](../som/README.md)), renderizar no Raea e transformar em skill.
+Aprovado: o movimento e a voz (só narração, sem música nem efeito). Falta: renderizar no Raea. A skill está em [`SKILL.md`](SKILL.md).
 
 ## Regras de leitura
 
