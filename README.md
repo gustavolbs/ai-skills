@@ -5,6 +5,7 @@ Minhas skills para agentes de IA. Cada skill é uma pasta com `SKILL.md`, separa
 | Skill | O que faz |
 |---|---|
 | [`conteudo/gestao-de-conteudo`](conteudo/gestao-de-conteudo/SKILL.md) | Escolhe o tema, escreve e revisa roteiros de vídeo para qualquer projeto. 11 objetivos, 6 formatos e 14 exemplos |
+| [`conteudo/fabrica`](conteudo/fabrica/SKILL.md) | Do pedido "faz um vídeo pra <marca>" ao rascunho no Postiz, com duas paradas: roteiro e vídeo |
 | [`conteudo/anuncio`](conteudo/anuncio/SKILL.md) | Anúncio pago em vídeo: pesquisa na Biblioteca da Meta, ângulos, storyboard aprovado antes de gastar, duas famílias feitas com IA e variações de gancho |
 | [`video/low-poly`](video/low-poly/SKILL.md) | Vídeos verticais em 3D low-poly, com personagens, narração e legenda |
 | [`video/legenda`](video/legenda/SKILL.md) | Legenda palavra por palavra em qualquer vídeo com fala |
@@ -31,6 +32,7 @@ Aponte as skills para este repositório, em vez de copiar. Assim, um `git pull` 
 git clone git@github.com:gustavolbs/ai-skills.git ~/ai-skills
 mkdir -p ~/.claude/skills
 ln -s ~/ai-skills/conteudo/gestao-de-conteudo ~/.claude/skills/gestao-de-conteudo
+ln -s ~/ai-skills/conteudo/fabrica ~/.claude/skills/fabrica
 ln -s ~/ai-skills/video/low-poly ~/.claude/skills/low-poly
 ln -s ~/ai-skills/video/legenda ~/.claude/skills/legenda
 ln -s ~/ai-skills/video/maquete ~/.claude/skills/maquete
