@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Espera barata (sem tokens): sai quando algum filho muda result.md/done-stamp.json, ou no timeout.
+# Tambem sai com SOBRECARGA (load1>40 ou MemAvailable<3G) para o orquestrador parar de soltar filhos.
 # uso: fila-wait.sh <segundos> <worktree>...   saida: "CHANGED <wt> <arquivo>" ou "TIMEOUT"
 max=${1:-1500}; shift
 snap() { for w in "$@"; do for f in result.md done-stamp.json; do stat -c "%n %Y" "$w/.claude/state/$f" 2>/dev/null || echo "$w/.claude/state/$f 0"; done; done; }
 base=$(snap "$@"); t=0
 while [ $t -lt $max ]; do
   sleep 20; t=$((t+20))
+  l=$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1); m=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
+  if [ "$l" -gt 40 ] || [ "$m" -lt 3072 ]; then echo "SOBRECARGA load=$l mem=${m}M"; exit 0; fi
   now=$(snap "$@")
   if [ "$now" != "$base" ]; then
     diff <(echo "$base") <(echo "$now") | grep '^>' | awk '{print "CHANGED", $2}'
