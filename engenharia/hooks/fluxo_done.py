@@ -131,13 +131,13 @@ def toplevel(path):
 
 
 def find_cfg(root):
-    p = os.path.join(root, '.claude', 'done.json')
-    if os.path.exists(p):
-        return p
+    # checkout principal primeiro: e a fonte da verdade; copias nos worktrees ficam velhas
     common = git(root, 'rev-parse', '--path-format=absolute', '--git-common-dir').strip()
     main = os.path.dirname(common) if common else ''
-    p = os.path.join(main, '.claude', 'done.json')
-    return p if main and os.path.exists(p) else None
+    for p in ([os.path.join(main, '.claude', 'done.json')] if main else []) + [os.path.join(root, '.claude', 'done.json')]:
+        if os.path.exists(p):
+            return p
+    return None
 
 
 def has_cfg(root):
