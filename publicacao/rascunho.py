@@ -19,7 +19,7 @@ from pathlib import Path
 
 ENV = Path.home() / "postiz" / "api.env"
 CONTAS = Path(__file__).with_name("contas.json")
-BASE = "https://postiz.linearcraft.dev/api/public/v1"
+BASE = "http://127.0.0.1:4007/api/public/v1"  # local: o Cloudflare do túnel bloqueia o User-Agent Python-urllib (erro 1010)
 MAX_INSTAGRAM, MAX_TIKTOK = 2200, 150
 
 
