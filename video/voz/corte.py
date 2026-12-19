@@ -5,6 +5,7 @@ import unicodedata
 import numpy as np
 
 SR = 16000
+LIMIAR_DB = -40
 _MESES = "janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro"
 _VENCE = re.compile(rf"\b(reais|por cento|ate|por mes|{_MESES})\b")
 
@@ -55,8 +56,13 @@ def _melhor(silencios, ini, fim):
     for s0, s1 in silencios:
         a, b = max(s0, ini), min(s1, fim)
         if b > a and (melhor is None or b - a > melhor[1] - melhor[0]):
-            melhor = (a, b, s1 - s0)
+            melhor = (s0, s1, s1 - s0)
     return melhor
+
+
+def _meio(m, lo, hi):
+    """Meio do silêncio inteiro, preso ao vão [lo, hi] entre palavras."""
+    return min(max((m[0] + m[1]) / 2, lo), hi)
 
 
 def unidades(palavras, silencios, duracao):
@@ -69,9 +75,9 @@ def unidades(palavras, silencios, duracao):
             cortes.append((i + 1, m))
     ini0 = _melhor(silencios, 0.0, palavras[0][1])
     fimN = _melhor(silencios, palavras[-1][2], duracao)
-    pontos = [(ini0, (ini0[0] + ini0[1]) / 2 if ini0 and ini0[0] <= 0.01 else 0.0)]
-    pontos += [(m, (m[0] + m[1]) / 2) for _, m in cortes[1:]]
-    pontos.append((fimN, (fimN[0] + fimN[1]) / 2 if fimN and fimN[1] >= duracao - 0.02 else duracao))
+    pontos = [(ini0, _meio(ini0, 0.0, palavras[0][1]) if ini0 and ini0[0] <= 0.01 else 0.0)]
+    pontos += [(m, _meio(m, palavras[c - 1][2], palavras[c][1])) for c, m in cortes[1:]]
+    pontos.append((fimN, _meio(fimN, palavras[-1][2], duracao) if fimN and fimN[1] >= duracao - 0.02 else duracao))
     saida = []
     for k, (c, _) in enumerate(cortes):
         fim_i = cortes[k + 1][0] if k + 1 < len(cortes) else len(palavras)
@@ -92,25 +98,29 @@ def unidades(palavras, silencios, duracao):
 
 
 def entonacao(audio, sr, ini, fim, n_palavras):
-    a = np.asarray(audio, dtype=np.float32)
-    seg = a[int(ini * sr):int(fim * sr)]
-    dur = max(fim - ini, 1e-6)
-    rms = float(np.sqrt(np.mean(seg ** 2))) if len(seg) else 0.0
-    r = {"contorno": "sem medida", "wps": n_palavras / dur,
-         "energia_db": float(20 * np.log10(rms + 1e-10)), "f0_ini": None, "f0_fim": None}
-    cauda = seg[-int(0.3 * sr):]
-    if len(cauda) < 2048:
-        return r
     import librosa
-    f0, _, _ = librosa.pyin(cauda, fmin=65, fmax=400, sr=sr)
-    voz = f0[~np.isnan(f0)]
-    if len(voz) < 5:
+    r = {"contorno": "sem medida", "wps": 0.0, "energia_db": -100.0, "f0_ini": None, "f0_fim": None}
+    seg = _mono16k(np.asarray(audio, dtype=np.float32)[int(ini * sr):int(fim * sr)], sr)
+    if len(seg) < 160:
+        return r
+    rms = librosa.feature.rms(y=seg, frame_length=160, hop_length=160, center=False)[0]
+    forte = np.nonzero(20 * np.log10(rms + 1e-10) >= LIMIAR_DB)[0]
+    if len(forte) == 0:
+        return r
+    seg = seg[forte[0] * 160:(forte[-1] + 1) * 160]  # só a fala, sem meias pausas
+    r["wps"] = n_palavras / (len(seg) / SR)
+    r["energia_db"] = float(20 * np.log10(np.sqrt(np.mean(seg ** 2)) + 1e-10))
+    cauda = seg[-int(0.3 * SR):]
+    if len(cauda) < 1024:
+        return r
+    # fill_na=None: f0 de melhor palpite em todo quadro; a voz sintética tem pouca prob. de voz
+    f0, _, _ = librosa.pyin(cauda, fmin=65, fmax=400, sr=SR, frame_length=1024, fill_na=None)
+    q = librosa.feature.rms(y=cauda, frame_length=1024, hop_length=256)[0][:len(f0)]
+    f0 = f0[:len(q)][20 * np.log10(q + 1e-10) >= LIMIAR_DB]
+    if len(f0) < 5:
         return r
     terco = len(f0) // 3
-    p, u = f0[:terco], f0[-terco:]
-    if np.isnan(p).all() or np.isnan(u).all():
-        return r
-    r["f0_ini"], r["f0_fim"] = float(np.nanmedian(p)), float(np.nanmedian(u))
+    r["f0_ini"], r["f0_fim"] = float(np.median(f0[:terco])), float(np.median(f0[-terco:]))
     st = 12 * np.log2(r["f0_fim"] / r["f0_ini"])
     r["contorno"] = "sobe" if st > 1 else "desce" if st < -1 else "fica"
     return r

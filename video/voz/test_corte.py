@@ -69,6 +69,30 @@ def test_entonacao_tom_que_sobe_e_que_desce():
     assert entonacao(zeros(1.0), 16000, 0, 1.0, 3)["contorno"] == "sem medida"
 
 
+def test_entonacao_ignora_silencio_no_fim_da_unidade():
+    for f0, f1, esperado in ((250, 150, "desce"), (150, 250, "sobe")):
+        a = np.concatenate([chirp(f0, f1, 1.0), zeros(0.2)])
+        assert entonacao(a, 16000, 0, 1.2, 3)["contorno"] == esperado
+    r = entonacao(np.concatenate([zeros(0.2), tom(1.0), zeros(0.2)]), 16000, 0, 1.4, 3)
+    assert abs(r["wps"] - 3.0) < 0.1 and -12 < r["energia_db"] < -8
+
+
+def test_entonacao_mesmo_resultado_a_44k():
+    t = np.arange(44100) / 44100
+    a = (0.5 * np.sin(2 * np.pi * (250 * t - 50 * t ** 2))).astype(np.float32)
+    assert entonacao(np.concatenate([a, np.zeros(8820, np.float32)]), 44100, 0, 1.2, 3)["contorno"] == "desce"
+
+
+def test_corte_no_meio_da_pausa_mesmo_com_palavra_estourando():
+    # a palavra termina em 3.76 mas o silêncio real vai de 3.59 a 4.09: corte em 3.84
+    pal = [("pronto.", 3.0, 3.76), ("Baixe", 4.0, 4.5)]
+    us = unidades(pal, [(3.59, 4.09)], 4.5)
+    assert abs(us[0]["fim"] - 3.84) < 1e-6
+    # meio fora do vão: preso à borda do vão
+    us = unidades([("a", 0.0, 0.5), ("b", 0.52, 1.0)], [(0.1, 0.6)], 1.0)
+    assert abs(us[0]["fim"] - 0.5) < 1e-6
+
+
 def test_entonacao_mede_velocidade_e_energia():
     r = entonacao(tom(1.0), 16000, 0, 1.0, 3)
     assert r["wps"] == 3.0 and -12 < r["energia_db"] < -8
