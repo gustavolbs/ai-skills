@@ -32,6 +32,10 @@ def situacao(eventos: list[dict]) -> dict[str, dict]:
         it = itens.get(cod)
         if it is None:
             continue
+        if tipo == "descartado":
+            it["etapa"] = "descartado"
+        if it["etapa"] == "descartado":
+            continue  # descartado é final
         if e.get("pacote"):
             it["pacote"] = e["pacote"]
         if tipo == "produzindo":

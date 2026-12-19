@@ -121,3 +121,10 @@ def test_par_solto_ignora_noticia():
     # ajuste em notícia não zera o contador de 5 planejados
     ev = limpos(1, 5) + [{**horario("C9"), "noticia": True}] + ajuste("C9")
     assert r.par_solto(ev, "Viagem", "venda")
+
+
+def test_situacao_descartado_e_final():
+    ev = [{"tipo": "horario", "codigo": "C1"}, {"tipo": "roteiro_pronto", "codigo": "C1", "precisa_ok": True},
+          {"tipo": "descartado", "codigo": "C1", "motivo": "m"}, {"tipo": "video_pronto", "codigo": "C1"},
+          {"tipo": "agendado", "codigo": "C1"}, {"tipo": "falha", "codigo": "C1"}]
+    assert r.situacao(ev)["C1"]["etapa"] == "descartado"

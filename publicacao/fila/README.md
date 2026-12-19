@@ -35,6 +35,21 @@ systemctl --user enable --now fila-pauta.timer fila-produzir.timer fila-enviar-0
 
 Pausar tudo: `systemctl --user disable --now 'fila-*.timer'` (a pausa sobrevive a reinício do WSL). `stop` pausa só até o próximo boot. Retomar: `systemctl --user enable --now 'fila-*.timer'`. Ver próximos disparos: `systemctl --user list-timers 'fila-*'`. Log de uma rodada: `journalctl --user -u fila-ouvir -n 50`.
 
+## Notícia do dia
+
+Todo dia às 07:00 o timer `fila-noticias` roda `rotina.py noticias`. A rotina busca notícias de hoje no Google News para cada marca. Se o Claude achar uma forte, ele cria um Reel de teste extra, às 21:00, com objetivo "Notícia". Dia sem notícia forte não manda mensagem.
+
+O que acontece a cada horário:
+- 07:00: busca e roteiro. O item nasce esperando o OK do roteiro.
+- 09:00: `enviar` manda o roteiro. Responda `C12 ok` ou `C12 <ajuste>`.
+- Depois de um ajuste: o roteiro refeito vai assim que fica pronto (o `ouvir` roda a cada 5 min), se for antes das 12:00.
+- 14:00: `enviar` manda o vídeo. Se o render terminar depois das 14:00, o vídeo vai assim que fica pronto, se for antes das 20:00.
+- 21:00: horário do post. O horário nunca muda.
+
+Prazos: OK do roteiro até 12:00 e OK do vídeo até 20:00 (`prazo_roteiro` e `prazo_video` em `config.json`). Passou do prazo, a notícia é descartada. Um render ou uma espera de carga que passa do prazo também descarta. Se 21:00 já passou na hora de agendar, descarta. A rotina manda `[fila] C12 notícia descartada: <motivo>` e anota o evento `descartado`. Notícia descartada nunca vai para outro dia nem para o próximo horário livre. Responder a um código descartado devolve "C12 descartada".
+
+Editar os termos de busca: bloco `noticias` de `config.json`, lista `termos` de cada marca. Pausar só a notícia do dia: `systemctl --user disable --now fila-noticias.timer`.
+
 ## Ler o registro
 
 O estado inteiro fica em `publicacao/fila/registro.jsonl` (um evento JSON por linha, só acrescenta). Exemplos:

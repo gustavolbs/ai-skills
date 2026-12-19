@@ -26,7 +26,7 @@ ARQ = registro.REGISTRO
 CLAUDE_BIN = Path.home() / ".local" / "bin" / "claude"
 CLAUDE_ENV = Path.home() / ".config" / "fila" / "claude.env"
 FERRAMENTAS = "Bash Read Write Edit Glob Grep Skill"
-MUDA_ESTADO = {"produzindo", "roteiro_pronto", "video_pronto", "ok", "ajuste", "agendado", "falha"}
+MUDA_ESTADO = {"produzindo", "roteiro_pronto", "video_pronto", "ok", "ajuste", "agendado", "falha", "descartado"}
 
 
 def config() -> dict:
@@ -244,6 +244,9 @@ def _executa(codigo: str, prompt: str, vars: dict) -> None:
         pacote.mkdir(parents=True, exist_ok=True)
         (pacote / "fila.json").unlink(missing_ok=True)
         claude(prompt, {"codigo": codigo, "pacote": pacote, "solto": solto, "teto_ok": teto_ok, **vars}, 3600)
+        _descarta_vencidas()  # render que passou do prazo descarta
+        if registro.situacao(registro.le(ARQ))[codigo]["etapa"] == "descartado":
+            return
         r = _le_fila(pacote / "fila.json")
         base = {"codigo": codigo, "pacote": str(pacote), "gasto": r.get("gasto"), "resumo": r.get("resumo")}
         if r["etapa"] == "falha":
@@ -316,7 +319,11 @@ def agenda(codigo: str) -> None:
         data, hora = it["data"], it["hora"]
         agora_ = agora()
         passou = datetime.fromisoformat(f"{data}T{hora}").replace(tzinfo=registro.FUSO) <= agora_
-        if passou or (data, hora) in pauta.ocupados(eventos, it["marca"], it["peca"], codigo):
+        if it.get("noticia"):  # notícia nunca vai para outro horário
+            if passou:
+                _descarta(codigo, f"{hora} já passou na hora de agendar")
+                return
+        elif passou or (data, hora) in pauta.ocupados(eventos, it["marca"], it["peca"], codigo):
             data, hora = pauta.proximo_livre(config(), eventos, it["marca"], it["peca"], agora_, codigo)
         args = [str(pacote), "--marca", it["marca"], "--peca", it["peca"], "--agendar", "--quando", f"{data}T{hora}:00-03:00"]
         if it.get("publico"):
@@ -368,31 +375,75 @@ def _resumo_agendados(eventos: list[dict], itens: dict, h: date) -> None:
     registro.anota({"tipo": "resumo", "data": h.isoformat()}, ARQ)
 
 
+def _envia_item(cod: str, it: dict, etapa: str, eventos: list[dict]) -> None:
+    try:
+        pacote = _pacote_do(it)
+        resp = f"Responda: {cod} ok | {cod} <ajuste>. Qualquer resposta diferente de ok conta como ajuste."
+        if etapa == "roteiro":
+            gasto = [e.get("gasto") for e in eventos if e.get("tipo") == "roteiro_pronto" and e.get("codigo") == cod][-1]
+            corpo = (pacote / "roteiro.md").read_text(encoding="utf-8").strip()
+            texto = "\n".join([_linha(it), corpo, f"Gasto previsto: {gasto}" if gasto else "", resp]).replace("\n\n\n", "\n\n")
+            arquivos = None
+        else:
+            arquivos = _arquivos(pacote, it["peca"])
+            leg = pacote / f"legenda-{it['peca']}.txt"
+            texto = "\n".join([_linha(it), leg.read_text(encoding="utf-8").strip() if leg.exists() else "", resp])
+    except (Exception, SystemExit) as e:
+        _falha(cod, e)
+        return
+    _manda(cod, etapa, texto, arquivos)
+
+
+def _prazo(it: dict, chave: str) -> datetime:
+    return datetime.combine(date.fromisoformat(it["data"]), time.fromisoformat(config()["noticias"][chave]), registro.FUSO)
+
+
+def _descarta(cod: str, motivo: str) -> None:
+    registro.anota({"tipo": "descartado", "codigo": cod, "motivo": motivo}, ARQ)
+    try:
+        whats.envia(f"[fila] {cod} notícia descartada: {motivo}")
+    except Exception as e:
+        print(f"{cod}: aviso de descarte falhou ({type(e).__name__})", file=sys.stderr)
+
+
+def _descarta_vencidas() -> None:
+    eventos = registro.le(ARQ)
+    agora_ = agora()
+    for cod, it in registro.situacao(eventos).items():
+        if not it.get("noticia") or it["etapa"] in ("descartado", "agendado"):
+            continue
+        roteiro_ok = any(e.get("tipo") == "ok" and e.get("codigo") == cod and e.get("etapa") == "roteiro" for e in eventos)
+        if it["data"] < agora_.date().isoformat():
+            _descarta(cod, "ficou para outro dia")
+        elif agora_ > _prazo(it, "prazo_video"):
+            _descarta(cod, f"sem OK do vídeo até {config()['noticias']['prazo_video']}")
+        elif not roteiro_ok and agora_ > _prazo(it, "prazo_roteiro"):
+            _descarta(cod, f"sem OK do roteiro até {config()['noticias']['prazo_roteiro']}")
+
+
+def _noticias_prontas() -> None:
+    """Notícia pronta fora dos horários fixos (ajuste ou render atrasado) vai assim que fica pronta, dentro do prazo."""
+    agora_, (h_roteiro, h_video) = agora(), config()["envio"]
+    for cod, it in registro.situacao(registro.le(ARQ)).items():
+        if not it.get("noticia") or it["data"] != agora_.date().isoformat():
+            continue
+        etapa, desde, prazo = (("roteiro", h_roteiro, "prazo_roteiro") if it["etapa"] == "aguarda_roteiro"
+                               else ("video", h_video, "prazo_video") if it["etapa"] == "aguarda_video" else (None, None, None))
+        if etapa and etapa not in it["enviado"] and datetime.combine(agora_.date(), time.fromisoformat(desde), registro.FUSO) <= agora_ <= _prazo(it, prazo):
+            _envia_item(cod, it, etapa, registro.le(ARQ))
+
+
 def cmd_enviar(hora: str) -> None:
     if hora not in ("09:00", "14:00"):
         raise ValueError(f"horário de envio desconhecido: {hora}")
+    _descarta_vencidas()
     eventos = registro.le(ARQ)
     itens = registro.situacao(eventos)
     alvo, etapa = ("aguarda_roteiro", "roteiro") if hora == "09:00" else ("aguarda_video", "video")
     for cod, it in itens.items():
         if it["etapa"] != alvo or etapa in it["enviado"]:
             continue
-        try:
-            pacote = _pacote_do(it)
-            resp = f"Responda: {cod} ok | {cod} <ajuste>. Qualquer resposta diferente de ok conta como ajuste."
-            if etapa == "roteiro":
-                gasto = [e.get("gasto") for e in eventos if e.get("tipo") == "roteiro_pronto" and e.get("codigo") == cod][-1]
-                corpo = (pacote / "roteiro.md").read_text(encoding="utf-8").strip()
-                texto = "\n".join([_linha(it), corpo, f"Gasto previsto: {gasto}" if gasto else "", resp]).replace("\n\n\n", "\n\n")
-                arquivos = None
-            else:
-                arquivos = _arquivos(pacote, it["peca"])
-                leg = pacote / f"legenda-{it['peca']}.txt"
-                texto = "\n".join([_linha(it), leg.read_text(encoding="utf-8").strip() if leg.exists() else "", resp])
-        except (Exception, SystemExit) as e:
-            _falha(cod, e)
-            continue
-        _manda(cod, etapa, texto, arquivos)
+        _envia_item(cod, it, etapa, eventos)
     if hora == "09:00":
         _resumo_agendados(eventos, itens, hoje())
 
@@ -438,13 +489,17 @@ def _enviado_antes(eventos: list[dict], it: dict, cod: str, etapa: str, ts: str)
 
 
 def cmd_ouvir() -> None:
+    _descarta_vencidas()
     _retoma_esperas()
+    _noticias_prontas()
     for r in whats.respostas(registro.le(ARQ)):
         cod, msg, texto = r["codigo"], r["msg"], r["texto"]
         eventos = registro.le(ARQ)
         it = registro.situacao(eventos).get(cod)
         if it is None:
             _avisa(cod, msg, "não existe")
+        elif it["etapa"] == "descartado":
+            _avisa(cod, msg, "descartada")
         elif it["etapa"] == "agendado":
             _avisa(cod, msg, "já agendado")
         elif it["etapa"] not in ("aguarda_roteiro", "aguarda_video"):
