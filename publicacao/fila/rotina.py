@@ -406,18 +406,23 @@ def _descarta(cod: str, motivo: str) -> None:
         print(f"{cod}: aviso de descarte falhou ({type(e).__name__})", file=sys.stderr)
 
 
-def _descarta_vencidas() -> None:
+def _descarta_vencidas(respostas: list[dict] | None = None) -> None:
+    """`respostas`: ainda não lidas. Resposta enviada até o prazo salva o item, mesmo que o ouvir chegue atrasado."""
     eventos = registro.le(ARQ)
     agora_ = agora()
+
+    def a_tempo(cod: str, prazo: datetime) -> bool:
+        return any(r["codigo"] == cod and _ts(r["ts"]) <= prazo for r in respostas or [])
+
     for cod, it in registro.situacao(eventos).items():
         if not it.get("noticia") or it["etapa"] in ("descartado", "agendado"):
             continue
         roteiro_ok = any(e.get("tipo") == "ok" and e.get("codigo") == cod and e.get("etapa") == "roteiro" for e in eventos)
         if it["data"] < agora_.date().isoformat():
             _descarta(cod, "ficou para outro dia")
-        elif agora_ > _prazo(it, "prazo_video"):
+        elif agora_ > _prazo(it, "prazo_video") and not a_tempo(cod, _prazo(it, "prazo_video")):
             _descarta(cod, f"sem OK do vídeo até {config()['noticias']['prazo_video']}")
-        elif not roteiro_ok and agora_ > _prazo(it, "prazo_roteiro"):
+        elif not roteiro_ok and agora_ > _prazo(it, "prazo_roteiro") and not a_tempo(cod, _prazo(it, "prazo_roteiro")):
             _descarta(cod, f"sem OK do roteiro até {config()['noticias']['prazo_roteiro']}")
 
 
@@ -429,7 +434,7 @@ def _noticias_prontas() -> None:
             continue
         etapa, desde, prazo = (("roteiro", h_roteiro, "prazo_roteiro") if it["etapa"] == "aguarda_roteiro"
                                else ("video", h_video, "prazo_video") if it["etapa"] == "aguarda_video" else (None, None, None))
-        if etapa and etapa not in it["enviado"] and datetime.combine(agora_.date(), time.fromisoformat(desde), registro.FUSO) <= agora_ <= _prazo(it, prazo):
+        if etapa and etapa not in it["enviado"] and datetime.combine(agora_.date(), time.fromisoformat(desde), registro.FUSO) + timedelta(minutes=5) <= agora_ <= _prazo(it, prazo):
             _envia_item(cod, it, etapa, registro.le(ARQ))
 
 
@@ -489,7 +494,7 @@ def _enviado_antes(eventos: list[dict], it: dict, cod: str, etapa: str, ts: str)
 
 
 def cmd_ouvir() -> None:
-    _descarta_vencidas()
+    _descarta_vencidas(whats.respostas(registro.le(ARQ)))
     _retoma_esperas()
     _noticias_prontas()
     for r in whats.respostas(registro.le(ARQ)):

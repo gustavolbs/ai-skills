@@ -1145,3 +1145,43 @@ def test_enviar_nao_manda_noticia_vencida(nd):
     rotina.cmd_enviar("09:00")
     assert etapa(nd, "C1") == "descartado" and "enviado" not in tipos(nd)
     assert len(nd.enviados) == 1 and nd.enviados[0][0].startswith("[fila] C1 notícia descartada")
+
+
+def test_ok_em_tempo_nao_e_descartado_pelo_ouvir_atrasado(nd):
+    noticia(extra=[ROT_PRONTO, ENV_R])
+    nd.msgs.append({"msg": "9", "ts": "2026-12-21 11:58:00-03:00", "codigo": "C1", "texto": "ok"})
+    nd.quando(12, 0, d=21)
+    t = datetime(2026, 12, 21, 12, 0, 30, tzinfo=registro.FUSO)
+    rotina.agora = lambda: t
+    rotina.cmd_ouvir()
+    assert descartados(nd) == [] and [e for e in nd.eventos() if e["tipo"] == "ok"][0]["etapa"] == "roteiro"
+
+
+def test_ok_do_video_em_tempo_nao_e_descartado(nd):
+    noticia(extra=[ROT_PRONTO, ENV_R, OK_R, {"tipo": "video_pronto"}, ENV_V])
+    nd.pronto()
+    nd.msgs.append({"msg": "9", "ts": "2026-12-21 19:59:00-03:00", "codigo": "C1", "texto": "ok"})
+    t = datetime(2026, 12, 21, 20, 0, 30, tzinfo=registro.FUSO)
+    rotina.agora = lambda: t
+    rotina.cmd_ouvir()
+    assert descartados(nd) == [] and etapa(nd, "C1") == "agendado" or etapa(nd, "C1") != "descartado"
+
+
+def test_resposta_tardia_ainda_descarta(nd):
+    noticia(extra=[ROT_PRONTO, ENV_R])
+    nd.msgs.append({"msg": "9", "ts": "2026-12-21 12:00:05-03:00", "codigo": "C1", "texto": "ok"})
+    t = datetime(2026, 12, 21, 12, 1, tzinfo=registro.FUSO)
+    rotina.agora = lambda: t
+    rotina.cmd_ouvir()
+    assert len(descartados(nd)) == 1
+
+
+def test_ouvir_as_09_nao_duplica_o_envio_fixo(nd):
+    noticia(extra=[ROT_PRONTO])
+    nd.pronto()
+    nd.quando(9, 0)
+    rotina.cmd_ouvir()
+    assert nd.enviados == []
+    nd.quando(9, 5)
+    rotina.cmd_ouvir()
+    assert len(nd.enviados) == 1
