@@ -140,12 +140,12 @@ def test_perfil_com_banco_gera_so_o_que_falta(monkeypatch, api, banco_tmp, tmp_p
     assert (out / "voz.mp3").stat().st_size > 0 and (out / "palavras.json").exists()
 
 
-def test_reprovou_tenta_outra_semente_so_nas_geradas(monkeypatch, api, banco_tmp, tmp_path):
+def test_reprovou_versao_seguinte_gera_texto_inteiro(monkeypatch, api, banco_tmp, tmp_path):
     banco_com_frase(banco_tmp, tmp_path)
     chamadas = espia_gera(monkeypatch)
     portoes(monkeypatch, [False, True])
     assert roda(roteiro_de(tmp_path, "É só conferir e confirmar. Frase nova."), tmp_path / "o") == 0
-    assert chamadas == [("Frase nova.", 1), ("Frase nova.", 2)]
+    assert chamadas == [("Frase nova.", 1), ("É só conferir e confirmar. Frase nova.", 2)]  # ruling: montagem reprovada -> geracao completa
 
 
 def test_take_novo_entra_no_banco(monkeypatch, api, banco_tmp, roteiro, tmp_path):
@@ -180,3 +180,24 @@ def test_falha_na_montagem_cai_para_geracao_completa(monkeypatch, api, banco_tmp
     assert chamadas[-1] == (texto, 1)
     rel = json.loads((out / "relatorio.json").read_text())
     assert "RuntimeError" in rel["banco_erro"] and rel["trechos_do_banco"] == []
+
+
+def test_montagem_reprovada_cai_para_geracao_completa(monkeypatch, api, banco_tmp, tmp_path):
+    banco_com_frase(banco_tmp, tmp_path)
+    chamadas = espia_gera(monkeypatch)
+    portoes(monkeypatch, [False, True, True])
+    out = tmp_path / "o"
+    assert roda(roteiro_de(tmp_path, "É só conferir e confirmar."), out) == 0
+    assert chamadas == [("É só conferir e confirmar.", 2)]
+    rel = json.loads((out / "relatorio.json").read_text())
+    assert rel["escolhida"] == 2 and "reprovada" in rel["banco_erro"] and rel["trechos_do_banco"] == []
+    assert (out / "voz.mp3").stat().st_size > 0
+
+
+def test_sem_cobertura_usa_fluxo_normal_e_cache(monkeypatch, api, banco_tmp, roteiro, tmp_path):
+    portoes(monkeypatch, [True, True])
+    roda(roteiro, tmp_path / "o1")  # texto inteiro entra no cache
+    n = len(api)
+    chamadas = espia_gera(monkeypatch)
+    roda(roteiro, tmp_path / "o2")
+    assert len(api) == n and chamadas == [(TEXTO, 1)]

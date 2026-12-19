@@ -28,7 +28,8 @@ def main(argv=None):
         try:
             con = abre()
             plano = planeja(con, texto, perfil, a.perfil)
-            usa_banco = True
+            usa_banco = any(f["pedacos"][0]["tipo"] == "banco" for f in plano["frases"])
+            plano = plano if usa_banco else None  # sem cobertura: fluxo normal, sem emendas
         except Exception as e:  # banco nunca trava a narracao: gera tudo como antes
             banco_erro, plano = f"{type(e).__name__}: {e}", None
     alias = None
@@ -87,8 +88,9 @@ def main(argv=None):
                 except Exception as e:
                     banco_erro = banco_erro or f"{type(e).__name__}: {e}"
             break
-        if v_banco and not gerados:  # tudo veio do banco: outra semente nao muda nada
-            break
+        if v_banco:  # montagem reprovada nos portoes: proximas versoes geram o texto inteiro
+            banco_erro = banco_erro or f"versao {n}: montagem do banco reprovada nos portoes ({r.get('motivo')})"
+            usa_banco, emendas, takes = False, [], []
     if escolhida:
         if v_banco:  # junta ja aplicou loudnorm; segunda passada mudaria o volume
             shutil.copyfile(v["mp3"], saida / "voz.mp3")
