@@ -2,7 +2,7 @@
 """Cria um RASCUNHO no Postiz (Instagram + TikTok) a partir de um pacote da fabrica.
 
 Uso: python publicacao/rascunho.py <pasta-do-pacote> --marca civitasly|urbanify
-         [--peca reel|carrossel] [--teste] [--quando AAAA-MM-DDTHH:MM-03:00]
+         [--peca reel|carrossel] [--teste] [--de-novo] [--quando AAAA-MM-DDTHH:MM-03:00]
 So cria rascunho (type "draft"): nada e agendado nem publicado.
 """
 import argparse
@@ -87,13 +87,13 @@ def monta_post(pacote: dict, contas: dict, media: list[dict], teste: bool, quand
     return {"type": "draft", "date": quando, "shortLink": False, "tags": [], "posts": posts}
 
 
-def chama(caminho: str, chave: str, corpo=None, headers=None):
+def chama(caminho: str, chave: str, corpo=None, headers=None, timeout=30):
     req = urllib.request.Request(
         os.environ.get("POSTIZ_URL", BASE) + caminho, data=corpo,
         headers={"Authorization": chave, **(headers or {})}, method="POST" if corpo is not None else "GET",
     )
     try:
-        with urllib.request.urlopen(req) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
         # so status e corpo: a chave nunca entra na mensagem
@@ -107,7 +107,7 @@ def sobe(arquivo: Path, chave: str) -> dict:
     tipo = mimetypes.guess_type(arquivo.name)[0] or "application/octet-stream"
     corpo = (f'--{lim}\r\nContent-Disposition: form-data; name="file"; filename="{arquivo.name}"\r\n'
              f"Content-Type: {tipo}\r\n\r\n").encode() + arquivo.read_bytes() + f"\r\n--{lim}--\r\n".encode()
-    r = chama("/upload", chave, corpo, {"Content-Type": f"multipart/form-data; boundary={lim}"})
+    r = chama("/upload", chave, corpo, {"Content-Type": f"multipart/form-data; boundary={lim}"}, timeout=60)
     return {"id": r["id"], "path": r["path"]}
 
 
@@ -124,9 +124,13 @@ def main(argv=None):
     ap.add_argument("--peca", choices=["reel", "carrossel"])
     ap.add_argument("--teste", action="store_true", help="Reel de teste (is_trial_reel)")
     ap.add_argument("--sem-ia", action="store_true", help="desliga o rotulo de conteudo feito com IA")
+    ap.add_argument("--de-novo", action="store_true", help="roda de novo mesmo com postiz.json na pasta (cria outro rascunho)")
     ap.add_argument("--quando", help="data sugerida AAAA-MM-DDTHH:MM-03:00; padrao: amanha 18:00")
     a = ap.parse_args(argv)
 
+    registro = a.pasta / "postiz.json"
+    if registro.exists() and not a.de_novo:
+        raise SystemExit(f"{registro} ja existe: este pacote ja gerou rascunho. Use --de-novo para criar outro de proposito.")
     pacote = le_pacote(a.pasta, a.peca)  # valida tudo antes de qualquer chamada
     if a.teste and pacote["tipo"] != "reel":
         print("aviso: --teste so vale para Reel; ignorado no carrossel")
@@ -152,6 +156,11 @@ def main(argv=None):
             ids[i["id"] if isinstance(i, dict) else i] = p["postId"]
     if not any(ids.get(c) for c in contas.values() if c):
         raise SystemExit(f"Postiz /posts sem postId na resposta: {json.dumps(resp)[:500]}")
+    registro.write_text(json.dumps({
+        "data": datetime.now(timezone(timedelta(hours=-3))).isoformat(timespec="seconds"),
+        "marca": a.marca, "peca": pacote["tipo"], "quando": quando, "teste": a.teste, "sem_ia": a.sem_ia,
+        "rascunhos": {rede: ids[c] for rede, c in contas.items() if c and ids.get(c)},
+    }, indent=2, ensure_ascii=False) + "\n")
     for rede in ("instagram", "tiktok"):
         if not contas[rede]:
             print(f"{rede}: sem conta")

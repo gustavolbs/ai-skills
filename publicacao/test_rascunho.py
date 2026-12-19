@@ -203,3 +203,54 @@ def test_dois_mp4_param(tmp_path, http):
         rascunho.main([str(pasta), "--marca", "civitasly"])
     assert "x.mp4" in str(e.value) and "y.mp4" in str(e.value)
     assert http[0] == []
+
+
+def test_postiz_json_existe_recusa_sem_http(tmp_path, http):
+    pasta = pacote_reel(tmp_path)
+    (pasta / "postiz.json").write_text("{}")
+    with pytest.raises(SystemExit) as e:
+        rascunho.main([str(pasta), "--marca", "civitasly"])
+    assert "postiz.json" in str(e.value) and "--de-novo" in str(e.value)
+    assert http[0] == []
+
+
+def test_de_novo_roda_com_postiz_json(tmp_path, http):
+    pasta = pacote_reel(tmp_path)
+    (pasta / "postiz.json").write_text("{}")
+    rascunho.main([str(pasta), "--marca", "civitasly", "--de-novo"])
+    assert any(c[1] == "/posts" for c in http[0])
+    assert json.loads((pasta / "postiz.json").read_text())["rascunhos"]["instagram"] == "p1"
+
+
+def test_sucesso_grava_postiz_json_sem_chave(tmp_path, http):
+    pasta = pacote_reel(tmp_path)
+    rascunho.main([str(pasta), "--marca", "civitasly", "--teste", "--quando", "2026-12-20T18:00:00-03:00"])
+    texto = (pasta / "postiz.json").read_text()
+    dados = json.loads(texto)
+    assert dados["rascunhos"] == {"instagram": "p1", "tiktok": "p2"}
+    assert dados["data"] and dados["teste"] is True and dados["sem_ia"] is False
+    assert dados["quando"] == "2026-12-20T18:00:00-03:00"
+    assert CHAVE not in texto
+
+
+def test_falha_nao_grava_postiz_json(tmp_path, http):
+    http[1]["erro_upload"] = 401
+    pasta = pacote_reel(tmp_path)
+    with pytest.raises(SystemExit):
+        rascunho.main([str(pasta), "--marca", "civitasly"])
+    assert not (pasta / "postiz.json").exists()
+
+
+def test_urlopen_tem_timeout(tmp_path, monkeypatch):
+    vistos = []
+
+    def urlopen(req, timeout=None):
+        vistos.append((req.full_url.rsplit("/", 1)[-1], timeout))
+        return Resp({"id": "m", "path": "p"})
+
+    monkeypatch.setattr(rascunho.urllib.request, "urlopen", urlopen)
+    f = tmp_path / "a.mp4"
+    f.write_bytes(b"v")
+    rascunho.sobe(f, CHAVE)
+    rascunho.chama("/integrations", CHAVE)
+    assert vistos == [("upload", 60), ("integrations", 30)]
