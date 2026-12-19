@@ -47,7 +47,7 @@ def _elegiveis(con, marca):
     return por_norm
 
 
-def _caminho(toks, final, por_norm, ruins):
+def _caminho(toks, final, por_norm, ruins, prev=None):
     """Menor custo para cobrir toks inteira com unidades; None se não houver caminho."""
     n, melhor = len(toks), {}  # (fim, id da última unidade) -> (custo, n unidades, ids, última)
     for i in range(n):
@@ -62,7 +62,10 @@ def _caminho(toks, final, por_norm, ruins):
                 if i == 0 and not u["abre"]:
                     continue
                 for ant, (custo, k, ids) in estados:
-                    if ant is not None:
+                    if ant is None:
+                        if prev is not None and (prev, u["id"]) in ruins:  # emenda com a frase anterior
+                            continue
+                    else:
                         if (ant["id"], u["id"]) in ruins:
                             continue
                         custo += 0 if ant["take"] == u["take"] and ant["ordem"] + 1 == u["ordem"] else 1
@@ -79,12 +82,13 @@ def planeja(con, texto, perfil, marca, alias=None):
     taxa = CREDITO_POR_CHAR[perfil["modelo"]]
     por_norm = _elegiveis(con, marca)
     ruins = set(con.execute("select unidade_a, unidade_b from emenda where ruim=1").fetchall())
-    frases, total, gerar = [], 0, 0
+    frases, total, gerar, prev = [], 0, 0, None
     for f in _frases(texto):
         falado = regras.fala(f, perfil["pronuncia"])
         toks = normaliza(falado, alias)
-        ids = _caminho(toks, _final(f), por_norm, ruins) if toks else None
+        ids = _caminho(toks, _final(f), por_norm, ruins, prev) if toks else None
         total += len(falado)
+        prev = ids[-1] if ids else None  # frase gerada quebra a cadeia: emenda com lado nulo nunca casa
         if ids:
             pedacos = [{"tipo": "banco", "unidades": ids}]
         else:

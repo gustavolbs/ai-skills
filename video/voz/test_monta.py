@@ -180,3 +180,13 @@ def test_unidade_com_ponto_e_tom_subindo_nao_vai_no_meio(banco2):
     # rótulo suspensão (tom sobe), mas o texto fecha frase no take: não pode ir antes de vírgula
     banco2.execute("update unidade set rotulo='suspensão' where id=?", (unidade(banco2, "É só conferir e confirmar."),))
     assert tipo(planeja(banco2, "É só conferir e confirmar, baixe o Civitasly.", PERFIL, "civitasly")) == "gerar"
+
+
+def test_emenda_ruim_entre_frases_nao_e_replanejada(banco2):
+    texto = "Agora, no Civitasly, você manda um áudio. É só conferir e confirmar."
+    p = planeja(banco2, texto, PERFIL, "civitasly")
+    assert [f["pedacos"][0]["tipo"] for f in p["frases"]] == ["banco", "banco"]
+    a, b = p["frases"][0]["pedacos"][0]["unidades"][-1], p["frases"][1]["pedacos"][0]["unidades"][0]
+    banco2.execute("insert into emenda(narracao, unidade_a, unidade_b, ruim) values('n', ?, ?, 1)", (a, b))
+    q = planeja(banco2, texto, PERFIL, "civitasly")
+    assert [f["pedacos"][0]["tipo"] for f in q["frases"]].count("banco") < 2

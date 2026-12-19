@@ -190,3 +190,13 @@ def test_emenda_ruim_longe_de_tudo_erro(pasta_rel):
 def test_aprova_sem_relatorio_erro(tmp_path, monkeypatch):
     monkeypatch.setenv("VOZ_BANCO", str(tmp_path / "x.sqlite"))
     assert main(["aprova", str(tmp_path)]) == 2
+
+
+def test_emenda_ruim_lado_gerado_avisa_que_nao_bloqueia(pasta_rel, capsys):
+    pasta, con, _, ids = pasta_rel
+    con.execute("update emenda set unidade_b=NULL where id=?", (ids[0],))
+    con.commit()
+    assert main(["emenda-ruim", str(pasta), "2.9"]) == 0
+    out = capsys.readouterr().out
+    assert "não bloqueia reuso" in out and "marcada como ruim" not in out
+    assert con.execute("select ruim from emenda where id=?", (ids[0],)).fetchone()[0] == 1

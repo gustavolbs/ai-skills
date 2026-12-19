@@ -54,12 +54,12 @@ Recomende pelo objetivo do pedido (`objetivos.md`, coluna "Formatos que combinam
    - cada arquivo a baixar: fotos CC0 de recorte, fonte, modelo do `legenda.py` na primeira vez.
    Sem gasto nem download, escreva "nenhum". **Pare e espere o sim.** O sim cobre a lista. Se o Gustavo pedir ajuste, volte ao passo 4.
 6. **Produção,** só depois do sim. Siga as colunas Voz e Legenda do menu:
-   1. Voz `voz.py`: `python3 video/voz/voz.py <roteiro.md> <saida> --perfil <marca>`. Perfis em `video/voz/perfis/`. Veja `video/voz/README.md`. O modelo é sempre `eleven_flash_v2_5` (vem do perfil). Antes de gerar, procure a frase em `video/voz/BANCO.md`.
-      Com o vídeo aprovado, rode `voz-banco aprova <saida>`. Se o Gustavo apontar uma emenda ruim, rode `voz-banco emenda-ruim <saida> <segundo>`.
+   1. Voz `voz.py`: `python3 video/voz/voz.py <roteiro.md> <saida> --perfil <marca>`. Perfis em `video/voz/perfis/`. Veja `video/voz/README.md`. O modelo é sempre `eleven_flash_v2_5` (vem do perfil). Antes de gerar, rode `voz-banco busca "<frase>"` ou `voz-banco monta <roteiro.md> --perfil <marca>` (em `video/voz/BANCO.md`).
    2. Sem voz: não rode `voz.py`.
    3. Vídeo: siga a skill do modelo escolhido.
    4. Legenda por `legenda.py`: `video/legenda/SKILL.md`, com a fala em `--texto`. Legenda "na cena" já está no vídeo: não rode `legenda.py` (legenda dupla).
 7. **Aprovação 2.** Envie o vídeo ao Gustavo com SendUserFile. **Pare e espere o sim.** Se pedir ajuste, volte ao passo que o muda. Nunca diga que ficou bom antes do veredito.
+   Com o vídeo aprovado, rode `voz-banco aprova <saida>`. Se o Gustavo apontar uma emenda ruim, rode `voz-banco emenda-ruim <saida> <segundo>`.
 8. **Pacote e rascunho,** só com o vídeo aprovado:
    1. Siga `publicacao/PACOTE.md`, passos 1 a 6 (o passo 7 dele é o 8.2 abaixo). O texto alternativo (passo 4) só vale para carrossel. As legendas de Instagram e TikTok saem da skill `ig-caption`.
    2. Rode uma única vez: `python3 publicacao/rascunho.py <pasta> --marca <marca> --peca reel [--teste]`. Use `--quando` para não repetir o horário de outro rascunho.

@@ -201,3 +201,41 @@ def test_sem_cobertura_usa_fluxo_normal_e_cache(monkeypatch, api, banco_tmp, rot
     chamadas = espia_gera(monkeypatch)
     roda(roteiro, tmp_path / "o2")
     assert len(api) == n and chamadas == [(TEXTO, 1)]
+
+
+def test_voz_nunca_aprova_e_aprova_cli_aprova(monkeypatch, api, banco_tmp, tmp_path):
+    banco_com_frase(banco_tmp, tmp_path)
+    espia_gera(monkeypatch)
+    portoes(monkeypatch, [True])
+    out = tmp_path / "o"
+    assert roda(roteiro_de(tmp_path, "É só conferir e confirmar. Frase nova."), out) == 0
+    rel = json.loads((out / "relatorio.json").read_text())
+    con = banco.abre(banco_tmp)
+    assert con.execute("select count(*) from take where aprovado=1").fetchone()[0] == 0
+    assert len(rel["takes"]) == 2
+    assert banco.main(["aprova", str(out)]) == 0
+    aprovados = {h for h, in con.execute("select hash from take where aprovado=1")}
+    assert aprovados == set(rel["takes"])
+
+
+def test_geracao_completa_em_perfil_banco_lista_take_e_aprova(monkeypatch, api, banco_tmp, tmp_path):
+    espia_gera(monkeypatch)
+    portoes(monkeypatch, [True])
+    out = tmp_path / "o"
+    assert roda(roteiro_de(tmp_path, "Frase totalmente nova aqui."), out) == 0
+    rel = json.loads((out / "relatorio.json").read_text())
+    assert len(rel["takes"]) == 1
+    con = banco.abre(banco_tmp)
+    assert con.execute("select hash, aprovado from take").fetchall() == [(rel["takes"][0], 0)]
+    assert banco.main(["aprova", str(out)]) == 0
+    assert con.execute("select aprovado from take").fetchone()[0] == 1
+
+
+def test_fallback_lista_take_gerado(monkeypatch, api, banco_tmp, tmp_path):
+    banco_com_frase(banco_tmp, tmp_path)
+    espia_gera(monkeypatch)
+    portoes(monkeypatch, [False, True])
+    out = tmp_path / "o"
+    assert roda(roteiro_de(tmp_path, "É só conferir e confirmar. Frase nova."), out) == 0
+    rel = json.loads((out / "relatorio.json").read_text())
+    assert len(rel["takes"]) == 1 and rel["emendas"] == []

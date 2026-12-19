@@ -5,7 +5,7 @@ AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 from gera import le_fala, le_perfil, gera
 from portoes import avalia
-from banco import abre, indexa, aprova, CARGA
+from banco import abre, indexa, _hash, CARGA
 from monta import planeja, junta, relatorio_texto
 
 VERSOES = 3
@@ -80,17 +80,16 @@ def main(argv=None):
         versoes.append({"versao": n, "semente": v["semente"], "de_cache": v["de_cache"],
                         "caracteres": v["caracteres"], "mp3": str(take), **r})
         indexa_takes(list(gerados.values()) if v_banco else [v], r["passou"])
+        if perfil.get("banco") and not v_banco:  # geracao completa: o take gerado tambem entra em `takes`
+            takes = [_hash(v["mp3"])]
         if r["passou"]:
             escolhida = n
-            if v_banco:
-                try:
-                    aprova(con, takes)
-                except Exception as e:
-                    banco_erro = banco_erro or f"{type(e).__name__}: {e}"
             break
         if v_banco:  # montagem reprovada nos portoes: proximas versoes geram o texto inteiro
             banco_erro = banco_erro or f"versao {n}: montagem do banco reprovada nos portoes ({r.get('motivo')})"
             usa_banco, emendas, takes = False, [], []
+    if not escolhida:
+        takes, emendas = [], []
     if escolhida:
         if v_banco:  # junta ja aplicou loudnorm; segunda passada mudaria o volume
             shutil.copyfile(v["mp3"], saida / "voz.mp3")

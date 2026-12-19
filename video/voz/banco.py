@@ -238,7 +238,12 @@ def main(argv=None):
             print(f"voz-banco emenda-ruim: nenhuma emenda a menos de 1 s de {a.segundo:g} s", file=sys.stderr)
             return 2
         emenda_ruim(con, perto["id"])
-        print(f"emenda {perto['id']} ({perto['tempo_s']:.2f} s) marcada como ruim")
+        lados = con.execute("select unidade_a, unidade_b from emenda where id=?", (perto["id"],)).fetchone()
+        if lados is None or None in lados:
+            print(f"emenda {perto['id']} ({perto['tempo_s']:.2f} s) registrada, mas não bloqueia reuso: "
+                  "um dos lados foi gerado e não vem do banco")
+        else:
+            print(f"emenda {perto['id']} ({perto['tempo_s']:.2f} s) marcada como ruim")
     elif a.cmd == "vence":
         marca_vence(con, a.unidade)
     return 0
