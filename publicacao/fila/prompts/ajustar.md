@@ -12,6 +12,7 @@ Passos:
 Regras:
 - Não agende nem publique nada.
 - Não use `civitasly-reels`.
+- Item com `noticia: true` no evento `horario`: use o `link`, a `fonte` e o `titulo` dele e nunca o trate como solto.
 - Gaste crédito pago (ElevenLabs, HeyGen) só se a etapa exigir e respeite o teto de `publicacao/fila/config.json`.
 
 Contexto do item:

@@ -67,7 +67,8 @@ def novo_codigo(eventos: list[dict], marca: str) -> str:
 
 def par_solto(eventos: list[dict], modelo: str, objetivo: str, n: int = 5) -> bool:
     pares = {e["codigo"] for e in eventos
-             if e.get("tipo") == "horario" and e.get("modelo") == modelo and e.get("objetivo") == objetivo}
+             if e.get("tipo") == "horario" and e.get("modelo") == modelo and e.get("objetivo") == objetivo
+             and not e.get("noticia")}  # notícia fica fora da autonomia
     ajustes = [(k, e["codigo"]) for k, e in enumerate(eventos) if e.get("tipo") == "ajuste" and e.get("codigo") in pares]
     corte = ajustes[-1][0] if ajustes else -1  # qualquer ajuste do par zera o contador
     com_ajuste = {c for _, c in ajustes}

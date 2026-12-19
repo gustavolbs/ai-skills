@@ -20,4 +20,5 @@ Regras:
 - Não faça perguntas no chat. Ninguém responde. Decida pelo modelo e pelo tema.
 - Nunca chame `publicacao/rascunho.py`, o Postiz nem o WhatsApp. Agendar é trabalho da rotina.
 - Não use `civitasly-reels` nem skills antigas da Civitasly.
+- Item com `noticia: true` no evento `horario`: use o `link`, a `fonte` e o `titulo` dele, confira o texto da fonte e nunca o trate como solto.
 - Falha em qualquer passo: grave `fila.json` com `etapa` "falha" e o erro. Não tente de novo por conta própria.

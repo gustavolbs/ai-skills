@@ -111,3 +111,13 @@ def test_ajuste_em_voo_zera_o_contador():
 def test_cinco_depois_do_ajuste_soltam():
     ev = [horario("C1")] + ajuste("C1") + limpos(2, 6)
     assert r.par_solto(ev, "Viagem", "venda")
+
+
+def test_par_solto_ignora_noticia():
+    ev = []
+    for i in range(1, 6):
+        ev += [{**horario(f"C{i}"), "noticia": True}] + agendado(f"C{i}")
+    assert not r.par_solto(ev, "Viagem", "venda")
+    # ajuste em notícia não zera o contador de 5 planejados
+    ev = limpos(1, 5) + [{**horario("C9"), "noticia": True}] + ajuste("C9")
+    assert r.par_solto(ev, "Viagem", "venda")

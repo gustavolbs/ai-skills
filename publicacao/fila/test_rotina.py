@@ -803,3 +803,162 @@ def test_agenda_slot_proprio_ocupado_por_outro_move(fab):
     registro.anota({"tipo": "agendado", "codigo": "C1", "data": "2026-12-21", "hora": "12:00"}, rotina.ARQ)
     rotina.agenda("C2")  # C2 esta em 21/12 12:00, ocupado pelo agendado de C1
     assert fab.rascunhos[0][-1] != "2026-12-21T12:00:00-03:00"
+
+
+# ---- Task 2 (notícias): comando noticias ----
+
+import noticias  # noqa: E402
+
+CAND = [
+    {"titulo": "Selic sobe para 15% - G1", "fonte": "G1", "link": "https://n/1", "data": "2026-12-21T05:00:00-03:00"},
+    {"titulo": "Aluguel dispara - Folha", "fonte": "Folha", "link": "https://n/2", "data": "2026-12-21T04:00:00-03:00"},
+]
+HOJE_N = date(2026, 12, 21)
+AGORA_N = datetime(2026, 12, 21, 7, 0, tzinfo=registro.FUSO)
+
+
+@pytest.fixture
+def nt(fab, monkeypatch):
+    monkeypatch.setattr(rotina, "agora", lambda: AGORA_N)
+    monkeypatch.setattr(rotina, "hoje", lambda: AGORA_N.date())
+    fab.avisos = fab.enviados
+    fab.cand = list(CAND)
+    fab.buscas = []
+
+    def busca(termos, agora_):
+        fab.buscas.append(termos)
+        if fab.cand is None:
+            raise RuntimeError("busca de notícias falhou")
+        return fab.cand
+
+    monkeypatch.setattr(rotina.noticias, "busca", busca)
+    fab.resposta = lambda marca: {"etapa": "aguarda_roteiro", "modelo": "Colagem, narrada", "gasto": "~900 caracteres",
+                                  "resumo": "r", "noticia": {"link": "https://n/1", "titulo": "Selic sobe para 15% - G1", "fonte": "G1"}}
+    fab.escreve = None
+    fab.kw = []
+
+    def fake_claude(prompt, vars, timeout, ferramentas=rotina.FERRAMENTAS):
+        fab.claudes.append((prompt, vars))
+        fab.kw.append(ferramentas)
+        pac = Path(vars["pacote"])
+        r = fab.resposta(vars["marca"])
+        if r is not None:
+            (pac / "fila.json").write_text(json.dumps(r))
+            (pac / "roteiro.md").write_text("roteiro")
+
+    monkeypatch.setattr(rotina, "claude", fake_claude)
+    return fab
+
+
+def busca_ev(c, marca=None):
+    return [e for e in c.eventos() if e["tipo"] == "busca_noticias" and (marca is None or e["marca"] == marca)]
+
+
+def test_noticias_depois_do_corte_nao_roda(nt, monkeypatch):
+    monkeypatch.setattr(rotina, "agora", lambda: datetime(2026, 12, 21, 8, 31, tzinfo=registro.FUSO))
+    rotina.cmd_noticias(HOJE_N)
+    assert nt.eventos() == [] and nt.claudes == [] and nt.buscas == []
+
+
+def test_noticias_segunda_rodada_nao_chama_claude(nt):
+    rotina.cmd_noticias(HOJE_N)
+    n = len(nt.claudes)
+    assert n == 2
+    rotina.cmd_noticias(HOJE_N)
+    assert len(nt.claudes) == n and len(busca_ev(nt)) == 2
+
+
+def test_noticias_sem_candidatas_nao_chama_claude_nem_avisa(nt):
+    nt.cand = []
+    rotina.cmd_noticias(HOJE_N)
+    assert nt.claudes == [] and nt.enviados == []
+    assert [e["resultado"] for e in busca_ev(nt)] == ["nenhuma", "nenhuma"]
+
+
+def test_noticias_cria_item_extra(nt):
+    rotina.cmd_noticias(HOJE_N)
+    ev = nt.eventos()
+    h = [e for e in ev if e["tipo"] == "horario"]
+    assert [e["codigo"] for e in h] == ["C1", "U1"]
+    c1 = h[0]
+    assert c1["noticia"] is True and c1["hora"] == "21:00" and c1["data"] == "2026-12-21" and c1["publico"] is False
+    assert c1["peca"] == "reel" and c1["objetivo"] == "Notícia" and c1["link"] == "https://n/1" and c1["fonte"] == "G1"
+    assert c1["modelo"] == "Colagem, narrada" and c1["titulo"] == "Selic sobe para 15% - G1"
+    n = [e for e in ev if e["tipo"] == "noticia"][0]
+    assert n["link"] == "https://n/1" and n["chave"] == noticias.chave("Selic sobe para 15% - G1") and n["marca"] == "civitasly"
+    rp = [e for e in ev if e["tipo"] == "roteiro_pronto"][0]
+    assert rp["precisa_ok"] is True and rp["gasto"] == "~900 caracteres" and rp["codigo"] == "C1"
+    assert busca_ev(nt, "civitasly")[0]["resultado"] == "noticia"
+    assert etapa(nt, "C1") == "aguarda_roteiro" and nt.enviados == []
+    v = nt.claudes[0][1]
+    assert nt.claudes[0][0] == "noticias" and v["codigo"] == "C1" and v["teto_ok"] is True and v["marca"] == "civitasly"
+    assert json.loads((Path(v["pacote"]) / "candidatas.json").read_text()) == CAND
+    assert "Tela dividida" in v["modelos"]
+
+
+def test_noticias_sem_noticia_so_registra_busca(nt):
+    nt.resposta = lambda marca: {"etapa": "sem_noticia"}
+    rotina.cmd_noticias(HOJE_N)
+    assert tipos(nt) == ["busca_noticias", "busca_noticias"] and nt.enviados == []
+    assert {e["resultado"] for e in busca_ev(nt)} == {"nenhuma"}
+
+
+def test_noticias_link_fora_da_lista_falha(nt):
+    nt.resposta = lambda marca: {"etapa": "aguarda_roteiro", "modelo": "Colagem, narrada", "gasto": "g",
+                                 "noticia": {"link": "https://fora/da/lista", "titulo": "x", "fonte": "y"}}
+    rotina.cmd_noticias(HOJE_N)
+    assert [e["resultado"] for e in busca_ev(nt)] == ["falha", "falha"]
+    assert "horario" not in tipos(nt) and "noticia" not in tipos(nt) and len(nt.enviados) == 2
+
+
+def test_noticias_modelo_proibido_falha(nt):
+    nt.resposta = lambda marca: {"etapa": "aguarda_roteiro", "modelo": "Tela dividida", "gasto": "g",
+                                 "noticia": {"link": "https://n/1", "titulo": "x", "fonte": "y"}} if marca == "urbanify" else {"etapa": "sem_noticia"}
+    rotina.cmd_noticias(HOJE_N)
+    assert busca_ev(nt, "urbanify")[0]["resultado"] == "falha"
+    assert "horario" not in tipos(nt) and len(nt.enviados) == 1
+
+
+def test_noticias_busca_falhou_avisa(nt):
+    nt.cand = None
+    rotina.cmd_noticias(HOJE_N)
+    assert [e["resultado"] for e in busca_ev(nt)] == ["falha", "falha"]
+    assert nt.claudes == [] and len(nt.enviados) == 2
+
+
+def test_noticias_falha_de_uma_marca_nao_para_a_outra(nt):
+    def r(marca):
+        if marca == "civitasly":
+            raise RuntimeError("claude -p saiu com código 1")
+        return {"etapa": "aguarda_roteiro", "modelo": "Colagem, narrada", "gasto": "g",
+                "noticia": {"link": "https://n/2", "titulo": "Aluguel dispara - Folha", "fonte": "Folha"}}
+
+    nt.resposta = r
+    rotina.cmd_noticias(HOJE_N)
+    assert busca_ev(nt, "civitasly")[0]["resultado"] == "falha"
+    assert busca_ev(nt, "urbanify")[0]["resultado"] == "noticia"
+
+
+def test_noticias_passa_webfetch(nt):
+    rotina.cmd_noticias(HOJE_N)
+    assert nt.kw and all("WebFetch" in k and k.startswith(rotina.FERRAMENTAS) for k in nt.kw)
+
+
+def test_noticias_teto_estourado(nt, monkeypatch):
+    monkeypatch.setattr(rotina, "creditos_usados", lambda: 30000)
+    rotina.cmd_noticias(HOJE_N)
+    assert nt.claudes[0][1]["teto_ok"] is False
+
+
+def test_executa_noticia_nunca_solta(fab):
+    agendados_do_par(5)  # par Viagem/Engajamento liberado por 5 planejados limpos
+    item("C1", [])
+    registro.anota({"tipo": "horario", "codigo": "C2", "marca": "civitasly", "peca": "reel", "data": "2026-12-21", "hora": "21:00",
+                    "modelo": "Viagem", "objetivo": "Engajamento", "tema": "t", "noticia": True}, rotina.ARQ)
+    rotina.continuar("C1")
+    assert fab.claudes[-1][1]["solto"] is True  # controle: planejado limpo é solto
+    fab.claudes.clear()
+    fab.rascunhos.clear()
+    rotina.continuar("C2")
+    assert fab.claudes[0][1]["solto"] is False
+    assert fab.rascunhos == [] and etapa(fab, "C2") == "aguarda_video"

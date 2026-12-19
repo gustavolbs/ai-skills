@@ -8,5 +8,18 @@
   "autonomia": 5,
   "modelos": ["Tela dividida", "Viagem", "Chapado", "Colagem, motion de texto", "Colagem, narrada", "Colagem animada", "Tipográfico"],
   "modelos_heygen": ["Tela dividida"],
-  "objetivos": ["Engajamento", "Explicativo", "Informativo", "Notícia", "Divulgação do app", "Novidade do produto", "Tutorial", "Captação", "Anúncio", "Prova", "Posicionamento"]
+  "objetivos": ["Engajamento", "Explicativo", "Informativo", "Notícia", "Divulgação do app", "Novidade do produto", "Tutorial", "Captação", "Anúncio", "Prova", "Posicionamento"],
+  "noticias": {
+    "busca": "07:00", "corte": "08:30", "hora_post": "21:00", "prazo_roteiro": "12:00", "prazo_video": "20:00", "limite": 30,
+    "civitasly": {
+      "modelos": ["Tela dividida", "Colagem, narrada"],
+      "prioridade": [],
+      "termos": ["lei do inquilinato", "contrato de aluguel", "garantia locatícia", "despejo", "aluguel por temporada", "Airbnb regras", "financiamento imobiliário", "juros do financiamento", "Selic", "taxas dos bancos crédito imobiliário", "FGTS", "Minha Casa Minha Vida", "consórcio imobiliário", "preço do aluguel", "FipeZap", "IGP-M", "IPCA", "preço do metro quadrado", "lançamentos imobiliários", "vacância imóveis", "CRECI", "comissão corretor de imóveis", "imposto imobiliário", "nota fiscal corretor", "golpe com imóveis", "tecnologia para corretor de imóveis"]
+    },
+    "urbanify": {
+      "modelos": ["Colagem, narrada"],
+      "prioridade": ["Aracaju", "Sergipe"],
+      "termos": ["Aracaju", "Sergipe prefeitura", "buraco na rua", "iluminação pública", "coleta de lixo", "esgoto saneamento", "transporte público", "segurança pública cidade", "praça e calçada", "ouvidoria 156", "zeladoria urbana", "cidades inteligentes", "govtech", "compras públicas tecnologia", "Lei de Acesso à Informação", "LGPD setor público", "verbas federais para cidades", "programas federais municípios", "eleições municipais", "chuva alagamento", "desastres urbanos"]
+    }
+  }
 }

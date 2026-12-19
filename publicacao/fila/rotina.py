@@ -6,13 +6,14 @@ import re
 import subprocess
 import sys
 import urllib.request
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 REPO = AQUI.parents[1]
 sys.path.insert(0, str(REPO / "publicacao"))
 
+import noticias  # noqa: E402
 import pauta  # noqa: E402
 import rascunho  # noqa: E402
 import registro  # noqa: E402
@@ -50,14 +51,14 @@ def _env_arquivo() -> dict:
     return env
 
 
-def claude(prompt: str, vars: dict, timeout: int) -> None:
+def claude(prompt: str, vars: dict, timeout: int, ferramentas: str = FERRAMENTAS) -> None:
     texto = (PROMPTS / f"{prompt}.md").read_text(encoding="utf-8")
     for k, v in vars.items():
         texto = texto.replace("{" + k + "}", str(v))
     extra = _env_arquivo()
     env = {**os.environ, "CLAUDE_CONFIG_DIR": str(Path.home() / ".claude_personal_home"), **extra}
     try:
-        r = subprocess.run([str(CLAUDE_BIN), "-p", texto, "--allowedTools", FERRAMENTAS],
+        r = subprocess.run([str(CLAUDE_BIN), "-p", texto, "--allowedTools", ferramentas],
                            cwd=REPO, env=env, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         raise RuntimeError(f"claude -p passou de {timeout}s") from None
@@ -115,6 +116,70 @@ def cmd_pauta(segunda: date) -> None:
     whats.envia(_resumo(segunda, itens, codigos))
 
 
+def _falha_noticia(marca: str, dia: date, erro) -> None:
+    registro.anota({"tipo": "busca_noticias", "marca": marca, "data": dia.isoformat(), "resultado": "falha"}, ARQ)
+    try:
+        _aviso_geral(f"notícia do dia ({marca}) falhou: {(str(erro) or 'erro sem texto')[:300]}")
+    except Exception:
+        pass  # a falha já está no registro
+
+
+def _noticia_marca(marca: str, dia: date, n: dict) -> None:
+    eventos, m = registro.le(ARQ), n[marca]
+    if any(e.get("tipo") == "busca_noticias" and e.get("marca") == marca and e.get("data") == dia.isoformat() for e in eventos):
+        return
+    try:
+        itens = noticias.novas(noticias.busca(m["termos"], agora()), eventos, marca, m["prioridade"], n["limite"])
+        if not itens:
+            registro.anota({"tipo": "busca_noticias", "marca": marca, "data": dia.isoformat(), "resultado": "nenhuma"}, ARQ)
+            return
+        cod = registro.novo_codigo(eventos, marca)
+        try:
+            teto_ok = creditos_usados() < config()["teto_elevenlabs"]
+        except Exception:
+            teto_ok = False
+        pacote = _pacote(cod)
+        pacote.mkdir(parents=True, exist_ok=True)
+        (pacote / "fila.json").unlink(missing_ok=True)
+        (pacote / "candidatas.json").write_text(json.dumps(itens, ensure_ascii=False, indent=2), encoding="utf-8")
+        claude("noticias", {"codigo": cod, "pacote": pacote, "marca": marca, "data": dia.isoformat(),
+                            "candidatas": pacote / "candidatas.json",
+                            "usadas": json.dumps(noticias.usadas(eventos, marca), ensure_ascii=False),
+                            "modelos": ", ".join(m["modelos"]), "teto_ok": teto_ok},
+               1800, ferramentas=FERRAMENTAS + " WebFetch")
+        r = _le_fila(pacote / "fila.json", ("aguarda_roteiro", "sem_noticia", "falha"))
+        if r["etapa"] == "falha":
+            raise RuntimeError(r.get("erro") or "falha sem erro")
+        if r["etapa"] == "sem_noticia":
+            registro.anota({"tipo": "busca_noticias", "marca": marca, "data": dia.isoformat(), "resultado": "nenhuma"}, ARQ)
+            return
+        achada = next((i for i in itens if i["link"] == (r.get("noticia") or {}).get("link")), None)
+        if achada is None:
+            raise ValueError("notícia fora da lista de candidatas")
+        if r.get("modelo") not in m["modelos"]:
+            raise ValueError(f"modelo não permitido para {marca}: {r.get('modelo')}")
+        registro.anota({"tipo": "horario", "codigo": cod, "marca": marca, "peca": "reel", "data": dia.isoformat(),
+                        "hora": n["hora_post"], "modelo": r["modelo"], "objetivo": "Notícia", "tema": achada["titulo"],
+                        "publico": False, "noticia": True, "link": achada["link"], "fonte": achada["fonte"],
+                        "titulo": achada["titulo"]}, ARQ)
+        registro.anota({"tipo": "noticia", "marca": marca, "codigo": cod, "link": achada["link"],
+                        "chave": noticias.chave(achada["titulo"]), "titulo": achada["titulo"],
+                        "fonte": achada["fonte"], "data": achada["data"]}, ARQ)
+        registro.anota({"tipo": "roteiro_pronto", "precisa_ok": True, "codigo": cod, "pacote": str(pacote),
+                        "gasto": r.get("gasto"), "resumo": r.get("resumo")}, ARQ)
+        registro.anota({"tipo": "busca_noticias", "marca": marca, "data": dia.isoformat(), "resultado": "noticia"}, ARQ)
+    except (Exception, SystemExit) as e:
+        _falha_noticia(marca, dia, e)
+
+
+def cmd_noticias(dia: date) -> None:
+    n = config()["noticias"]
+    if agora() > datetime.combine(dia, time.fromisoformat(n["corte"]), registro.FUSO):
+        return
+    for marca in (k for k, v in n.items() if isinstance(v, dict)):
+        _noticia_marca(marca, dia, n)
+
+
 def creditos_usados() -> int:
     sys.path.insert(0, str(REPO / "video" / "som"))
     import voz_elevenlabs
@@ -150,14 +215,14 @@ def _falha(codigo: str, erro) -> None:
         pass  # a falha já está no registro; o aviso é só cortesia
 
 
-def _le_fila(arq: Path) -> dict:
+def _le_fila(arq: Path, etapas: tuple = ("aguarda_roteiro", "aguarda_video", "falha")) -> dict:
     if not arq.exists():
         raise ValueError("claude -p terminou sem gravar fila.json")
     try:
         r = json.loads(arq.read_text(encoding="utf-8"))
     except ValueError:
         raise ValueError("fila.json inválido") from None
-    if not isinstance(r, dict) or r.get("etapa") not in ("aguarda_roteiro", "aguarda_video", "falha"):
+    if not isinstance(r, dict) or r.get("etapa") not in etapas:
         raise ValueError("fila.json com etapa desconhecida")
     return r
 
@@ -168,8 +233,8 @@ def _executa(codigo: str, prompt: str, vars: dict) -> None:
         cfg, eventos = config(), registro.le(ARQ)
         it = registro.situacao(eventos)[codigo]
         # item ajustado nunca é solto: o vídeo dele precisa do próprio OK
-        # HeyGen sempre pede OK do roteiro, mesmo com o par liberado
-        solto = (it["ajustes"] == 0 and it["modelo"] not in cfg.get("modelos_heygen", [])
+        # HeyGen sempre pede OK do roteiro, mesmo com o par liberado; notícia sempre pede os dois OKs
+        solto = (not it.get("noticia") and it["ajustes"] == 0 and it["modelo"] not in cfg.get("modelos_heygen", [])
                  and registro.par_solto(eventos, it["modelo"], it["objetivo"], cfg["autonomia"]))
         try:
             teto_ok = creditos_usados() < cfg["teto_elevenlabs"]
@@ -404,6 +469,8 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("pauta")
     p.add_argument("--segunda", type=date.fromisoformat)
     sub.add_parser("ouvir")
+    p = sub.add_parser("noticias")
+    p.add_argument("--dia", type=date.fromisoformat)  # padrão: hoje
     p = sub.add_parser("produzir")
     p.add_argument("--dia", type=date.fromisoformat)  # padrão: amanhã
     p = sub.add_parser("enviar")
@@ -415,6 +482,8 @@ def main(argv: list[str] | None = None) -> None:
         cmd_pauta(a.segunda or (h - timedelta(days=h.weekday()) if h.weekday() < 5 else h + timedelta(days=7 - h.weekday())))
     elif a.cmd == "produzir":
         cmd_produzir(a.dia or hoje() + timedelta(days=1))
+    elif a.cmd == "noticias":
+        cmd_noticias(a.dia or hoje())
     elif a.cmd == "enviar":
         cmd_enviar(a.hora)
     else:
