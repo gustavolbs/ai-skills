@@ -1,0 +1,8 @@
+[Unit]
+Description=Fila diária: escuta a cada 5 min
+
+[Timer]
+OnCalendar=*:0/5
+
+[Install]
+WantedBy=timers.target

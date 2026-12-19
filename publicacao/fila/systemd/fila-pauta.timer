@@ -1,0 +1,9 @@
+[Unit]
+Description=Fila diária: pauta da semana, domingo 20:00
+
+[Timer]
+OnCalendar=Sun *-*-* 20:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

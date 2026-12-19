@@ -17,3 +17,30 @@ Claude sem tela:
 - Linha que funcionou:
   `systemd-run --user --wait -p WorkingDirectory=$HOME/WORK/ai-skills -p EnvironmentFile=$HOME/.config/fila/claude.env -E CLAUDE_CONFIG_DIR=$HOME/.claude_personal_home $HOME/.local/bin/claude -p "<prompt>" --allowedTools "Write"`
 - O token vence em 19/12/2027. Renovar com `claude setup-token`.
+
+## Timers (systemd do usuário)
+
+Units em `publicacao/fila/systemd/`: `fila-pauta` (domingo 20:00), `fila-produzir` (todo dia 05:00, produz o dia seguinte), `fila-enviar-0900` e `fila-enviar-1400` (um serviço por horário, porque `enviar` exige `--hora`) e `fila-ouvir` (a cada 5 min). Os serviços são `Type=oneshot`: uma rodada lenta nunca abre uma segunda instância. Pauta, produzir e enviar usam `Persistent=true`, então uma rodada perdida roda após o boot.
+
+Os serviços esperam `~/.config/fila/claude.env` (token do Claude, ver acima) e o repo em `~/WORK/ai-skills`. Instale só depois que o branch entrar na `main`.
+
+Instalar (precisa do OK do Gustavo, é configuração persistente):
+
+```
+mkdir -p ~/.config/systemd/user
+cp publicacao/fila/systemd/* ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now fila-pauta.timer fila-produzir.timer fila-enviar-0900.timer fila-enviar-1400.timer fila-ouvir.timer
+```
+
+Pausar tudo: `systemctl --user stop fila-*.timer`. Retomar: `systemctl --user start fila-*.timer`. Ver próximos disparos: `systemctl --user list-timers 'fila-*'`. Log de uma rodada: `journalctl --user -u fila-ouvir -n 50`.
+
+## Ler o registro
+
+O estado inteiro fica em `publicacao/fila/registro.jsonl` (um evento JSON por linha, só acrescenta). Exemplos:
+
+```
+tail -n 20 publicacao/fila/registro.jsonl
+grep '"codigo": "C3"' publicacao/fila/registro.jsonl
+grep '"tipo": "falha"' publicacao/fila/registro.jsonl
+```
