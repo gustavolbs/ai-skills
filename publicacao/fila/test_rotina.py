@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import types
@@ -1309,3 +1310,34 @@ def test_noticias_sem_chave_elevenlabs_segue_com_teto_falso(nt, monkeypatch):
     monkeypatch.setattr(rotina, "creditos_usados", _CREDITOS_REAL)
     rotina.cmd_noticias(HOJE_N)
     assert nt.claudes[0][1]["teto_ok"] is False and busca_ev(nt, "civitasly")[0]["resultado"] == "noticia"
+
+
+def test_env_arquivo_expande_home_e_creditos_le_a_chave(tmp_path, monkeypatch):
+    import voz_elevenlabs  # noqa: F401  (módulo real, para chave() ler o arquivo)
+    monkeypatch.setitem(sys.modules, "voz_elevenlabs", sys.modules.get("voz_elevenlabs") or __import__("voz_elevenlabs"))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    (tmp_path / "chaves.env").write_text("ELEVENLABS_API_KEY=chave-falsa\n")
+    env = tmp_path / "claude.env"
+    env.write_text("ELEVENLABS_ENV_FILE=$HOME/chaves.env\n")
+    monkeypatch.setattr(rotina, "CLAUDE_ENV", env)
+    assert rotina._env_arquivo() == {"ELEVENLABS_ENV_FILE": str(tmp_path / "chaves.env")}
+    monkeypatch.setattr(os, "environ", {**os.environ, **rotina._env_arquivo()})  # o que main() faz
+    visto = {}
+
+    class R:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+        def read(self):
+            return b'{"character_count": 7}'
+
+    def urlopen(req, timeout=0):
+        visto["chave"] = req.get_header("Xi-api-key")
+        return R()
+
+    monkeypatch.setattr(rotina.urllib.request, "urlopen", urlopen)
+    assert rotina.creditos_usados() == 7 and visto["chave"] == "chave-falsa"

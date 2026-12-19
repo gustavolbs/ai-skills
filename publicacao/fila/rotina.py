@@ -47,7 +47,7 @@ def _env_arquivo() -> dict:
         for linha in Path(CLAUDE_ENV).read_text().splitlines():
             if "=" in linha and not linha.lstrip().startswith("#"):
                 k, v = linha.split("=", 1)
-                env[k.strip()] = v.strip()
+                env[k.strip()] = os.path.expanduser(os.path.expandvars(v.strip()))  # systemd não expande $HOME
     return env
 
 
@@ -549,6 +549,7 @@ def cmd_ouvir() -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
+    os.environ.update(_env_arquivo())  # creditos_usados e o claude veem as chaves já expandidas
     ap = argparse.ArgumentParser(prog="rotina")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("pauta")
