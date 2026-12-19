@@ -12,7 +12,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from corte import entonacao, normaliza, pausas, rotulo, unidades, vence  # noqa: E402
 
 CARGA = Path(__file__).resolve().parent / "banco-carga.json"
-CACHE = Path.home() / "WORK" / "_ferramentas" / "voz-cache"
+
+
+def cache_padrao():
+    return Path(os.environ.get("VOZ_CACHE_DIR") or Path.home() / "WORK" / "_ferramentas" / "voz-cache")
 
 ESQUEMA = """
 create table if not exists take(id integer primary key, hash text unique, mp3 text, projeto text, marca text,
@@ -87,8 +90,9 @@ def indexa(con, mp3, palavras, *, projeto, marca, modelo, voz, passou, alias=Non
     return tid
 
 
-def carrega(con, cache_dir, mapa):
-    cache_dir = Path(cache_dir)
+def carrega(con, cache_dir=None, mapa=None):
+    cache_dir = Path(cache_dir) if cache_dir else cache_padrao()
+    mapa = mapa if mapa is not None else json.loads(CARGA.read_text())
     r = {"indexados": 0, "pulados": 0}
     for mp3 in sorted(cache_dir.glob("*.mp3")):
         meta = mapa["takes"].get(mp3.stem)
@@ -106,21 +110,29 @@ def busca(con, texto, marca=None, limite=10):
     if not toks:
         return []
     q = " ".join(f'"{t}"' for t in toks)
-    sql = ("select u.id, t.mp3, u.texto, u.ini, u.fim, u.posicao, u.rotulo, u.vence, u.contorno, t.marca, t.passou, t.aprovado "
-           "from unidade_fts f join unidade u on u.id=f.rowid join take t on t.id=u.take_id where unidade_fts match ?")
-    args = [q]
-    if marca:
-        sql += " and t.marca=?"
-        args.append(marca)
-    sql += " order by bm25(unidade_fts), u.id limit ?"
-    args.append(limite)
-    cols = ("id", "take", "texto", "ini", "fim", "posicao", "rotulo", "vence", "contorno", "marca", "passou", "aprovado")
+    filtro = " and t.marca=?" if marca else ""
+    extra = [marca] if marca else []
+    cols = ("id", "take", "texto", "ini", "fim", "posicao", "rotulo", "vence", "contorno", "marca", "passou", "aprovado", "score")
+    un = ("select u.id, t.mp3, u.texto, u.ini, u.fim, u.posicao, u.rotulo, u.vence, u.contorno, t.marca, t.passou, t.aprovado, "
+          "bm25(unidade_fts) from unidade_fts f join unidade u on u.id=f.rowid join take t on t.id=u.take_id "
+          "where unidade_fts match ?" + filtro + " order by 13, u.id limit ?")
+    fr = ("select f.id, t.mp3, f.texto, a.ini, b.fim, null, b.rotulo, "
+          "(select max(vence) from unidade where id between f.unidade_ini and f.unidade_fim and take_id=f.take_id), "
+          "b.contorno, t.marca, t.passou, t.aprovado, bm25(frase_fts) "
+          "from frase_fts x join frase f on f.id=x.rowid join take t on t.id=f.take_id "
+          "join unidade a on a.id=f.unidade_ini join unidade b on b.id=f.unidade_fim "
+          "where frase_fts match ?" + filtro + " order by 13, f.id limit ?")
     out = []
-    for row in con.execute(sql, args):
-        d = dict(zip(cols, row))
-        d["take"] = Path(d["take"]).stem
-        out.append(d)
-    return out
+    for tipo, sql in (("unidade", un), ("frase", fr)):
+        for row in con.execute(sql, [q, *extra, limite]):
+            d = dict(zip(cols, row))
+            d["tipo"] = tipo
+            d["take"] = Path(d["take"]).stem
+            d["vence"] = int(d["vence"] or 0)
+            out.append(d)
+    for d in out:
+        d.pop("score")
+    return out[:limite]
 
 
 def aprova(con, hashes):
@@ -160,12 +172,12 @@ def main(argv=None):
         return 2
     con = abre()
     if a.cmd == "carrega":
-        r = carrega(con, CACHE, json.loads(CARGA.read_text()))
+        r = carrega(con)
         print(f"indexados {r['indexados']}, pulados {r['pulados']}")
     elif a.cmd == "busca":
         for r in busca(con, a.texto, a.marca, a.limite):
-            print(f"{r['take']}  {r['ini']:.2f}-{r['fim']:.2f}  {r['posicao']}/{r['rotulo']}"
-                  f"{'  VENCE' if r['vence'] else ''}  {r['texto']}")
+            print(f"{r['tipo']} {r['id']} [{r['rotulo']}] {r['texto']} ({r['take']} {r['ini']:.2f}-{r['fim']:.2f})"
+                  f"{' VENCE' if r['vence'] else ''}")
     elif a.cmd == "aprova":
         aprova(con, a.hashes)
     elif a.cmd == "vence":

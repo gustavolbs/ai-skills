@@ -75,6 +75,24 @@ def test_busca_por_texto_ignora_acento(banco, take_sintetico):
     assert r["take"] == "a"
 
 
+def test_busca_acha_frase_com_varias_unidades(banco, take_sintetico):
+    indexa(banco, *take_sintetico, **KW)
+    r = busca(banco, "agora e so conferir")
+    assert r[0]["tipo"] == "frase" and r[0]["texto"] == "Agora, é só conferir."
+    assert abs(r[0]["ini"] - 0.0) < 0.05 and r[0]["fim"] > 1.2
+    assert {x["tipo"] for x in busca(banco, "e so conferir")} == {"unidade", "frase"}
+
+
+def test_carrega_usa_voz_cache_dir(banco, tmp_path, monkeypatch, take_sintetico):
+    cache = tmp_path / "c2"
+    cache.mkdir()
+    (cache / "aaaa.mp3").write_bytes(take_sintetico[0].read_bytes())
+    (cache / "aaaa.palavras.json").write_text(json.dumps(take_sintetico[1]))
+    monkeypatch.setenv("VOZ_CACHE_DIR", str(cache))
+    mapa = {"alias": {}, "takes": {"aaaa": {"projeto": "t", "marca": "civitasly", "modelo": "m", "voz": "v", "passou": True}}}
+    assert carrega(banco, mapa=mapa) == {"indexados": 1, "pulados": 0}
+
+
 def test_busca_filtra_marca(banco, take_sintetico):
     indexa(banco, *take_sintetico, **KW)
     assert busca(banco, "e so conferir", marca="urbanify") == []
@@ -119,7 +137,9 @@ def test_cli_busca(tmp_path, monkeypatch, capsys, take_sintetico):
     monkeypatch.setenv("VOZ_BANCO", str(tmp_path / "cli.sqlite"))
     indexa(abre(), *take_sintetico, **KW)
     assert main(["busca", "e so conferir"]) == 0
-    assert "é só conferir." in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "unidade 2 [chamada] é só conferir. (a " in out
+    assert "frase 1 [" in out
 
 
 @pytest.mark.xfail(strict=True, reason="Task 4")
