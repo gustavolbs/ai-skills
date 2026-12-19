@@ -5,6 +5,8 @@ description: Cria vídeos verticais 9:16 com uma pessoa falando para a câmera. 
 
 # Vídeo com rosto
 
+Regras comuns (roteiro, aprovação, uptime, som, voz): `video/COMUM.md`.
+
 Esta skill guarda a **lógica** da família. O roteiro vem sempre da skill `gestao-de-conteudo`. Pessoa, provas, cores, fontes e ritmo mudam a cada vídeo. Nunca entregue uma amostra com outro texto.
 
 ## 1. Escolha o modelo
@@ -29,7 +31,7 @@ Leia antes de montar, na pasta do modelo:
 ## 2. Passo a passo
 
 1. **Roteiro:** receba-o pronto. Marque, frase por frase, a coisa que cada frase nomeia. É ela que vai para a tela.
-2. **Variáveis:** escolha cada variável da tabela do `TEMPLATE.md` e escreva a escolha e o motivo num `ESCOLHAS.md` na pasta do vídeo. Mude pelo menos 4 variáveis em relação à amostra.
+2. **Variáveis:** escolha cada variável da tabela do `TEMPLATE.md` e escreva a escolha e o motivo num `ESCOLHAS.md` na pasta do vídeo. Mude pelo menos 4 variáveis em relação à amostra. As 4 mudanças vêm do roteiro e da marca (cor, fonte, provas, assunto); a estrutura e o ritmo seguem o TEMPLATE.
    - Cores e fonte: só da marca do projeto. Civitasly: tokens do app em `~/WORK/deedscope/apps/mobile/lib/theme.ts` (leia, não edite) e DM Sans (`loadFont("DM Sans")` no Raea).
 3. **Rosto:** Civitasly usa a Marina (HeyGen) com a voz Roberta. Sem take novo, a cena bruta `marina-cliente-parado/marina-raw-leve.mp4` (bucket `civitasly-media`) serve só de ilustração: ela fala outro texto. Recorte com ffmpeg, sem som.
 4. **Provas (fotos):** só CC0 ou domínio público.
@@ -40,7 +42,7 @@ Leia antes de montar, na pasta do modelo:
    - Dado (dia, número, nome) vira painel na cor da marca, não foto.
 5. **Voz:**
    - Fala gravada (HeyGen ou gravação do Gustavo): tire o tempo de cada palavra com `video/transcricao` (Whisper; os inícios saem 0,1 a 0,4 s adiantados).
-   - Sem fala gravada: gere uma voz de teste com a Kokoro (`tela-dividida/trecho-civitasly/voz.py`, voz `pf_dora`). Ela grava `voz.wav` e `tempos.json`. Para instalar: venv com `uv pip install kokoro-onnx soundfile`, mais `kokoro-v1.0.int8.onnx` (88 MB) e `voices-v1.0.bin` (27 MB) da release `model-files-v1.0` de `github.com/thewh1teagle/kokoro-onnx`. A Kokoro serve para conferir o ritmo, não para publicar sem OK.
+   - Sem fala gravada: gere uma voz de teste com a Kokoro (`tela-dividida/trecho-civitasly/voz.py`, voz `pf_dora`). Ela grava `voz.wav` e `tempos.json`. Instalação (só com OK): `tela-dividida/trecho-civitasly/README.md`. A Kokoro serve para conferir o ritmo, não para publicar sem OK.
    - Nunca gere voz paga nem gaste crédito sem OK do Gustavo.
 6. **Cena:** um `.tsx` do Raea, 1080 × 1920, 30 qps. Cada prova entra até 4 quadros antes da palavra que a nomeia, pelo `tempos.json`. A legenda fica na cena, presa aos mesmos tempos.
 7. **Render:** veja `/proc/loadavg` antes (acima de 12, espere). Um render por vez:
@@ -56,7 +58,7 @@ Leia antes de montar, na pasta do modelo:
    ```bash
    ffmpeg -v error -y -i <saida>.mp4 -vf "select='not(mod(n\,30))',scale=216:-1,tile=5x2" -frames:v 1 folha.png
    ```
-10. **Mostre ao Gustavo** e espere o veredito. Nunca diga que ficou bom antes disso. Arquivo acima de 30 MB não chega ao celular: mande uma cópia com `crf 22`. A cada versão: nova tag, commit, `pm.sh log change` e nota no `HANDOFF.md`.
+10. **Mostre ao Gustavo** (veredito: `video/COMUM.md`). Arquivo acima de 30 MB não chega ao celular: mande uma cópia com `crf 22`. A cada versão: nova tag, commit, `pm.sh log change` e nota no `HANDOFF.md`.
 
 ## 3. Regras aprendidas
 

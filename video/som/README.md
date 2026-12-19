@@ -13,7 +13,8 @@ Não acrescente música nem efeito por conta própria. Só volte ao assunto se o
 ## Voz (narração)
 A voz sai de `video/voz/` (veja `video/voz/README.md`). Não gere voz à mão nem pelo site.
 - Comando: `video/voz/voz.py <roteiro.md> <saida> --perfil <projeto>`. Devolve `voz.mp3` (-16 LUFS), `palavras.json` e `relatorio.json`.
-- Voz Will (`CstacWqMhJQlnfLPxRG4`), Eleven v4, estabilidade 0.5, similaridade 0.75, estilo 0, sem velocidade, texto puro. A API soou igual ao site no teste cego de 18/12/2026.
+- Modelo: sempre o do perfil (`eleven_flash_v2_5`). Antes de gerar, procure a frase pronta em `video/voz/BANCO.md`.
+- Voz Will (`CstacWqMhJQlnfLPxRG4`), estabilidade 0.5, similaridade 0.75, estilo 0, sem velocidade, texto puro. A API soou igual ao site no teste cego de 18/12/2026.
 - A animação se adapta à fala. A fala nunca muda para caber na animação.
 - Teste gasta pouco: use trecho curto (até ~200 caracteres). Volume grande só em produção.
 

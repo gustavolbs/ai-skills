@@ -5,6 +5,8 @@ description: Cria vídeos verticais 9:16 em que a ideia vira um mundo em miniatu
 
 # Vídeo Maquete
 
+Regras comuns (roteiro, aprovação, uptime, som, voz): `video/COMUM.md`.
+
 Esta skill guarda a **lógica visual**. O roteiro vem sempre da skill de conteúdo (`conteudo/gestao-de-conteudo`).
 Lugar, hora, entorno, peça-herói, protagonista e paleta mudam a cada vídeo.
 
@@ -19,7 +21,7 @@ Depende de `video/low-poly` (o motor `motor/mundo.js` e as peças). Instale as d
 
 1. **Roteiro:** receba-o pronto. Marque as falas, a ação de cada fala e as 2 ou 3 palavras-chave.
 2. **Variáveis:** escolha lugar, hora, entorno, peça-herói e protagonista. Escreva-as no topo do `filme.js`.
-3. **Tempos da fala:** com voz pronta, os tempos de cada palavra vêm do alinhamento do ElevenLabs ou de `video/transcricao` (`alinha`). Sem voz, estime os tempos (cerca de 2,5 palavras por segundo) e avise. Gerar voz gasta crédito: só com OK do Gustavo. A voz preferida é Will.
+3. **Tempos da fala:** com voz pronta, os tempos de cada palavra vêm de `palavras.json`. Sem voz, estime os tempos (cerca de 2,5 palavras por segundo) e avise. Voz: `python3 video/voz/voz.py <roteiro.md> <saida> --perfil <marca>` (modelo `eleven_flash_v2_5`; frases prontas em `video/voz/BANCO.md`); os tempos saem em `<saida>/palavras.json`. Gerar voz gasta crédito: só com OK do Gustavo.
 4. **Escreva `<pasta>/filme.js`** com `function filme(MQ)`, que devolve `t => S`:
    - `S.cena`: a cena Three.js, montada uma vez fora do `t => ...`;
    - `S.cam`: `{p, a, f}`, com as chaves da câmera em Catmull-Rom, para ela nunca parar;
@@ -48,5 +50,5 @@ Um render por vez. Não renderize com o load acima de 12.
 
 ## Limites
 
-- Falta som: não ponha efeito qualquer. O som segue a skill `video/som` quando ela estiver pronta para este layout.
+- Som: só a narração, sem música nem efeito sonoro (`video/som/README.md`).
 - O desfoque de profundidade da referência ainda não existe no motor.

@@ -4,4 +4,4 @@ Fatos conferidos em 17/12/2026: SPI, Conta PI e DICT são do Banco Central; liqu
 
 Simplificação assumida: as pilhas de dinheiro são a Conta PI, que na verdade é um saldo eletrônico.
 
-Para remontar: `narra.py`, `som.py` (rodar dentro da pasta) e `render.py ... video`.
+Para remontar: `narra.py` e `render.py ... video`. Sem `som.py`: só a narração.

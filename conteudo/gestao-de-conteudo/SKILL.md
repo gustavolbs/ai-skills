@@ -1,6 +1,6 @@
 ---
 name: gestao-de-conteudo
-description: Escolhe o tema sozinha e escreve roteiro de vídeo curto para qualquer projeto. Use quando pedirem ideia, pauta, posts da semana ou roteiro de Reel, com ou sem tema, ou disserem que um roteiro ficou com cara de IA. Só escreve; quem produz o vídeo é a skill do formato.
+description: Escolhe o tema sozinha e escreve roteiro de vídeo curto para qualquer projeto. Use quando pedirem ideia, pauta, posts da semana ou roteiro de Reel, com ou sem tema, ou disserem que um roteiro ficou com cara de IA. Só escreve o texto; quem produz o vídeo é a skill do formato, e o pedido "do vídeo ao rascunho" é da `fabrica`. Auditar ou reeditar Reel já postado da @civitasly é da `civitasly-reels`.
 ---
 
 # Gestão de conteúdo

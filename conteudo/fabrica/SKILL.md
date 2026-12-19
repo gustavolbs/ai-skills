@@ -1,6 +1,6 @@
 ---
 name: fabrica
-description: Faz um vídeo curto do pedido ao rascunho no Postiz, para Civitasly ou Urbanify. Use quando o Gustavo disser "faz um vídeo pra <marca>", "cria um reel pra <marca>" ou "vídeo para o Civitasly/Urbanify", com ou sem tema. Escolhe o modelo, escreve o roteiro, espera o OK, gera voz e vídeo, espera o segundo OK e cria só o rascunho.
+description: Faz um vídeo curto do pedido ao rascunho no Postiz, para Civitasly ou Urbanify. Para só o texto do roteiro, use `gestao-de-conteudo`; para auditar Reel já postado, `civitasly-reels`. Use quando o Gustavo disser "faz um vídeo pra <marca>", "cria um reel pra <marca>" ou "vídeo para o Civitasly/Urbanify", com ou sem tema. Escolhe o modelo, escreve o roteiro, espera o OK, gera voz e vídeo, espera o segundo OK e cria só o rascunho.
 ---
 
 # Fábrica: um pedido, um rascunho
@@ -21,12 +21,12 @@ Só entram modelos cuja skill cita um exemplo aprovado pelo Gustavo. A marca do 
 | Modelo | Skill | Formato do roteiro | Voz | Legenda | Exemplo aprovado |
 |---|---|---|---|---|---|
 | Tela dividida | `video/rosto` | tela dividida, 40 a 60 s | HeyGen (Marina) com tempos de `video/transcricao`. Gasta crédito HeyGen | na cena | Civitasly |
-| Viagem | `video/ilustracao` | demonstração do app | `voz.py`. Gasta crédito ElevenLabs | `legenda.py --estilo pilula --y 0.47` | Civitasly |
-| Chapado | `video/ilustracao` | demonstração do app | `voz.py`. Gasta crédito ElevenLabs | `legenda.py --estilo pilula --y 0.76` | Civitasly |
+| Viagem | `video/ilustracao` | demonstração do app | `voz.py`. Gasta crédito ElevenLabs | `legenda.py` pilula (tabela em `video/legenda/SKILL.md`) | Civitasly |
+| Chapado | `video/ilustracao` | demonstração do app | `voz.py`. Gasta crédito ElevenLabs | `legenda.py` pilula (tabela em `video/legenda/SKILL.md`) | Civitasly |
 | Colagem, motion de texto | `video/colagem` | motion de texto, 15 a 20 s | sem voz | na cena | Urbanify |
 | Colagem, narrada | `video/colagem` | animação narrada, 60 a 90 s | `voz.py`. Gasta crédito ElevenLabs | na cena | Urbanify |
-| Colagem animada | `video/tipografico` | motion de texto, 5 a 12 s | sem voz | na cena | Civitasly |
-| Tipográfico puro | `video/tipografico` | segue o roteiro | `voz.py` (Will PT). Gasta crédito ElevenLabs | na cena | Reel `buraco-na-frase`, v6, aprovado em 18/12/2026 |
+| Colagem animada | `video/tipografico` | motion de texto, 5 a 12 s (roteiro mais curto que o formato) | sem voz | na cena | Civitasly |
+| Tipográfico | `video/tipografico` (seção "Tipográfico, passo a passo") | segue o roteiro | `voz.py` (Will PT). Gasta crédito ElevenLabs | na cena | Urbanify "Buraco": `video/tipografico/buraco-na-frase/`, v6, aprovado em 18/12/2026 |
 
 Recomende pelo objetivo do pedido (`objetivos.md`, coluna "Formatos que combinam"), ligando o formato ao modelo. Sem objetivo, recomende Tela dividida (Civitasly) ou Colagem (Urbanify).
 
@@ -42,6 +42,7 @@ Recomende pelo objetivo do pedido (`objetivos.md`, coluna "Formatos que combinam
    - Com dados no pedido, eles são a fonte. Busque só para checar fato.
    - Sem dados, siga `conteudo/gestao-de-conteudo/pauta.md`, seções 1 e 2 (procurar e reprovar). Escolha **um** tema. Ignore a seção 3, mas registre o tema escolhido em `conteudo/gestao-de-conteudo/pautas/AAAA-MM-DD.md`, como a seção 3 faz. Assim "varie o assunto" vale com 2 Reels por dia.
 4. **Escreva o roteiro** com `conteudo/gestao-de-conteudo/SKILL.md` e passe por `revisor.md`. Depois faça a **checagem de claims**:
+   - rode o verificador da ficha (quando existir; veja `fichas/<marca>.md`) e só depois a lista "Não dizer";
    - compare cada frase com a seção "Não dizer" de `fichas/<marca>.md`;
    - ache promessa de renda ou ganho ("renda extra", "ganhe R$"). Nunca afirme valor de ganho (ficha e regra 6 de `gestao-de-conteudo`);
    - liste cada dúvida;
@@ -52,7 +53,7 @@ Recomende pelo objetivo do pedido (`objetivos.md`, coluna "Formatos que combinam
    - cada arquivo a baixar: fotos CC0 de recorte, fonte, modelo do `legenda.py` na primeira vez.
    Sem gasto nem download, escreva "nenhum". **Pare e espere o sim.** O sim cobre a lista. Se o Gustavo pedir ajuste, volte ao passo 4.
 6. **Produção,** só depois do sim. Siga as colunas Voz e Legenda do menu:
-   1. Voz `voz.py`: `python3 video/voz/voz.py <roteiro.md> <saida> --perfil <marca>`. Perfis em `video/voz/perfis/`. Veja `video/voz/README.md`.
+   1. Voz `voz.py`: `python3 video/voz/voz.py <roteiro.md> <saida> --perfil <marca>`. Perfis em `video/voz/perfis/`. Veja `video/voz/README.md`. O modelo é sempre `eleven_flash_v2_5` (vem do perfil). Antes de gerar, procure a frase em `video/voz/BANCO.md`.
    2. Sem voz: não rode `voz.py`.
    3. Vídeo: siga a skill do modelo escolhido.
    4. Legenda por `legenda.py`: `video/legenda/SKILL.md`, com a fala em `--texto`. Legenda "na cena" já está no vídeo: não rode `legenda.py` (legenda dupla).
@@ -65,6 +66,8 @@ Recomende pelo objetivo do pedido (`objetivos.md`, coluna "Formatos que combinam
 9. **Entrega.** Escreva uma linha por rede: id do rascunho e horário sugerido. Liste as dúvidas de claims achadas nas legendas (ou "nenhuma"), não só as do LEIAME. Diga que nada foi agendado nem publicado.
 
 ## Frequência
+
+Referência de pauta para amostras; nunca agende, dispare nem publique peças sozinho; lançar é decisão separada do Gustavo.
 
 - Urbanify: 3 peças por semana.
 - Civitasly: 2 Reels de teste por dia, mais um conteúdo de cada tipo.

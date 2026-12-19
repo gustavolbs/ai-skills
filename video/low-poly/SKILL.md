@@ -5,6 +5,8 @@ description: Cria vídeos verticais 9:16 em 3D low-poly, narrados e com legenda,
 
 # Vídeo low-poly
 
+Regras comuns (roteiro, aprovação, uptime, som, voz): `video/COMUM.md`.
+
 Esta skill guarda a **base visual**: personagem com esqueleto, movimento, luz, textura facetada, legenda e render. Ambiente, cenário, ações, roteiro e personagens mudam a cada vídeo. **Nunca entregue o exemplo com outro texto.**
 
 O roteiro não é assunto desta skill. Receba-o pronto ou escreva-o com a skill de gestão de conteúdo.
@@ -18,7 +20,7 @@ O roteiro não é assunto desta skill. Receba-o pronto ou escreva-o com a skill 
 
 ## Passo a passo
 
-1. **Prepare o ambiente** (uma vez): `pip install sherpa-onnx soundfile scipy pillow playwright` (a transcrição vem de `video/transcricao/`, faster-whisper large-v3-turbo; a voz gratuita `fala` precisa de `sherpa_onnx`, que não está instalado no WSL, então lá só o `--audio` roda), o Chromium do Playwright, ffmpeg e `python3 scripts/voz.py instalar`.
+1. **Prepare o ambiente** (uma vez, instalação só com OK do Gustavo: diga o que, fonte e tamanho; lista em `scripts/README.md`). No WSL: sempre `voz.py` (Flash) + `narra.py --audio`.
 2. **Crie a pasta do vídeo** com `roteiro.json` (formato no topo de `scripts/narra.py`).
 3. **Grave a voz antes de animar:** `python3 scripts/narra.py <pasta>`. Ela transcreve a própria fala e marca `CONFERIR` onde a palavra não saiu. Número por extenso marcado costuma ser alarme falso.
 4. **Escreva `<pasta>/filme.js`** com `function monta(M)`, que devolve a lista de tomadas. API em `referencias/api-do-motor.md`.
@@ -29,8 +31,8 @@ O roteiro não é assunto desta skill. Receba-o pronto ou escreva-o com a skill 
 
 ## Voz
 
-- **Voz preferida do Gustavo: Will, no ElevenLabs.** Com o áudio pronto: `narra.py <pasta> --audio will.wav`. O script acha o tempo de cada palavra, e cenas e legenda se ajustam sozinhas.
-- Sem ela, use a voz gratuita (`voz: 6`) e avise que é uma voz-guia.
+- **Voz: Will, sempre por `python3 video/voz/voz.py <roteiro.md> <saida> --perfil <marca>`** (modelo `eleven_flash_v2_5`; frases prontas em `video/voz/BANCO.md`). Com o áudio pronto: `narra.py <pasta> --audio <saida>/voz.mp3`. O script acha o tempo de cada palavra, e cenas e legenda se ajustam sozinhas.
+- Voz gratuita (`voz: 6`, voz-guia): só onde `sherpa_onnx` já existe. No WSL ela não roda.
 - Gere cada bloco inteiro, nunca frase colada com frase: cortar no meio estraga a entonação.
 - Palavra dita errada: teste grafias com `voz.py teste "frase"` e guarde a certa em `pronuncia`. Exemplo: `"Pix": "Pícs"`. Confirme nome de marca com o dono, porque a transcrição não prova a sílaba forte.
 

@@ -1,9 +1,11 @@
 ---
 name: colagem
-description: Cria vídeos verticais 9:16 em que cada ideia do roteiro vira uma folha montada à mão, com texto em duas vozes, recorte de gravura ou foto e uma ênfase por folha, trocada por um movimento físico. Use quando pedirem layout Colagem, colagem ilustrada, recorte e papel, ou um Motion de texto ou Animação narrada com cara de feito à mão.
+description: Cria vídeos verticais 9:16 em que cada ideia do roteiro vira uma folha montada à mão, com texto em duas vozes, recorte de gravura ou foto e uma ênfase por folha, trocada por um movimento físico. Use quando pedirem layout Colagem, colagem ilustrada, recorte e papel, ou um Motion de texto com folhas de papel ou Animação narrada com cara de feito à mão.
 ---
 
 # Vídeo Colagem
+
+Regras comuns (roteiro, aprovação, uptime, som, voz): `video/COMUM.md`.
 
 Esta skill guarda a **lógica visual**. O roteiro vem sempre da skill de conteúdo (`conteudo/gestao-de-conteudo`).
 Paleta, superfície, sinal de montagem, fontes, recortes, composição e ritmo mudam a cada vídeo.
@@ -31,7 +33,7 @@ Leia antes de montar:
    - Baixar só com OK do Gustavo: diga arquivo, fonte e tamanho da miniatura de 1400 px. Guarde em `<pasta>/recortes/` e registre origem, URL e licença no `RECORTES.md` da pasta.
    - `scripts/recorta.py` serve para gravura de fundo claro. Água-forte ou foto com fundo cheio: use como recorte retangular de papel (borda clara e leve giro).
 5. **Fontes:** use as de `fontes/` (OFL) ou a fonte da marca. Copiar a fonte do repo do projeto também pede OK. O Raea lê `ttf`, `woff` e `woff2`; o caminho do `@font-face` é relativo ao HTML, na pasta de trabalho. `fitLines()` foi calibrado para a Anton (estreita): com fonte larga, baixe as larguras-alvo.
-6. **Voz:** sem fala no Motion de texto. Na Animação narrada, os tempos de cada palavra vêm do alinhamento da voz (`video/transcricao`, `alinha`). Gerar voz gasta crédito: peça OK antes. Sem voz (teste), estime e avise: cada palavra leva 0,10 s + 0,06 s por letra; some 0,2 s depois de vírgula ou dois-pontos e 0,35 s depois de ponto. Quando a voz chegar, troque a estimativa pelos tempos do alinhamento.
+6. **Voz:** sem fala no Motion de texto. Na Animação narrada, os tempos de cada palavra vêm de `palavras.json`, gerado por `python3 video/voz/voz.py <roteiro.md> <saida> --perfil <marca>` (modelo `eleven_flash_v2_5`; frases prontas em `video/voz/BANCO.md`). Gerar voz gasta crédito: peça OK antes. Sem voz (teste), estime e avise: cada palavra leva 0,10 s + 0,06 s por letra; some 0,2 s depois de vírgula ou dois-pontos e 0,35 s depois de ponto. Quando a voz chegar, troque a estimativa pelos tempos do alinhamento.
 7. **Escreva `<pasta>/folhas.html`** a partir de `teste-seu-jorge/folhas.html`. Copie também `roda.sh` e troque nele a pasta de trabalho, as linhas que copiam fontes e recortes, e o nome do MP4.
    - `LINES`: `[folha, voz, tamanho ou largura-alvo, x, y, cor, texto]`. A voz pesada recebe largura-alvo e `fitLines()` acha o tamanho da fonte.
    - **Ajuste `data-duration`** do `<body>` ao fim real (`END` ÷ qps, arredondado para cima). O Raea corta o render nessa duração.
@@ -44,7 +46,7 @@ Leia antes de montar:
 ## Regras aprendidas (Raea, motor HTML)
 
 - `performance.now()` é virtual: dirija a linha do tempo por um laço de `requestAnimationFrame`.
-- O Raea arredonda texto para pixel inteiro. `rotate(0.01deg)` no `transform` desliga o arredondamento.
+- Notas gerais do Raea (arredondamento de texto, encoder): `video/raea.md`.
 - Conteúdo posto por `innerHTML` não tem layout antes de um quadro: meça dentro do laço, em fases (`phase`).
 - `display:none` zera a medida. Esconda folha com `opacity:0`.
 - Uma linha `position:absolute` não encolhe ao texto: meça os `span` das palavras com `getBoundingClientRect`.
@@ -60,5 +62,5 @@ Raea no Windows a partir do WSL: cerca de 3 min a cada 20 s de vídeo (480 quadr
 
 ## Limites
 
-- Falta som: não ponha efeito qualquer. O som segue `video/som` quando ela estiver pronta para este layout.
+- Som: só a narração, sem música nem efeito sonoro (`video/som/README.md`).
 - A amostra de referência (`replica/`) é estudo interno: nunca publique nem copie marca, personagem ou imagem dela.

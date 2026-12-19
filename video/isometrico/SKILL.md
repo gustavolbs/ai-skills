@@ -5,6 +5,8 @@ description: Cria vídeos verticais 9:16 em que os números da fala fazem um mun
 
 # Vídeo Isométrico
 
+Regras comuns (roteiro, aprovação, uptime, som, voz): `video/COMUM.md`.
+
 Esta skill guarda a **lógica visual**. O roteiro vem sempre da skill de conteúdo (`conteudo/gestao-de-conteudo`).
 O que cresce, o ponto focal, os cartões e a paleta mudam a cada vídeo.
 
@@ -26,7 +28,7 @@ O roteiro precisa ter **números**: pelo menos um que sobe (pessoas, pedidos, re
    - Paleta do mundo: tons suaves tirados da marca do projeto. Cada tipo de objeto tem sua cor.
    - Cor de destaque: a cor mais forte da marca. Ela marca só dado e foco.
    - Procure os tokens da marca no repo do projeto (ex.: Urbanify em `packages/tokens/src/theme.ts`).
-3. **Tempos da fala:** com voz pronta, os tempos de cada palavra vêm do alinhamento do ElevenLabs ou de `video/transcricao` (`alinha`). Sem voz, estime os tempos (cerca de 2,5 palavras por segundo) e avise. Gerar voz gasta crédito: só com OK do Gustavo.
+3. **Tempos da fala:** igual ao passo 3 da `video/maquete`. Voz: `python3 video/voz/voz.py <roteiro.md> <saida> --perfil <marca>` (modelo `eleven_flash_v2_5`; frases prontas em `video/voz/BANCO.md`); os tempos saem em `<saida>/palavras.json`. Gerar voz gasta crédito: só com OK do Gustavo.
 4. **Escreva `<pasta>/filme.js`** com `function filme(MQ)`, que devolve `t => S`:
    - `S.cena`: tabuleiro, ponto focal, objetos e cartões, montados uma vez fora do `t => ...`;
    - `S.cam`: `{p, a, f}`. Lente `f` 9, câmera a cerca de 200 de distância, mira abaixo do centro para o tabuleiro ficar na faixa de cima;
@@ -36,7 +38,7 @@ O roteiro precisa ter **números**: pelo menos um que sobe (pessoas, pedidos, re
 6. **Ligue número e mundo:** uma só curva de contagem (ex.: `1-(1-u)^3.3`) move o número do cartão e o nascimento dos objetos. Cada objeto nasce no tempo em que a contagem passa pela fração dele.
 7. **Cartões:** um por número, cada um num ponto próprio do tabuleiro. Entra com mola, conta em 0,6 a 0,8 s e chega ao valor final na palavra. A câmera avança até ele em 0,2 a 0,3 s.
 8. **Confira parado:** `python3 video/maquete/scripts/render.py <pasta>/filme.js <saida> 1 31 73 ...`, com pelo menos um quadro por cartão. Monte a folha e confira as 8 regras do `TEMPLATE.md`.
-9. **Render final:** veja o `uptime` (com load acima de 12, espere). Renderize em lotes de 30 quadros: `render.py ... <saida> 1-30 --escala 1080x1920`, depois `31-60` e assim por diante. Junte com `ffmpeg -framerate 30 -i <saida>/%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18`. Por último, junte o áudio.
+9. **Render final:** igual ao passo 7 da `video/maquete` (`uptime`, lotes de 30 quadros, ffmpeg, áudio por último).
 10. **Confira o MP4:** monte uma folha com 1 quadro a cada 20 e procure:
     - objeto que nasce no ponto focal ou na frente do cartão;
     - número do cartão diferente do número da legenda no mesmo quadro;
@@ -59,6 +61,6 @@ Um render por vez. Não renderize com o load acima de 12.
 
 ## Limites
 
-- Falta som: não ponha efeito qualquer. O som segue a skill `video/som` quando ela estiver pronta para este layout.
+- Som: só a narração, sem música nem efeito sonoro (`video/som/README.md`).
 - A câmera é de perspectiva com lente longa, não ortográfica. O motor não tem câmera ortográfica.
 - O teste `pizzaria` usa laranja e cinza, antes da regra de cor da marca. Ele não serve de modelo de cor.

@@ -5,6 +5,8 @@ description: Cria vídeos verticais 9:16 da família Ilustração plana (vetor c
 
 # Vídeo em ilustração plana
 
+Regras comuns (roteiro, aprovação, uptime, som, voz): `video/COMUM.md`.
+
 Esta skill guarda a **lógica visual** da família. O roteiro vem sempre da skill `gestao-de-conteudo`. Lugar, pessoa, veículo, tela e cores mudam a cada vídeo. Nunca entregue a amostra com outro texto.
 
 ## 1. Escolha o layout
@@ -27,7 +29,7 @@ Leia antes de montar, na pasta do layout:
 
 1. **Roteiro:** receba-o pronto. Marque o gancho, o que o produto faz e o resultado. Encaixe cada parte pela tabela "Como o roteiro encaixa" do `TEMPLATE.md`.
 2. **Variáveis:** escolha cada variável da tabela do `TEMPLATE.md` e escreva as escolhas num comentário no topo do `.tsx`.
-   - Cores: só os tokens da marca. Civitasly: forest `#1F3A2E`, slate `#425D54`, sage `#DDEAE2`, paper `#F7F4ED`, cream `#F3F1EA`, gold `#C6A77B`, ink `#1D2623`, night `#101312`.
+   - Cores: só os tokens da marca. Civitasly: `~/WORK/deedscope/apps/mobile/lib/theme.ts` (leia, não edite).
    - Fonte: a da marca (Civitasly: DM Sans; o arquivo `sans600.woff2` está em `video/low-poly/exemplos/civitasly-marcos/`). Fonte nova pede OK antes de baixar.
 3. **Tela do app (Chapado):** redesenhe a tela atual do produto a partir do código do app, com dados fictícios. Leia o código só para consulta, sem editar (Civitasly: repo `~/WORK/deedscope`, tela `apps/mobile/app/rentals/new.tsx`, campos em `apps/mobile/components/rentals/form/option-rows.ts`, tema em `apps/mobile/lib/theme.ts`). Nada de bolhas de chat genéricas.
 4. **Código:** copie a pasta `civitasly/` do layout para uma pasta nova (`<layout>/<projeto>/`). Ela traz o `.tsx`, `roda.sh`, `gera-fontes.py`, `package.json` e `.gitignore`. Troque textos, cores, adereços e tempos.
@@ -37,16 +39,11 @@ Leia antes de montar, na pasta do layout:
    ```bash
    ffmpeg -v error -y -i saida/<tag>.mp4 -vf "select='not(mod(n\,24))',scale=180:-1,tile=5x2" -frames:v 1 review/<tag>-folha.png
    ```
-8. **Mostre ao Gustavo** e espere o veredito. Nunca diga que ficou bom antes disso. A cada versão: nova tag (`c1`, `c2`...), commit, `pm.sh log change` e nota no `HANDOFF.md` do layout.
+8. **Mostre ao Gustavo** (veredito: `video/COMUM.md`). A cada versão: nova tag (`c1`, `c2`...), commit, `pm.sh log change` e nota no `HANDOFF.md` do layout.
 
 ## 3. Legenda
 
-A legenda **não vai no vídeo**. Depois que o vídeo tem voz, a skill `video/legenda` (whisper) põe a legenda. O layout só define o estilo:
-
-| Layout | Comando |
-|---|---|
-| Chapado | `legenda.py entrada.mp4 saida.mp4 --texto fala.txt --estilo pilula --y 0.76 --cor <destaque>` (logo abaixo da mesa) |
-| Viagem | `legenda.py ... --estilo pilula --y 0.47 --cor <destaque>` (céu, entre o título e o sol) |
+A legenda **não vai no vídeo**. Depois que o vídeo tem voz, a skill `video/legenda` põe a legenda com `python3 video/legenda/scripts/legenda.py ... --cor <destaque>`. Estilo e posição de cada layout (Chapado `0.76`, Viagem `0.47`): tabela em `video/legenda/SKILL.md`.
 
 Na Viagem, o título e o carimbo são desenho, não legenda: eles ficam no vídeo.
 
@@ -54,7 +51,7 @@ Na Viagem, o título e o carimbo são desenho, não legenda: eles ficam no víde
 
 - Espaço de desenho 288 × 512 num `<svg viewBox="0 0 288 512">` de 1080 × 1920, a 24 qps.
 - Fontes entram como data URL (`fontes.gen.ts`, gerado por `gera-fontes.py`). Caminho de arquivo num caminho UNC do WSL quebra.
-- Codifique a partir dos PNG com ffmpeg (bt709, crf 14). O encoder do Raea escurece as cores.
+- Codifique a partir dos PNG com ffmpeg (bt709, crf 14). Demais notas do Raea: `video/raea.md`.
 
 ## 5. Regras aprendidas
 

@@ -1,5 +1,5 @@
 """Narração com a voz Will (ElevenLabs) e o tempo de cada palavra.
-Uso: python3 voz_elevenlabs.py roteiro.txt saida [--model eleven_v3] [--stability 0.5] [--lang pt] [--voice ID]
+Uso: python3 voz_elevenlabs.py roteiro.txt saida [--model eleven_flash_v2_5] [--stability 0.5] [--lang pt] [--voice ID]
 Grava saida.mp3 e saida.palavras.json ([[palavra, inicio_s, fim_s], ...]).
 A chave nunca fica no repositório: vem de $ELEVENLABS_API_KEY ou da linha ELEVENLABS_API_KEY= do arquivo em $ELEVENLABS_ENV_FILE.
 No roteiro, [tags entre colchetes] dirigem a entonação (só eleven_v3/v4) e não entram nos tempos das palavras."""
@@ -48,7 +48,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("roteiro")
     p.add_argument("saida")
-    p.add_argument("--model", default="eleven_v3")
+    p.add_argument("--model", default="eleven_flash_v2_5")
     p.add_argument("--stability", type=float, default=None)  # sem valor: usa o que esta salvo na voz
     p.add_argument("--lang", default=None)
     p.add_argument("--voice", default=WILL)

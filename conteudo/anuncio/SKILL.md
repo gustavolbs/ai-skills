@@ -100,17 +100,6 @@ Publicar, criar campanha ou rascunho na conta de anúncios, impulsionar post ou 
 
 Depois de rodar, anote em `projetos/<projeto>/resultados.md` a taxa de gancho (visualizações de 3 s por impressão), a retenção, o CTR e o custo por resultado. O ângulo que vence alimenta os próximos.
 
-## Erros já cometidos
-
-| Erro | Correção |
-|---|---|
-| Reaproveitou o layout Chapado de Reel orgânico | Layout novo, saído do storyboard |
-| Abriu numa cidade parada, sem falar com ninguém | Segundos 0 a 2: chamar o público ou perguntar, em letra grande |
-| O texto falava de áudio e a tela mostrava uma lista | A tela mostra a ação que a fala diz, no mesmo segundo |
-| 32 s de cenas longas e paradas | Nada parado mais de 3 s |
-| Fim sem oferta e tela final sem sentido | Oferta da página e botão com o texto exato da página |
-| Gastou voz antes de aprovar o formato | Portões 1 e 2 antes de qualquer crédito |
-
 ## Onde ficam as coisas
 
 - Esta lógica: `conteudo/anuncio/`.
