@@ -28,13 +28,6 @@ def _token() -> str:
     return (os.environ.get("WHATSAPP_BRIDGE_TOKEN") or Path(TOKEN_ARQ).read_text()).strip()
 
 
-def _limpa(corpo: str, *segredos: str) -> str:
-    for s in segredos:
-        if s:
-            corpo = corpo.replace(s, "***").replace(s.split("@")[0], "***")
-    return corpo[:200]
-
-
 def envia(texto: str, arquivo: Path | None = None) -> None:
     destino, token = _destino(), _token()
     dados = {"recipient": destino}
@@ -59,7 +52,7 @@ def envia(texto: str, arquivo: Path | None = None) -> None:
         except ValueError:
             pass
     if not ok:
-        raise RuntimeError(f"WhatsApp bridge falhou (HTTP {status}): {_limpa(corpo, token, destino)}")
+        raise RuntimeError(f"WhatsApp bridge falhou (HTTP {status})")  # sem corpo: tem o número do destino
 
 
 def respostas(eventos: list[dict]) -> list[dict]:

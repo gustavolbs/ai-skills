@@ -522,6 +522,32 @@ def test_enviar_video_com_arquivo_e_legenda(fab):
     assert arq == pac / "reel" / "v.mp4" and "minha legenda" in txt and "Responda: C1 ok | C1 <ajuste>" in txt
 
 
+def test_enviar_carrossel_manda_todos_os_slides_em_ordem(fab):
+    registro.anota({"tipo": "horario", "codigo": "U1", "marca": "urbanify", "peca": "carrossel", "data": "2026-12-21", "hora": "18:00",
+                    "modelo": "Tipográfico", "objetivo": "Informativo", "tema": "t"}, rotina.ARQ)
+    registro.anota({"tipo": "video_pronto", "codigo": "U1"}, rotina.ARQ)
+    pac = fab.pacote("U1")
+    (pac / "carrossel").mkdir(parents=True)
+    for n in (1, 10, 2):
+        (pac / "carrossel" / f"s{n}.png").write_bytes(b"p")
+    (pac / "legenda-carrossel.txt").write_text("legenda do carrossel")
+    rotina.cmd_enviar("14:00")
+    rotina.cmd_enviar("14:00")
+    assert [a.name for _, a in fab.enviados] == ["s1.png", "s2.png", "s10.png"]
+    assert "legenda do carrossel" in fab.enviados[0][0] and all("legenda" not in t for t, _ in fab.enviados[1:])
+    assert tipos(fab).count("enviado") == 1
+
+
+def test_enviar_carrossel_slide_faltando_falha(fab):
+    registro.anota({"tipo": "horario", "codigo": "U1", "marca": "urbanify", "peca": "carrossel", "data": "2026-12-21", "hora": "18:00",
+                    "modelo": "Tipográfico", "objetivo": "Informativo", "tema": "t"}, rotina.ARQ)
+    registro.anota({"tipo": "video_pronto", "codigo": "U1"}, rotina.ARQ)
+    pac = fab.pacote("U1")
+    (pac / "carrossel").mkdir(parents=True)  # sem nenhum slide
+    rotina.cmd_enviar("14:00")
+    assert etapa(fab, "U1") == "falhou" and all(a is None for _, a in fab.enviados)
+
+
 def test_enviar_video_sem_arquivo_falha(fab):
     item("C1", [{"tipo": "video_pronto", "codigo": "C1"}])
     rotina.cmd_enviar("14:00")
@@ -589,3 +615,69 @@ def test_main_produzir_e_enviar(monkeypatch):
     rotina.main(["produzir", "--dia", "2026-12-21"])
     rotina.main(["enviar", "--hora", "14:00"])
     assert vistos == [("p", date(2026, 12, 20)), ("p", date(2026, 12, 21)), ("e", "14:00")]
+
+
+def test_envio_falho_nao_imprime_corpo(fab, monkeypatch, capsys):
+    item("C1", [{"tipo": "roteiro_pronto", "codigo": "C1", "precisa_ok": True, "gasto": "g"}])
+    fab.pacote("C1").mkdir(parents=True)
+    (fab.pacote("C1") / "roteiro.md").write_text("r")
+    item("C2", [{"tipo": "agendado", "codigo": "C2"}])
+    monkeypatch.setattr(whats, "envia", lambda t, a=None: (_ for _ in ()).throw(RuntimeError("falhou MARCADOR-CORPO")))
+    rotina.cmd_enviar("09:00")
+    assert "MARCADOR-CORPO" not in capsys.readouterr().err
+
+
+def test_continuar_com_carga_alta_espera(fab, monkeypatch):
+    item("C1", [{"tipo": "ok", "codigo": "C1", "etapa": "roteiro", "msg": "1"}])
+    monkeypatch.setattr(rotina.os, "getloadavg", lambda: (13.0, 1.0, 1.0))
+    rotina.continuar("C1")
+    assert fab.claudes == [] and fab.eventos()[-1]["tipo"] == "espera" and fab.eventos()[-1]["acao"] == "continuar"
+
+
+def test_refaz_com_carga_alta_guarda_o_ajuste(fab, monkeypatch):
+    item("C1", [{"tipo": "ajuste", "codigo": "C1", "etapa": "video", "texto": "x", "msg": "1"}])
+    monkeypatch.setattr(rotina.os, "getloadavg", lambda: (13.0, 1.0, 1.0))
+    rotina.refaz("C1", "troca o gancho")
+    ev = fab.eventos()[-1]
+    assert fab.claudes == [] and ev["tipo"] == "espera" and ev["acao"] == "refaz" and ev["ajuste"] == "troca o gancho"
+
+
+def test_ouvir_retoma_espera_uma_vez(fab, monkeypatch):
+    item("C1", [{"tipo": "ok", "codigo": "C1", "etapa": "roteiro", "msg": "1"}])
+    monkeypatch.setattr(whats, "respostas", lambda eventos: [])
+    carga = {"v": 13.0}
+    monkeypatch.setattr(rotina.os, "getloadavg", lambda: (carga["v"], 1.0, 1.0))
+    rotina.continuar("C1")
+    rotina.cmd_ouvir()
+    assert fab.claudes == []  # ainda carregado
+    carga["v"] = 2.0
+    rotina.cmd_ouvir()
+    rotina.cmd_ouvir()
+    assert len(fab.claudes) == 1 and fab.claudes[0][1]["etapa"] == "render"
+    assert etapa(fab, "C1") == "aguarda_video"
+
+
+def test_ouvir_retoma_refaz_com_o_ajuste(fab, monkeypatch):
+    item("C1", [{"tipo": "ajuste", "codigo": "C1", "etapa": "video", "texto": "troca", "msg": "1"}])
+    monkeypatch.setattr(whats, "respostas", lambda eventos: [])
+    registro.anota({"tipo": "espera", "codigo": "C1", "acao": "refaz", "ajuste": "troca"}, rotina.ARQ)
+    rotina.cmd_ouvir()
+    assert fab.claudes[0][0] == "ajustar" and fab.claudes[0][1]["ajuste"] == "troca"
+
+
+def test_agenda_atrasado_nao_pega_slot_de_item_planejado(fab, monkeypatch):
+    pronto_para_agendar(fab)
+    registro.anota({"tipo": "horario", "codigo": "C2", "marca": "civitasly", "peca": "reel", "data": "2026-12-21", "hora": "19:00",
+                    "modelo": "Viagem", "objetivo": "Engajamento", "tema": "t"}, rotina.ARQ)
+    monkeypatch.setattr(rotina, "agora", lambda: datetime(2026, 12, 21, 13, 0, tzinfo=registro.FUSO))
+    rotina.agenda("C1")
+    assert fab.rascunhos[0][-1] == "2026-12-22T12:00:00-03:00"
+
+
+def test_agenda_slot_proprio_ocupado_por_outro_move(fab):
+    pronto_para_agendar(fab, "C2")
+    registro.anota({"tipo": "horario", "codigo": "C1", "marca": "civitasly", "peca": "reel", "data": "2026-12-20", "hora": "12:00",
+                    "modelo": "Viagem", "objetivo": "Engajamento", "tema": "t"}, rotina.ARQ)
+    registro.anota({"tipo": "agendado", "codigo": "C1", "data": "2026-12-21", "hora": "12:00"}, rotina.ARQ)
+    rotina.agenda("C2")  # C2 esta em 21/12 12:00, ocupado pelo agendado de C1
+    assert fab.rascunhos[0][-1] != "2026-12-21T12:00:00-03:00"

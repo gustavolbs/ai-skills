@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.request
@@ -125,11 +126,14 @@ def _pacote_do(it: dict) -> Path:
     return Path(it["pacote"]) if it.get("pacote") else _pacote(it["codigo"])
 
 
-def _arquivo(pacote: Path, peca: str) -> Path:
-    achados = sorted((pacote / "reel").glob("*.mp4")) if peca == "reel" else [pacote / "carrossel" / "s1.png"]
-    if not achados or not achados[0].exists():
+def _arquivos(pacote: Path, peca: str) -> list[Path]:
+    if peca == "reel":
+        achados = sorted((pacote / "reel").glob("*.mp4"))[:1]
+    else:  # ordem natural: s2 antes de s10
+        achados = sorted((pacote / "carrossel").glob("s*.png"), key=lambda p: int(re.sub(r"\D", "", p.stem) or 0))
+    if not achados or not all(a.exists() for a in achados):
         raise FileNotFoundError(f"arquivo do {peca} não existe em {pacote.name}")
-    return achados[0]
+    return achados
 
 
 def _falha(codigo: str, erro) -> None:
@@ -186,17 +190,27 @@ def cmd_produzir(dia: date) -> None:
     for cod, it in registro.situacao(registro.le(ARQ)).items():
         if it["etapa"] != "planejado" or it["data"] != dia.isoformat():
             continue
-        if os.getloadavg()[0] > 12:
+        if _carga_alta():
             return
         registro.anota({"tipo": "produzindo", "codigo": cod, "pacote": str(_pacote(cod))}, ARQ)
         _executa(cod, "produzir", {"etapa": "roteiro"})
 
 
+def _carga_alta() -> bool:
+    return os.getloadavg()[0] > 12
+
+
 def continuar(codigo: str) -> None:
+    if _carga_alta():
+        registro.anota({"tipo": "espera", "codigo": codigo, "acao": "continuar"}, ARQ)
+        return
     _executa(codigo, "produzir", {"etapa": "render"})
 
 
 def refaz(codigo: str, ajuste: str) -> None:
+    if _carga_alta():
+        registro.anota({"tipo": "espera", "codigo": codigo, "acao": "refaz", "ajuste": ajuste}, ARQ)
+        return
     etapas = [e["etapa"] for e in registro.le(ARQ) if e.get("tipo") == "ajuste" and e.get("codigo") == codigo]
     _executa(codigo, "ajustar", {"etapa": etapas[-1] if etapas else "video", "ajuste": ajuste})
 
@@ -206,11 +220,12 @@ def agenda(codigo: str) -> None:
         eventos = registro.le(ARQ)
         it = registro.situacao(eventos)[codigo]
         pacote = _pacote_do(it)
-        _arquivo(pacote, it["peca"])
+        _arquivos(pacote, it["peca"])
         data, hora = it["data"], it["hora"]
         agora_ = agora()
-        if datetime.fromisoformat(f"{data}T{hora}").replace(tzinfo=registro.FUSO) <= agora_:
-            data, hora = pauta.proximo_livre(config(), eventos, it["marca"], it["peca"], agora_)
+        passou = datetime.fromisoformat(f"{data}T{hora}").replace(tzinfo=registro.FUSO) <= agora_
+        if passou or (data, hora) in pauta.ocupados(eventos, it["marca"], it["peca"], codigo):
+            data, hora = pauta.proximo_livre(config(), eventos, it["marca"], it["peca"], agora_, codigo)
         args = [str(pacote), "--marca", it["marca"], "--peca", it["peca"], "--agendar", "--quando", f"{data}T{hora}:00-03:00"]
         if it.get("publico"):
             args.append("--publico")
@@ -231,11 +246,13 @@ def _linha(it: dict, data: str | None = None, hora: str | None = None) -> str:
     return f"{it['codigo']} · {it['marca'].capitalize()} · {peca} · {pauta.DIAS[d.weekday()]} {d.strftime('%d/%m')} {hora} · {it['modelo']}/{it['objetivo']}"
 
 
-def _manda(codigo: str, etapa: str, texto: str, arquivo: Path | None = None) -> None:
+def _manda(codigo: str, etapa: str, texto: str, arquivos: list[Path] | None = None) -> None:
     try:
-        whats.envia(texto, arquivo)
+        for n, arq in enumerate(arquivos or [None]):
+            whats.envia(texto if n == 0 else "", arq)
     except Exception as e:
-        print(f"{codigo}: envio falhou: {e}", file=sys.stderr)  # não marca enviado: a próxima rodada tenta de novo
+        # só o tipo: a mensagem do bridge pode carregar dados do destino
+        print(f"{codigo}: envio falhou ({type(e).__name__})", file=sys.stderr)  # não marca enviado: a próxima rodada tenta de novo
         return
     registro.anota({"tipo": "enviado", "codigo": codigo, "etapa": etapa}, ARQ)
 
@@ -252,7 +269,7 @@ def _resumo_agendados(eventos: list[dict], itens: dict, h: date) -> None:
     try:
         whats.envia("Agendados hoje e amanhã:\n" + "\n".join(l[2] for l in linhas))
     except Exception as e:
-        print(f"resumo: envio falhou: {e}", file=sys.stderr)
+        print(f"resumo: envio falhou ({type(e).__name__})", file=sys.stderr)
         return
     registro.anota({"tipo": "resumo", "data": h.isoformat()}, ARQ)
 
@@ -273,15 +290,15 @@ def cmd_enviar(hora: str) -> None:
                 gasto = [e.get("gasto") for e in eventos if e.get("tipo") == "roteiro_pronto" and e.get("codigo") == cod][-1]
                 corpo = (pacote / "roteiro.md").read_text(encoding="utf-8").strip()
                 texto = "\n".join([_linha(it), corpo, f"Gasto previsto: {gasto}" if gasto else "", resp]).replace("\n\n\n", "\n\n")
-                arquivo = None
+                arquivos = None
             else:
-                arquivo = _arquivo(pacote, it["peca"])
+                arquivos = _arquivos(pacote, it["peca"])
                 leg = pacote / f"legenda-{it['peca']}.txt"
                 texto = "\n".join([_linha(it), leg.read_text(encoding="utf-8").strip() if leg.exists() else "", resp])
         except (Exception, SystemExit) as e:
             _falha(cod, e)
             continue
-        _manda(cod, etapa, texto, arquivo)
+        _manda(cod, etapa, texto, arquivos)
     if hora == "09:00":
         _resumo_agendados(eventos, itens, hoje())
 
@@ -291,7 +308,19 @@ def _avisa(codigo: str, msg: str, texto: str) -> None:
     whats.envia(f"{codigo} {texto}")
 
 
+def _retoma_esperas() -> None:
+    ultimo: dict[str, dict] = {}
+    for e in registro.le(ARQ):
+        if e.get("codigo"):
+            ultimo[e["codigo"]] = e
+    for cod, e in ultimo.items():
+        if e.get("tipo") != "espera" or _carga_alta():
+            continue
+        continuar(cod) if e["acao"] == "continuar" else refaz(cod, e.get("ajuste", ""))
+
+
 def cmd_ouvir() -> None:
+    _retoma_esperas()
     for r in whats.respostas(registro.le(ARQ)):
         cod, msg, texto = r["codigo"], r["msg"], r["texto"]
         it = registro.situacao(registro.le(ARQ)).get(cod)

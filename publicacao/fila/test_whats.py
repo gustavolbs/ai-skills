@@ -129,3 +129,13 @@ def test_eh_ok_ignora_tom_de_pele_e_seletor():
 def test_token_do_ambiente_sem_espaco(cfg, monkeypatch):
     monkeypatch.setenv("WHATSAPP_BRIDGE_TOKEN", " abc\n")
     assert whats._token() == "abc"
+
+
+def test_envia_erro_http_sem_corpo(cfg, monkeypatch):
+    def fake(req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, 500, "err", {}, io.BytesIO(b"MARCADOR-CORPO"))
+
+    monkeypatch.setattr(whats.urllib.request, "urlopen", fake)
+    with pytest.raises(RuntimeError) as e:
+        whats.envia("oi")
+    assert "500" in str(e.value) and "MARCADOR-CORPO" not in str(e.value)

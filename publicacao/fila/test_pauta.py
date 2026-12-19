@@ -60,9 +60,9 @@ def test_proximo_livre_pula_ocupado_e_passado():
         {"tipo": "horario", "codigo": "C1", "marca": "civitasly", "peca": "reel", "data": "2026-12-21", "hora": "19:00"},
         {"tipo": "agendado", "codigo": "C1"},
         {"tipo": "horario", "codigo": "C2", "marca": "civitasly", "peca": "reel", "data": "2026-12-22", "hora": "12:00"},
-    ]  # C2 nao esta agendado: o horario segue livre
+    ]  # C2 planejado segura o proprio horario: o proximo livre e o seguinte
     agora = datetime(2026, 12, 21, 12, 30, tzinfo=FUSO)
-    assert pauta.proximo_livre(CONFIG, eventos, "civitasly", "reel", agora) == ("2026-12-22", "12:00")
+    assert pauta.proximo_livre(CONFIG, eventos, "civitasly", "reel", agora) == ("2026-12-22", "19:00")
     # 12:00 de hoje ja passou, 19:00 esta ocupado
     assert pauta.proximo_livre(CONFIG, [], "civitasly", "reel", agora) == ("2026-12-21", "19:00")
 
@@ -113,3 +113,19 @@ def test_proximo_livre_urbanify_ignora_peca():
 def test_valida_formato_invalido():
     assert pauta.valida({"a": 1}, CONFIG)
     assert pauta.valida(["x", 3], CONFIG)
+
+
+def test_proximo_livre_respeita_item_planejado_e_ignora_falhou_e_o_proprio():
+    h = lambda c, hora: {"tipo": "horario", "codigo": c, "marca": "civitasly", "peca": "reel", "data": "2026-12-21", "hora": hora}
+    eventos = [h("C1", "12:00"), h("C2", "19:00")]
+    agora = datetime(2026, 12, 21, 13, 0, tzinfo=FUSO)
+    assert pauta.proximo_livre(CONFIG, eventos, "civitasly", "reel", agora, "C1") == ("2026-12-22", "12:00")
+    assert pauta.proximo_livre(CONFIG, eventos + [{"tipo": "falha", "codigo": "C2"}], "civitasly", "reel", agora, "C1") == ("2026-12-21", "19:00")
+    assert pauta.proximo_livre(CONFIG, eventos, "civitasly", "reel", agora, "C2") == ("2026-12-21", "19:00")
+
+
+def test_ocupados_conta_agendado_de_outro():
+    eventos = [{"tipo": "horario", "codigo": "C1", "marca": "civitasly", "peca": "reel", "data": "2026-12-21", "hora": "12:00"},
+               {"tipo": "agendado", "codigo": "C1", "data": "2026-12-21", "hora": "19:00"}]
+    assert ("2026-12-21", "19:00") in pauta.ocupados(eventos, "civitasly", "reel", "C2")
+    assert ("2026-12-21", "12:00") not in pauta.ocupados(eventos, "civitasly", "reel", "C2")
