@@ -6,3 +6,15 @@ O Gustavo não testa direto: ele aprova pelo que vê. Use o código final, sem c
 3. **Confira cada imagem** (Read) antes de pôr no PDF: tela certa, sem dado pessoal real, sem segredo, sem erro de console visível. Print ruim: refaça.
 4. **Monte o PDF** em pt-BR: HTML com as imagens + Playwright `page.pdf()` (A4, imagens embutidas). Estrutura: capa: sprint, datas, repo, branch, commit, selo, contagem de tickets por status; "O que há de novo": telas e fluxos novos, com uma frase de para que servem e quem usa; uma seção por ticket: chave, título, o que mudou, prints com legenda (papel, viewport, tema, URL, dado usado), antes e depois, resultado do QA; "Métricas da sprint" (tabela do `fila-metricas.py report`) e achados médios e baixos da auditoria; "Não testado e riscos": plataforma, papel ou estado sem print, e por quê.
 5. Grave em `<repo>/.claude/state/sprint-report/<id>/` (`sprint-<id>.pdf` e `img/`), fora do git. Devolva até 8 linhas: caminho do PDF e a página de cada ticket.
+
+## Modelo obrigatório (Gustavo, 19/12): igual ao da URB Sprint 5
+Referência: `~/WORK/Urbanify/urbanify/.claude/state/sprint-report/20261215-1205/` (HTML, PDF, `img/`, `opensnapshot-handbook/`, `opensnapshot-ui/`). Abra o HTML dela antes de montar e siga a mesma estrutura e o mesmo nível de detalhe. Copie só a estrutura: cores, fontes e logo vêm dos tokens do projeto da sprint (Civitasly: `packages/design-tokens` e o tema `apps/web/civitasly-verde-nevoa-theme.json`), nunca do Urbanify. Ordem das páginas:
+1. **Capa:** sprint, rodada, datas, repo, branch, commit (base e nº de commits), selo (data, passos), tickets por status e tipo, ambiente da captura (portas, dados demo), "gerado em", aviso de que só há dados demo/qa.
+2. **O que há de novo:** um parágrafo por entrega visível, com as chaves e a página do PDF.
+3. **Como ler as legendas:** papel · viewport · tema · URL · dados; contas usadas.
+4. **Índice por ticket:** TODOS os tickets da sprint (inclusive os já concluídos antes e os de fundador), com título, status e página.
+5. **Uma seção por entrega com tela** (pode juntar tickets da mesma tela): chaves no topo, título, parágrafo "o que era e o que mudou" (do ticket do Jira e dos commits, com hash), prints com legenda completa, fluxo passo a passo numerado com o campo/botão contornado em vermelho, estados (vazio, erro, carregando), negação (selo "NEGAÇÃO"), celular claro e escuro, antes e depois, e uma linha "QA:" com o resultado e o que não foi testado ali.
+6. **OpenSnapshot:** handbook (base, novo, diferença, recorte a partir da primeira mudança, ticket que causou) e UI/Storybook quando houver componente novo ou mudado. Pastas `opensnapshot-handbook/` e `opensnapshot-ui/` ao lado do PDF; cite o `summary.json` (mudadas, novas).
+7. **Tickets sem tela:** tabela Ticket · Título · Prova (commit, teste, decisão, ou "entregue antes desta sprint; nenhum commit da sprint cita o ticket").
+8. **Métricas e auditoria**, depois **Não testado e riscos** (Não testado; Riscos e pontos de atenção) e **Estado local alterado por esta captura**.
+Rodapé em toda página: sprint · rodada · commit · página N / total.
