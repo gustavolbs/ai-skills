@@ -108,7 +108,7 @@ Os hooks gravam sozinhos, em `<repo>/.claude/state/metricas.jsonl`: `setup` (`fi
 
 ## 5. Integração rolante (começa antes do primeiro ticket)
 `integration/<id>` cresce a cada ticket selado. Conflito e quebra aparecem em minutos, com o culpado ainda quente. A branch é **local**: nunca recebe push com `deploy.enabled: false`.
-1. **Início:** `ssh win 'git -C <repo> worktree add "$(dirname <repo>)/_wt/$(basename <repo>)-integration-<id>" -b integration/<id> <base do lanes.json>'`. Grave o caminho (`<wt-int>`) no estado.
+1. **Início:** `ssh win 'git -C <repo> worktree add <repo>/.claude/worktrees/integration-<id> -b integration/<id> <base do lanes.json>'`. Grave o caminho (`<wt-int>`) no estado.
 2. **A cada selo ok**, um ticket por vez (nunca dois merges ao mesmo tempo; enfileire): `git -C <wt-int> merge --no-ff <branch do ticket>`. Correção de revisão ou de QA: merge da branch do ticket de novo.
 3. **Conflito:** subagent novo em **Opus** no `<wt-int>`: leia os dois briefs, preserve a intenção dos dois, resolva e commite o merge.
 4. **Smoke rápido, só do delta** (não é selo): `ssh win 'python3 ~/.claude_personal_home/hooks/fluxo_done.py quick <wt-int> <ids>'`, com `<ids>` separados por vírgula, vindos de `integration_smoke` do `lanes.json` (instalação, lint, typecheck, unit; nunca build nem e2e). Sem a chave, use lint, typecheck e unit do `done.json`. O `quick` testa só o que o último merge trouxe (`HEAD^1`). Repo sem filtro por mudança tem custo fixo por merge: mantenha só passos baratos.
