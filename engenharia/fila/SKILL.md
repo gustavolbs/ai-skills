@@ -27,10 +27,19 @@ Você é o **gestor** da sprint e só encerra quando tudo está entregue ou para
 
 ## 1. Escopo → tickets
 - "sprint": `sprint in openSprints()`. "curso e revenda" (ou qualquer tema): ache os épicos pelo nome (`issuetype = Epic AND summary ~ "..."`) e use `parent in (...) OR text ~ "..."`.
-- Sempre acrescente: `issuetype != Epic AND statusCategory != Done AND (labels is EMPTY OR labels not in (<skip_labels>, decisao, dono-gustavo)) AND <ready>`. Liste à parte os tickets do escopo com label `decisao`/`dono-gustavo` (títulos `[DEC-..]`) como "precisa de você".
+- Sempre acrescente: `issuetype != Epic AND statusCategory != Done AND (labels is EMPTY OR labels not in (<skip_labels>, decisao, dono-gustavo)) AND <ready>`. Liste à parte os tickets do escopo com label `decisao`/`dono-gustavo` (títulos `[DEC-..]`) como "precisa de você". Ticket do escopo fora do status `ready` passa antes pelo grooming da seção 1a.
 - "Termine/conclua o X" = **todos** os tickets abertos do X (ache pelo nome do épico, do projeto ou por texto, nos projetos Jira e repos que existirem). Neste escopo, tire `<ready>` da JQL: ticket em Grooming sem `decisao` também entra (refine pelo épico e pela pesquisa). Inclui os `lane0` do repo de X. Sem teto de tickets.
 - Ordem: label `wave-*` crescente, depois chave. Cada ticket: `getJiraIssue` (view evidence) para descrição, critérios de aceite e links.
 - Só pare para perguntar se o escopo for ambíguo a ponto de mudar de projeto. Ticket vago: pesquise (épico, repo, internet) e siga.
+
+## 1a. Grooming no início de toda rodada (antes da seção 1b)
+Sprint com ticket sem grooming não anda: ele fica fora da JQL `<ready>` e a fila para. Groom primeiro.
+1. Rode a JQL do escopo **sem** `<ready>` e sem `decisao`/`dono-gustavo`. Os tickets fora do status `ready` do `lanes.json` (Grooming, To Do, Backlog) são a lista de grooming.
+2. O subagent Opus da seção 1b faz o grooming na mesma leitura. Por ticket: contexto, o que muda, critérios de aceite testáveis, papéis afetados, fora de escopo, dependências ("blocks/is blocked by") e arquivos prováveis. Ticket grande demais para um filho: proponha a divisão em tickets menores.
+3. Dúvida de produto que o épico, o repo e a pesquisa não respondem entra na rodada única de perguntas da seção 1b.2.
+4. Grave no Jira, sem pedir OK: acrescente a seção "Grooming" à descrição com `editJiraIssue`, sem apagar o texto original. Crie os links de dependência e os tickets da divisão. Depois, `transitionJiraIssue` para o status `ready` (ache a transição pelo id do status de destino).
+5. Ticket que ainda espera resposta sua fica fora até a resposta. Os outros entram na fila assim que saem do grooming.
+6. A cada ciclo da seção 4, rode a mesma JQL de novo: ticket que entrou na sprint no meio da rodada passa pelo grooming antes de entrar na fila.
 
 ## 1b. Leitura única e dúvidas numa rodada só (antes de soltar os filhos)
 Filho que para no meio para perguntar custa caro. Tire as dúvidas antes, de todos juntos.
