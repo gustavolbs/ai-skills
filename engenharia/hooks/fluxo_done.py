@@ -326,6 +326,27 @@ def group_batches(todo):
         else:
             out.append([s])
     return out
+def prev_fails(sd):
+    """Passos que falharam no ultimo `run` completo (selo reprovado)."""
+    try:
+        st = json.load(open(os.path.join(sd, 'done-stamp.json')))
+    except Exception:
+        return []
+    return [] if st.get('passed') else [x['id'] for x in st.get('steps', []) if not x.get('ok') and not x.get('skipped')]
+
+
+def fail_first(todo, fails):
+    """O passo que falhou da ultima vez roda logo depois do install: se ainda quebra, reprova em minutos sem refazer os outros.
+    Se passa, o resto roda e o selo continua cobrindo todos os passos (cada um 1 vez)."""
+    first = [dict(x, group=None) for x in todo if x['id'] in fails]
+    if not first:
+        return todo
+    rest = [x for x in todo if x['id'] not in fails]
+    i = next((k + 1 for k, x in enumerate(rest) if x['id'] == 'install'), 0)
+    print('falhou da ultima vez, roda primeiro: ' + ', '.join(x['id'] for x in first), flush=True)
+    return rest[:i] + first + rest[i:]
+
+
 def run(root, only=None):
     # only = lista de ids: rodada parcial (fila, integracao rolante). Nao gera selo nem evidencia.
     t_run = time.time()
@@ -357,6 +378,8 @@ def run(root, only=None):
         ok, fail_tail = False, why
     elif exp:
         todo.append({'id': 'evidence', 'cmd': ev['cmd'], 'timeout': ev.get('timeout', 900), 'evidence': True})
+    if not only:
+        todo = fail_first(todo, prev_fails(sd))
     for batch in (group_batches(todo) if ok else []):
         run_now = []
         for s in batch:

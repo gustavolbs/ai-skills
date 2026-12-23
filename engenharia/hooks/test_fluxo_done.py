@@ -49,5 +49,21 @@ class Parallel(unittest.TestCase):
         st = json.load(open(os.path.join(d, ".claude", "state", "done-stamp.json")))["steps"]
         self.assertEqual([x["id"] for x in st], ["a"])
 
+class FailFirst(unittest.TestCase):
+    def ids(self, d):
+        return [x["id"] for x in json.load(open(os.path.join(d, ".claude", "state", "done-stamp.json")))["steps"]]
+    def test_failed_step_runs_right_after_install_then_full(self):
+        mk = lambda i, cmd: dict(id=i, cmd=cmd, heavy=False)
+        d = make_repo([mk("install", "true"), mk("a", "true"), mk("b", "true"), mk("c", "test -f ok")])
+        self.assertEqual(fd.run(d), 1)
+        self.assertEqual(self.ids(d), ["install", "a", "b", "c"])
+        self.assertEqual(fd.run(d), 1)  # still broken: fails fast, a/b not rerun
+        self.assertEqual(self.ids(d), ["install", "c"])
+        open(os.path.join(d, "ok"), "w").close()
+        self.assertEqual(fd.run(d), 0)  # fixed: full gate, each step once
+        self.assertEqual(self.ids(d), ["install", "c", "a", "b"])
+        self.assertEqual(fd.run(d), 0)  # after a pass: normal order again
+        self.assertEqual(self.ids(d), ["install", "a", "b", "c"])
+
 if __name__ == "__main__":
     unittest.main()
